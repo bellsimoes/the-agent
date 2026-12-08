@@ -139,7 +139,7 @@ function mk(){const x=nm(),age=R(16,31),base=40+Math.floor(S.rep/3),yo=age<24;
  const ovr=Math.max(38,Math.min(88,R(base-6,base+14)-(age<19?4:0)));
  return{id:Math.random().toString(36).slice(2),...x,age,pos:P(Object.keys(POS)),ovr,pot:Math.min(95,ovr+(yo?R(4,18):R(0,3))),look:newLook(x.nat)}}
 function baseStart(){S={week:1,money:.5,rep:10,roster:[],pros:[],offers:[],spo:[],q:[],sold:[],ex:[],ren:[],dil:[],lg:lgInit(),lgG:0,conf:null,agent:(S&&S.agent)||{n:"Você",look:{s:1,h:0,c:1,k:6,b:0}},ag:(S&&S.ag)||{name:"Minha agência",c:0,e:0},log:"Você abriu a sua agência. Descubra talentos e fature com as transferências."};
- for(let i=0;i<3;i++)S.pros.push(mk());$("end").hidden=true;T=1;render()}
+ for(let i=0;i<3;i++)S.pros.push(mk());$("end").hidden=true;T=0;render()}
 function tab(t){T=t;S.conf=null;render()}
 function cost(p){return Math.max(.05,val(p)*.04)}
 function sign(id){const p=S.pros.find(x=>x.id===id),c=cost(p);
@@ -841,7 +841,7 @@ upgradeFacility=function(k){if(!expansionReady())return expansionBlocked();retur
 const __hireExpansionGate=hireAgent;
 hireAgent=function(){if(!expansionReady())return expansionBlocked();return __hireExpansionGate();};
 function loanApply(bankId){
- const bank=LOAN_BANKS.find(x=>x.id===bankId),amount=Number(($("loan-amount-"+bankId)||{}).value||0);
+ const bank=LOAN_BANKS.find(x=>x.id===bankId),amount=Number(($("loan-amount")||{}).value||0);
  if(!bank||!LOAN_AMOUNTS.includes(amount))return;
  S.loans=S.loans||[];
  const total=amount*(1+bank.rate),weeks=52,installment=total/weeks;
@@ -852,11 +852,15 @@ function loanApply(bankId){
 }
 function loanPreview(bankId){const b=LOAN_BANKS.find(x=>x.id===bankId),a=Number(($("loan-amount-"+bankId)||{}).value||.25),el=$("loan-preview-"+bankId);if(b&&el){el.textContent="Total a devolver: "+fmt(a*(1+b.rate))+" · parcela semanal: "+fmt(a*(1+b.rate)/52);}}
 function loanPanel(){
- const loans=S.loans||[];
- const banks=LOAN_BANKS.map(b=>'<div class="ach ok" style="display:block"><b>'+b.emoji+' '+b.name+'</b><br><small>Juros fixos: '+(b.rate*100).toFixed(0)+'% no contrato · prazo de 52 semanas</small><div style="display:flex;gap:6px;align-items:center;margin-top:7px"><select class="ch" id="loan-amount-'+b.id+'" aria-label="Valor do empréstimo no '+b.name+'" onchange="loanPreview(\''+b.id+'\')" style="flex:1;min-width:0"><option value="0.25">R$ 250 mil</option><option value="0.5">R$ 500 mil</option><option value="1">R$ 1 milhão</option><option value="2">R$ 2 milhões</option><option value="5">R$ 5 milhões</option></select><button class="ch" onclick="loanApply(\''+b.id+'\')">Solicitar</button></div><small id="loan-preview-'+b.id+'">Total a devolver: '+fmt(.25*(1+b.rate))+' · parcela semanal: '+fmt(.25*(1+b.rate)/52)+'</small></div>').join("");
- const active=loans.length?loans.map(l=>'<div class="ach"><span>💳</span><div><b>'+l.bank+' · '+fmt(l.principal)+'</b><br><small>Juros: '+(l.rate*100).toFixed(0)+'% · Total contratado: '+fmt(l.total)+' · Saldo: '+fmt(l.remaining)+' · '+l.weeksLeft+' parcelas restantes</small></div></div>').join(""):'<p class="sub">Nenhum empréstimo ativo.</p>';
- return '<h3>🏦 Crédito bancário</h3><p class="sub">Escolha uma instituição e o valor. O dinheiro entra no caixa imediatamente; a dívida é paga automaticamente em 52 parcelas semanais, já com os juros contratados. Você pode contratar em mais de um banco.</p>'+banks+'<h3>Empréstimos ativos</h3>'+active;
+ const loans=S.loans||[],selected=window.__loanBank||LOAN_BANKS[0].id;
+ const bank=LOAN_BANKS.find(b=>b.id===selected)||LOAN_BANKS[0];
+ const amount=Number(($("loan-amount")||{}).value||.25),total=amount*(1+bank.rate),weekly=total/52;
+ const banks='<div class="ach ok loan-controls" style="display:block;color:#14213a"><label for="loan-bank" style="display:block;color:#14213a;font-weight:800;margin-bottom:6px">Banco e juros disponíveis</label><select id="loan-bank" class="ch" style="width:100%;background:#fff;color:#14213a;border:1px solid #9aa9bf" onchange="loanBankChange(this.value)">'+LOAN_BANKS.map(b=>'<option value="'+b.id+'" '+(b.id===selected?'selected':'')+'>'+b.emoji+' '+b.name+' · juros '+(b.rate*100).toFixed(0)+'%</option>').join("")+'</select><label for="loan-amount" style="display:block;color:#14213a;font-weight:800;margin:10px 0 6px">Valor do empréstimo</label><select id="loan-amount" class="ch" style="width:100%;background:#fff;color:#14213a;border:1px solid #9aa9bf" onchange="loanPreview()"><option value="0.25">R$ 250 mil</option><option value="0.5">R$ 500 mil</option><option value="1">R$ 1 milhão</option><option value="2">R$ 2 milhões</option><option value="5">R$ 5 milhões</option></select><div id="loan-preview" style="margin:10px 0;color:#14213a;font-weight:700">Total a devolver: '+fmt(total)+' · parcela semanal: '+fmt(weekly)+'</div><button class="ch" style="width:100%;background:#14213a;color:#fff" onclick="loanApply(' + "'" + bank.id + "'" + ')">Solicitar empréstimo</button></div>';
+ const active=loans.length?loans.map(l=>'<div class="ach" style="color:#14213a"><span>💳</span><div><b>'+l.bank+' · '+fmt(l.principal)+'</b><br><small style="color:#42536b">Juros: '+(l.rate*100).toFixed(0)+'% · Total contratado: '+fmt(l.total)+' · Saldo: '+fmt(l.remaining)+' · '+l.weeksLeft+' parcelas restantes</small></div></div>').join(""):'<p class="sub">Nenhum empréstimo ativo.</p>';
+ return '<h3>🏦 Crédito bancário</h3><p class="sub">Selecione um banco, confira os juros e escolha o valor. O dinheiro entra no caixa imediatamente; a dívida é paga automaticamente em 52 parcelas semanais. Você pode contratar em mais de um banco.</p>'+banks+'<h3>Empréstimos ativos</h3>'+active;
 }
+function loanBankChange(id){window.__loanBank=id;render();}
+function loanPreview(){const b=LOAN_BANKS.find(x=>x.id===(window.__loanBank||LOAN_BANKS[0].id)),a=Number(($("loan-amount")||{}).value||.25),el=$("loan-preview");if(b&&el)el.textContent="Total a devolver: "+fmt(a*(1+b.rate))+" · parcela semanal: "+fmt(a*(1+b.rate)/52);}
 const __agencyTabWithLoans=agencyTab;
 agencyTab=function(){return __agencyTabWithLoans()+loanPanel();};
 const __processWeekWithLoans=processWeek;
@@ -891,9 +895,9 @@ processWeek=function(){
   const old=$("event-pop");if(old)old.remove();$("phone").appendChild(d);
  }
  const oldSign=sign;
- sign=function(id){const p=S.pros.find(x=>x.id===id);oldSign(id);if(p&&S.roster.some(x=>x.id===id)){save();popup("CONTRATAÇÃO","JOGADOR CONTRATADO!",p,["📄 Contrato: <b>Agência</b>","⭐ Overall: <b>"+p.ovr+"</b>","📈 Potencial: <b>"+p.pot+"</b>"],"Mais um talento agora faz parte da sua agência.");}};
+ sign=function(id){const p=S.pros.find(x=>x.id===id);oldSign(id);if(p&&S.roster.some(x=>x.id===id)){save();popup("CONTRATAÇÃO","JOGADOR CONTRATADO!",p,["📄 Contrato: <b>Agência</b>","⭐ Overall: <b>"+p.ovr+"</b>","📈 Potencial: <b>"+p.pot+"</b>","🏟️ Situação: <b>"+(p.club?"Já tem clube: "+p.club:"Sem clube no momento")+"</b>"],"Mais um talento agora faz parte da sua agência.");}};
  const oldSell=sell;
- sell=function(id){const p=S.roster.find(x=>x.id===id),o=(S.offers||[]).find(x=>x.pid===id),club=p&&p.club;oldSell(id);if(p&&o&&p.club===o.club&&p.club!==club){save();popup("ACORDO FECHADO","TRANSFERÊNCIA CONCLUÍDA!",p,["⚽ Clube: <b>"+o.club+"</b>","💰 Transferência: <b>"+fmt(o.fee)+"</b>","🤝 Comissão: <b>"+fmt(o.fee*COM)+"</b>"],"O atleta inicia um novo capítulo da carreira.");}};
+ sell=function(id){const p=S.roster.find(x=>x.id===id),o=(S.offers||[]).find(x=>x.pid===id),club=p&&p.club;oldSell(id);if(p&&o&&p.club===o.club&&p.club!==club){const market=fmt(val(p)),weeks=p.ct||0,salary=fmt(p.sal||0);save();popup("ACORDO FECHADO","TRANSFERÊNCIA CONCLUÍDA!",p,["⚽ Novo clube: <b>"+o.club+"</b>","💰 Valor da transferência: <b>"+fmt(o.fee)+"</b>","📈 Valor de mercado: <b>"+market+"</b>","📄 Tempo de contrato: <b>"+weeks+" semanas</b>","💵 Salário anual: <b>"+salary+"</b>","🤝 Comissão: <b>"+fmt(o.fee*COM)+"</b>"],"O atleta inicia um novo capítulo da carreira.");}};
  const oldRenew=renew;
  renew=function(id,k){const p=S.roster.find(x=>x.id===id),r=(S.ren||[]).find(x=>x.pid===id),club=p&&p.club;oldRenew(id,k);if(k===0&&p&&r&&p.ct===52&&p.club===club){save();popup("VÍNCULO ESTENDIDO","CONTRATO RENOVADO!",p,["📄 Prazo: <b>52 semanas</b>","🏟️ Clube: <b>"+club+"</b>","💵 Salário anual: <b>"+fmt(r.sal)+"</b>"],"O vínculo foi renovado com sucesso.");}};
  const oldHire=hireAgent;
