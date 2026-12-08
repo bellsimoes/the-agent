@@ -960,6 +960,7 @@ injure=function(p,msg,w,when){
  p.injType=kind.name;
  p.injWeeks=duration;
  __injureWithRosterLimit(p,msg,duration,when);
+ p.injType=kind.name;
  p.injWeeks=duration;
  if(msg&&msg.length)msg[msg.length-1]=p.n+" sofreu "+kind.name.toLowerCase()+" "+(when||"durante a temporada")+" e ficará "+duration+" semana(s) fora.";
  return true;
