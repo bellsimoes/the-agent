@@ -1295,6 +1295,42 @@ openFicha=function(id){
  css.textContent='.deal-lines{display:grid;gap:10px;margin:14px 0;text-align:left}.deal-lines>div{display:flex;flex-direction:column;gap:3px;padding:9px 11px;border-radius:10px;background:#f0f4fa;color:#24354d}.deal-lines b{font-size:12px;color:#53657d;text-transform:none}.deal-lines span{font-size:16px;font-weight:800;color:#14213a}.talent-history-action{margin-top:7px}.media-impact-panel{width:min(88vw,390px);padding:20px;border-radius:18px;background:#f7f9fd;color:#172b45;text-align:center}.media-impact-line{display:flex;justify-content:space-between;gap:12px;padding:11px;margin:8px 0;background:#edf2f8;border-radius:10px;text-align:left}.media-impact-line b{color:#174c91}.talent-history-panel{width:min(92vw,390px);max-height:88dvh;overflow:auto;background:#f6f8fc;color:#14213a;border-radius:18px;padding:17px;text-align:left}';
  document.head.appendChild(css);
 })();
+/* Correção robusta da ação ASSINAR talento */
+(function(){
+ const previousCard=card;
+ card=function(p,mode){
+  let html=previousCard(p,mode);
+  if(mode==="p"&&p&&p.id){
+   html=html.replace(/onclick="sign\('([^']+)'\)"/g,'onclick="window.sign(\'$1\')"');
+  }
+  return html;
+ };
+ window.sign=function(id){
+  if(!S||!Array.isArray(S.pros))return;
+  const p=S.pros.find(x=>String(x.id)===String(id));
+  if(!p){S.log="Este talento não está mais disponível. Atualize a lista e tente novamente.";render();return;}
+  const price=cost(p);
+  if(S.roster.length>=MAXP){S.log="Sua agência atingiu o limite de jogadores contratados.";render();return;}
+  if(S.money<price){S.log="Caixa insuficiente para contratar "+p.n+". Custo: "+fmt(price)+".";render();return;}
+  try{marketHistory(p);}catch(e){p.pastClubs=p.pastClubs||[];}
+  p.o0=p.ovr;p.y0=S.week;
+  S.money-=price;
+  S.roster.push(p);
+  award(p,"estreia");
+  S.pros=S.pros.filter(x=>x.id!==p.id);
+  S.log=p.n+" assinou com você. Agora é hora de valorizar o passe.";
+  save();render();
+  if(typeof popup==="function"){
+   popup("CONTRATAÇÃO","JOGADOR CONTRATADO!",p,[
+    "📄 Contrato: <b>Agência</b>",
+    "⭐ Overall: <b>"+p.ovr+"</b>",
+    "📈 Potencial: <b>"+p.pot+"</b>",
+    "💰 Custo da contratação: <b>"+fmt(price)+"</b>"
+   ],"O talento agora faz parte do seu elenco. Boa sorte!");
+  }
+ };
+ sign=window.sign;
+})();
 home();
 </script>
 </body>
