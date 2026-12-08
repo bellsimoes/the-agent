@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "The Agent — Football Agent Game",
+  "short_name": "The Agent",
+  "description": "Gerencie sua agência, descubra talentos e negocie no futebol.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#102a50",
+  "theme_color": "#102a50",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
