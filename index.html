@@ -989,6 +989,93 @@ openFicha=function(id){
 
 (function(){const css=document.createElement("style");css.textContent='#fic .panel{width:min(100%,560px)!important;max-height:calc(100dvh - 20px)!important;overflow-y:auto!important;overflow-x:hidden!important}#fic .profile-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;max-width:100%!important;overflow:visible!important;margin:14px 0!important}#fic .profile-tab{display:flex!important;visibility:visible!important;opacity:1!important;min-width:0!important;width:100%!important;min-height:46px!important;align-items:center!important;justify-content:center!important;white-space:normal!important;line-height:1.2!important;padding:9px 7px!important;font-size:13px!important;flex:none!important}#fic .profile-section[hidden]{display:none!important}#fic .profile-section:not([hidden]){display:block!important}';document.head.appendChild(css);})();
 (function(){const style=document.createElement("style");style.textContent='#fic .profile-section{display:none!important}#fic .profile-section:not([hidden]){display:block!important}#fic .profile-section[hidden]{display:none!important}#fic .profile-tab.active{outline:0!important;box-shadow:none!important}.event-card{width:min(88vw,420px)!important;max-width:420px!important;max-height:78dvh!important;padding:16px 15px!important;border-radius:18px!important}.event-card h2{font-size:clamp(21px,5vw,28px)!important;margin-bottom:10px!important}.event-kicker{font-size:11px!important;padding:5px 9px!important;margin-bottom:8px!important}.event-player{gap:10px!important;margin:10px 0!important;padding-bottom:10px!important}.event-avatar{width:64px!important;height:64px!important;flex:0 0 64px!important}.event-details{gap:6px!important;margin:9px 0!important}.event-details span{padding:7px!important;font-size:12px!important}.event-pop{padding:10px!important}.callup-card{width:min(88vw,390px)!important;padding:15px!important}.callup-flag{font-size:clamp(48px,12vw,68px)!important;margin-bottom:8px!important}';document.head.appendChild(style);})();
+
+/* Ajustes de interface: pop-ups de decisões, ordem da agência e ficha */
+(function(){
+ const priorAgencyTab=agencyTab;
+ agencyTab=function(){
+  let html=priorAgencyTab();
+  const saveBlock='<h3>Jogo</h3><small>O progresso é salvo automaticamente neste aparelho.</small><div style="margin-top:8px"><button class="ch" onclick="saveNow()">Salvar agora</button><button class="ch" onclick="home()">Menu inicial</button></div>';
+  html=html.replace(saveBlock,"");
+  return html+'<div class="card agency-save" style="grid-template-columns:1fr"><h3>Jogo</h3><small>O progresso é salvo automaticamente neste aparelho.</small><div class="row" style="margin-top:8px"><button class="ch" onclick="saveNow()">Salvar agora</button><button class="ch" onclick="home()">Menu inicial</button></div></div>';
+ };
+ const oldFichaOrder=openFicha;
+ openFicha=function(id){
+  oldFichaOrder(id);
+  const root=$("fic"),box=root&&root.querySelector(".panel");if(!box)return;
+  const tabs=box.querySelector(".profile-tabs");if(!tabs)return;
+  const order=["production","market","contract","career","awards","individual","personal"];
+  const labels={production:"⚽ Estatísticas",market:"📈 Mercado",contract:"📄 Contrato",career:"🏟️ Carreira",awards:"🏆 Conquistas",individual:"🏅 Prêmios individuais",personal:"❤️ Vida pessoal"};
+  order.forEach(key=>{
+   const section=box.querySelector('[data-section="'+key+'"]');
+   let button=tabs.querySelector('[data-key="'+key+'"]');
+   if(!button){
+    button=[...tabs.querySelectorAll("button")].find(b=>{
+     const txt=b.textContent.toLowerCase();
+     return (key==="production"&&txt.includes("produção"))||(key==="market"&&txt.includes("mercado"))||(key==="contract"&&txt.includes("contrato"))||(key==="career"&&txt.includes("carreira"))||(key==="awards"&&txt.includes("conquistas"))||(key==="personal"&&txt.includes("vida pessoal"))||(key==="individual"&&txt.includes("prêmios individuais"));
+    });
+   }
+   if(button){button.dataset.key=key;button.textContent=labels[key];button.onclick=()=>profileSection(button,key);tabs.appendChild(button);}
+   if(section){section.hidden=true;section.dataset.section=key;}
+  });
+  tabs.querySelectorAll("button").forEach(b=>{if(!order.includes(b.dataset.key))b.remove();b.classList.remove("active");});
+  order.forEach(key=>{const section=box.querySelector('[data-section="'+key+'"]');if(section)section.hidden=true;});
+ };
+ function closePending(){const x=document.getElementById("task-pop");if(x)x.remove();}
+ window.__resolvePending=function(type,id,k){
+  closePending();
+  if(type==="transfer"){if(k===0)sell(id);else if(k===1)haggle(id);else refuse(id);}
+  else if(type==="contract")renew(id,k);
+  else if(type==="career")choose(id,k);
+  else if(type==="sponsor"){if(k===0)sponsor(id);else noSp(id);}
+  else if(type==="basecall")choose(id,k);
+ };
+ showPending=function(){
+  if(!S||S.over)return;
+  const pending=[];
+  (S.offers||[]).forEach(o=>{const p=S.roster.find(x=>x.id===o.pid);if(p)pending.push({type:"transfer",id:p.id,p,o});});
+  (S.ren||[]).forEach(o=>{const p=S.roster.find(x=>x.id===o.pid);if(p)pending.push({type:"contract",id:p.id,p,o});});
+  (S.dil||[]).forEach(d=>{const p=S.roster.find(x=>x.id===d.pid);if(p)pending.push({type:d.i===6?"basecall":"career",id:p.id,p,d});});
+  (S.spo||[]).forEach(o=>{const p=S.roster.find(x=>x.id===o.pid);if(p)pending.push({type:"sponsor",id:p.id,p,o});});
+  if(!pending.length)return;
+  const old=$("task-pop");if(old)old.remove();
+  const d=document.createElement("div");d.id="task-pop";d.className="end event-pop";d.style.zIndex="40";
+  let idx=0;
+  const button=(label,type,id,k,cls)=>'<button class="game-action '+cls+'" onclick="__resolvePending(\''+type+'\',\''+id+'\','+k+')">'+label+'</button>';
+  const draw=()=>{
+   const item=pending[idx],p=item.p;let kicker="",title="",body="",actions="";
+   const player='<div class="event-player"><div class="event-avatar">'+avatar(p.look,p.sp,p.inj)+'</div><div><b style="font-size:20px">'+p.n+'</b><div>'+p.age+' anos · '+p.pos+' · '+p.ovr+' OVR</div></div></div>';
+   if(item.type==="transfer"){
+    kicker="PROPOSTA DE TRANSFERÊNCIA";title="PROPOSTA DE "+item.o.club.toUpperCase();
+    body=player+'<div class="event-details"><span>💰 Valor oferecido: <b>'+fmt(item.o.fee)+'</b></span><span>🤝 Sua comissão: <b>'+fmt(item.o.fee*COM)+'</b></span></div>';
+    actions=button("Aceitar transferência","transfer",p.id,0,"primary")+(item.o.hag?"":button("Pedir valor maior","transfer",p.id,1,"secondary"))+button("Recusar proposta","transfer",p.id,2,"secondary");
+   }else if(item.type==="contract"){
+    kicker="RENOVAÇÃO DE CONTRATO";title="DECISÃO DE CONTRATO";
+    body=player+'<div class="event-details"><span>🏟️ Clube: <b>'+p.club+'</b></span><span>💵 Salário proposto: <b>'+fmt(item.o.sal)+'/ano</b></span><span>📅 Duração: <b>52 semanas</b></span><span>🎁 Bônus: <b>'+fmt(item.o.sal*.15)+'</b></span></div>';
+    actions=button("Renovar contrato","contract",p.id,0,"primary")+(item.o.rais?"":button("Pedir aumento","contract",p.id,1,"secondary"))+button("Recusar renovação","contract",p.id,2,"secondary");
+   }else if(item.type==="basecall"){
+    const nat=(NATS||[]).find(n=>n[1]===p.nat),flag=nat?nat[0]:(p.fl||"🌍");
+    kicker="SELEÇÃO NACIONAL DE BASE";title="CONVOCAÇÃO PARA A SELEÇÃO!";
+    body='<div class="callup-flag">'+flag+'</div>'+player+'<p class="event-note">'+p.n+' foi convocado para a seleção de base de '+p.nat+'. O calendário está apertado. Você libera o jogador?</p>';
+    actions=button("Liberar para a seleção","basecall",p.id,0,"primary")+button("Poupar o jogador","basecall",p.id,1,"secondary");
+   }else if(item.type==="career"){
+    const t=DIL[item.d.i];kicker="DECISÃO DE CARREIRA";title="O QUE VOCÊ DECIDE?";
+    body=player+'<p class="event-note">'+t.t(p.n.split(" ")[0])+'</p>';
+    actions=t.o.map((o,k)=>button(o.l,"career",p.id,k,k===0?"primary":"secondary")).join("");
+   }else{
+    kicker="PROPOSTA DE PATROCÍNIO";title="NOVA OPORTUNIDADE!";
+    body=player+'<p class="event-note"><b>'+item.o.b+'</b> quer patrocinar '+p.n.split(" ")[0]+', pagando <b>'+fmt(item.o.pay)+'</b> por semana durante '+item.o.wk+' semanas.</p>';
+    actions=button("Fechar patrocínio","sponsor",p.id,0,"primary")+button("Recusar proposta","sponsor",p.id,1,"secondary");
+   }
+   d.innerHTML='<div class="event-card pending-event"><div class="pending-count">PENDÊNCIA '+(idx+1)+'/'+pending.length+'</div><div class="event-kicker">'+kicker+'</div><h2>'+title+'</h2>'+body+'<div class="pending-actions">'+actions+'</div>'+(idx+1<pending.length?'<button class="pending-later" onclick="document.getElementById(\'task-pop\').remove()">Resolver depois</button>':"")+'</div>';
+  };
+  draw();$("phone").appendChild(d);
+ };
+ const css=document.createElement("style");
+ css.textContent='#task-pop.event-pop{background:#07172bef!important;overflow:auto!important;padding:12px!important}#task-pop .pending-event{width:min(88vw,420px)!important;max-width:420px!important;max-height:82dvh!important;overflow-y:auto!important;text-align:center!important}#task-pop .pending-count{font-size:11px;color:#62748c;font-weight:800;margin-bottom:7px}#task-pop .event-player{text-align:left}#task-pop .event-note{color:#34465d;line-height:1.45}#task-pop .pending-actions{display:grid;gap:8px;margin-top:14px}#task-pop .pending-actions .game-action{width:100%;margin:0;min-height:44px}#task-pop .pending-later{margin-top:10px;border:0;background:transparent;color:#66758b;text-decoration:underline;padding:8px}#task-pop .callup-flag{font-size:66px;line-height:1.15;margin:0 auto 10px}#fic .profile-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}';
+ document.head.appendChild(css);
+})();
+
 home();
 </script>
 </body>
