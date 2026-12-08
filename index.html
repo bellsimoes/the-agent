@@ -79,6 +79,17 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #home .row{display:grid;grid-template-columns:1fr 1fr}
 #task-pop{overflow:auto}
 
+
+#home button{text-transform:lowercase}
+#brand{position:relative;padding-right:64px}
+#brand .home-shortcut{position:absolute;right:0;top:4px;font-size:11px;padding:7px 9px;min-height:32px}
+#task-pop .panel{width:min(100%,370px);max-height:90%;overflow:auto;text-align:left}
+#task-pop .decision-option{background:#f6f8fc;border:1px solid #d8e0ec;border-radius:12px;padding:10px;margin:9px 0;color:#14213a}
+#task-pop .decision-option p{margin:4px 0;font-size:13px}
+#task-pop .impact{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+#task-pop .impact span{display:block;background:#e8eef7;border-radius:8px;padding:6px;font-size:11px}
+#task-pop .impact b{display:block;font-size:10px;text-transform:uppercase;color:#52617a}
+#task-pop .task-avatar{width:78px;height:78px;border-radius:16px;margin:0 auto 8px;display:grid;place-items:center}
 </style>
 </head>
 <body>
@@ -332,7 +343,7 @@ function baseRender(){
 }
 
 /* THE AGENT — expansão de carreira */
-let GAME_GENDER="male", TUTORIAL_OPEN=false, WEEK_CONFIRM=false;
+let GAME_GENDER="male", GAME_AGENT_GENDER="male", TUTORIAL_OPEN=false, WEEK_CONFIRM=false, TASK_QUEUE=[], TASK_INDEX=0;
 const __oldHome=home, __oldStart=baseStart, __oldRender=baseRender, __oldNextWeek=nextWeek, __oldPlay=basePlay, __oldFicha=baseOpenFicha, __oldAgencyTab=baseAgencyTab;
 function tutorial(){
  const h=$("home"); h.hidden=false;
@@ -350,16 +361,19 @@ function home(){
  <div style="font:800 52px/1 var(--hd);letter-spacing:.03em">THE AGENT</div>
  <p>De agente amador a um dos maiores empresários de futebol do mundo.</p>
  <h2 style="margin:20px 0 10px">Escolha sua carreira</h2>
- <div class="row"><button class="big" style="background:${GAME_GENDER==="male"?"var(--gold)":"#dfe6f2"};color:#14213a" onclick="GAME_GENDER='male';home()">⚽ Futebol masculino</button>
- <button class="big" style="background:${GAME_GENDER==="female"?"var(--gold)":"#dfe6f2"};color:#14213a" onclick="GAME_GENDER='female';home()">⚽ Futebol feminino</button></div>
- <button class="big" style="margin-top:12px" onclick="newG()">Novo jogo</button>
- ${sv&&!sv.over?`<button class="big" style="margin-top:10px;background:#dfe6f2;color:#14213a" onclick="cont()">Continuar · semana ${sv.week}</button>`: ""}
- <button class="big" style="margin-top:10px;background:#ffffff18;color:#fff;border:1px solid #ffffff44" onclick="tutorial()">Tutorial · como jogar</button>
+ <div class="row"><button class="big" style="background:${GAME_GENDER==="male"?"var(--gold)":"#dfe6f2"};color:#14213a" onclick="GAME_GENDER='male';home()">⚽ futebol masculino</button>
+ <button class="big" style="background:${GAME_GENDER==="female"?"var(--gold)":"#dfe6f2"};color:#14213a" onclick="GAME_GENDER='female';home()">⚽ futebol feminino</button></div>
+ <h2 style="margin:18px 0 8px">Quem será o agente?</h2>
+ <div class="row"><button class="big" style="background:${GAME_AGENT_GENDER==="male"?"var(--gold)":"#dfe6f2"};color:#14213a" onclick="GAME_AGENT_GENDER='male';home()">👨 agente homem</button>
+ <button class="big" style="background:${GAME_AGENT_GENDER==="female"?"var(--gold)":"#dfe6f2"};color:#14213a" onclick="GAME_AGENT_GENDER='female';home()">👩 agente mulher</button></div>
+ <button class="big" style="margin-top:12px" onclick="newG()">novo jogo</button>
+ ${sv&&!sv.over?`<button class="big" style="margin-top:10px;background:#dfe6f2;color:#14213a" onclick="cont()">continuar · semana ${sv.week}</button>`: ""}
+ <button class="big" style="margin-top:10px;background:#ffffff18;color:#fff;border:1px solid #ffffff44" onclick="tutorial()">tutorial · como jogar</button>
  <p class="sub" style="margin-top:18px">Sua carreira é salva automaticamente neste navegador. Use Continuar para retomar de onde parou.</p></div>`;
 }
-function newG(){ clearSave(); __oldStart(); S.gender=GAME_GENDER; S.phase=S.phase||1; S.staff=S.staff||1; S.facilities=S.facilities||{office:0,home:0,car:0,family:0}; S.logo=S.logo||0; S.shares=S.shares||[]; S.history=S.history||[]; S.log="Você começou como agente amador no futebol "+(GAME_GENDER==="female"?"feminino":"masculino")+". Sua primeira fase é construir reputação e bater a meta anual."; render(); $("home").hidden=true; }
+function newG(){ clearSave(); __oldStart(); S.gender=GAME_GENDER; S.agent=S.agent||{n:"Você",look:{s:1,h:0,c:1,k:6,b:0}}; S.agent.gender=GAME_AGENT_GENDER; S.phase=S.phase||1; S.staff=S.staff||1; S.facilities=S.facilities||{office:0,home:0,car:0,family:0}; S.logo=S.logo||0; S.shares=S.shares||[]; S.history=S.history||[]; S.log="Você começou como agente amador no futebol "+(GAME_GENDER==="female"?"feminino":"masculino")+". Sua primeira fase é construir reputação e bater a meta anual."; render(); $("home").hidden=true; }
 function start(){ newG(); }
-function cont(){ S=load(); if(!S)return home(); GAME_GENDER=S.gender||"male"; ensureLg(); S.staff=S.staff||1;S.facilities=S.facilities||{office:0,home:0,car:0,family:0};S.logo=S.logo||0;S.shares=S.shares||[];S.history=S.history||[]; $("home").hidden=true;$("end").hidden=true;T=0;render(); }
+function cont(){ S=load(); if(!S)return home(); GAME_GENDER=S.gender||"male"; GAME_AGENT_GENDER=(S.agent&&S.agent.gender)||"male"; ensureLg(); S.staff=S.staff||1;S.facilities=S.facilities||{office:0,home:0,car:0,family:0};S.logo=S.logo||0;S.shares=S.shares||[];S.history=S.history||[]; $("home").hidden=true;$("end").hidden=true;T=0;render(); }
 function saveNow(){const ok=save();const n=$("news");if(n)n.textContent=ok?"Jogo salvo neste navegador.":"Não foi possível salvar neste navegador."; }
 function phaseName(){return ["Agente amador","Primeiros clientes","Agência em crescimento","Empresário nacional","Agência internacional","Dono de participação em clubes"][Math.min(5,Math.max(0,lvl()))];}
 function render(){
