@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#102a50"/>
+<path d="M72 112h368v288H72z" fill="none" stroke="#4b8fe8" stroke-width="12" opacity=".9"/>
+<path d="M256 112v288M72 256h368" fill="none" stroke="#4b8fe8" stroke-width="9" opacity=".9"/>
+<circle cx="256" cy="256" r="58" fill="none" stroke="#ffd23f" stroke-width="10"/>
+<path d="M256 222l31 22-12 36h-38l-12-36z" fill="#ffd23f"/>
+<path d="M256 222l-31-20-25 17 12 25M287 244l28-4 12 29-22 22M275 280l10 27-29 18-29-18 10-27M231 244l-28-4-12 29 22 22" fill="none" stroke="#ffd23f" stroke-width="9" stroke-linejoin="round"/>
+<text x="256" y="445" fill="#fff" font-family="Arial,sans-serif" font-size="42" font-weight="800" text-anchor="middle" letter-spacing="3">THE AGENT</text>
+</svg>
