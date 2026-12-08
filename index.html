@@ -90,13 +90,28 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #task-pop .impact span{display:block;background:#e8eef7;border-radius:8px;padding:6px;font-size:11px}
 #task-pop .impact b{display:block;font-size:10px;text-transform:uppercase;color:#52617a}
 #task-pop .task-avatar{width:78px;height:78px;border-radius:16px;margin:0 auto 8px;display:grid;place-items:center}
- .card:has(.pic){border:3px solid #f7d66b;background:linear-gradient(145deg,#fffdf3,#e8eef8 58%,#fff);box-shadow:0 7px 0 #b88b2b,0 12px 22px #0007;outline:1px solid #fff8;padding-top:27px}.card:has(.pic)::before{content:"THE AGENT · FIGURINHA OFICIAL";position:absolute;left:0;right:0;top:0;padding:4px 8px;background:linear-gradient(90deg,#102b50,#2462a0);color:#fff;text-align:center;font:800 10px var(--hd);letter-spacing:.12em;z-index:1}.card:has(.pic)::after{content:"⚽";width:32px;height:32px;right:7px;top:7px;border:0;background:#ffd23f;color:#14213a;display:grid;place-items:center;font-size:18px;border-radius:50%;z-index:2}.card:has(.pic) .pic{border:3px solid #fff;box-shadow:0 2px 8px #14213a40;border-radius:10px}.card:has(.pic) .ovrb .num{background:#14213a;color:#ffd23f;border-radius:7px;padding:3px 7px}.card:has(.pic) h2{font-size:25px;color:#102b50}
+ .card:has(.pic){border:3px solid #f7d66b;background:linear-gradient(145deg,#fffdf3,#e8eef8 58%,#fff);box-shadow:0 7px 0 #b88b2b,0 12px 22px #0007;outline:1px solid #fff8;padding-top:27px}.card:has(.pic)::before{content:"";display:none}.card:has(.pic)::after{content:"⚽";width:32px;height:32px;right:7px;top:7px;border:0;background:#ffd23f;color:#14213a;display:grid;place-items:center;font-size:18px;border-radius:50%;z-index:2}.card:has(.pic) .pic{border:3px solid #fff;box-shadow:0 2px 8px #14213a40;border-radius:10px}.card:has(.pic) .ovrb .num{background:#14213a;color:#ffd23f;border-radius:7px;padding:3px 7px}.card:has(.pic) h2{font-size:25px;color:#102b50}
 
 #sound-control{position:fixed;right:12px;top:12px;z-index:1000;display:flex;gap:5px;align-items:center;padding:6px;background:#102b50eF;border:1px solid #ffffff55;border-radius:12px;box-shadow:0 4px 14px #0003}
 #sound-control button,#sound-control select{border:0;border-radius:8px;padding:7px 9px;font:700 12px var(--hd);cursor:pointer}
 #sound-control button{background:#ffd23f;color:#14213a}
 #sound-control select{background:#fff;color:#14213a;max-width:112px}
 @media(max-width:520px){#sound-control{right:8px;top:8px;padding:4px;gap:3px}#sound-control button,#sound-control select{font-size:11px;padding:6px}}
+
+.market-clean{grid-column:1/-1;padding:7px 10px;margin:0 0 5px;border-radius:9px;background:#fff4ce;color:#14213a;font-size:13px}
+.life-profile{margin:12px 0;padding:12px;border-radius:12px;background:#eef2f8;color:#14213a}
+.life-profile h3{margin-top:0}
+.family-status{font-weight:700;margin:5px 0 9px}
+.family-child{padding:6px 8px;margin:5px 0;background:#fff;border-radius:8px;font-size:13px}
+.family-actions{display:flex;flex-wrap:wrap;gap:5px}
+.family-actions .ch{margin:0}
+.agency-emojis{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;padding:3px 0 8px}
+.agency-emojis .ch{flex:0 0 36px;width:36px;height:36px;padding:3px;margin:0;font-size:20px}
+#fic .ach{display:flex;gap:8px;padding:6px 8px;margin:4px 0;border-radius:8px;background:#f0f3f8;opacity:.75;filter:none}
+#fic .ach.ok{background:#fff6d1;opacity:1}
+#fic .ach span{font-size:19px}
+#fic .ach small{font-size:11px}
+
 </style>
 </head>
 <body>
@@ -699,6 +714,88 @@ showPending=function(){
  if(anchor&&!pop.querySelector(".market-value-negotiation")){
   anchor.insertAdjacentHTML("afterend",'<p class="market-value-negotiation" style="margin:8px 0 12px;padding:9px 11px;border-radius:9px;background:#fff3c4;color:#14213a;font-weight:700">💎 Valor de mercado do atleta: '+market+'</p>');
  }
+};
+
+
+/* Ajustes de interface, trilha ambiente e evolução familiar dos atletas */
+const __marketCardClean=card;
+card=function(p,mode){
+ let html=__marketCardClean(p,mode);
+ const market='<div class="market-clean">💎 Valor de mercado: <b>'+fmt(val(p))+'</b></div>';
+ if((S.offers||[]).some(o=>o.pid===p.id)|| (S.ren||[]).some(o=>o.pid===p.id)){
+  html=html.replace('<div class="offer">',market+'<div class="offer">');
+ }
+ return html;
+};
+const __marketRenewClean=renBanner;
+renBanner=function(p,r){
+ let html=__marketRenewClean(p,r);
+ return '<div class="market-clean">💎 Valor de mercado: <b>'+fmt(val(p))+'</b></div>'+html;
+};
+const __marketFichaClean=openFicha;
+openFicha=function(id){
+ __marketFichaClean(id);
+ const p=S.roster.find(x=>x.id===id),box=$("fic").querySelector(".panel");
+ if(!p||!box)return;
+ // Reorganiza a ficha: carreira, evolução e lesões antes das conquistas.
+ const children=[...box.children],achievementIndex=children.findIndex(x=>x.tagName==="H3"&&x.textContent.trim()==="Conquistas");
+ if(achievementIndex>=0){
+  const achievements=children.slice(achievementIndex);
+  achievements.forEach(x=>x.remove());
+  achievements.forEach(x=>box.appendChild(x));
+ }
+ const family=p.family||(p.family={status:"solteiro",children:[],dating:0});
+ const kids=(family.children||[]);
+ const familyHtml='<section class="life-profile"><h3>Vida pessoal</h3><div class="family-status">'+(family.status==="casado"?'💍 Casado(a)':family.status==="namorando"?'❤️ Em um relacionamento':'💫 Solteiro(a)')+'</div>'+
+ (kids.length?'<div class="family-kids">'+kids.map((c,i)=>'<div class="family-child">👶 <b>'+c.name+'</b> · '+c.age+' anos '+(c.prospect?'· pode entrar na base de talentos':'')+'</div>').join("")+'</div>':'<p class="sub">A vida pessoal também faz parte da trajetória do atleta.</p>')+
+ '<div class="family-actions">'+(family.status==="solteiro"?'<button class="ch" onclick="familyAction(\''+p.id+'\',\'date\')">❤️ Começar namoro</button>':'')+
+ (family.status==="namorando"?'<button class="ch" onclick="familyAction(\''+p.id+'\',\'marry\')">💍 Casar</button>':'')+
+ (family.status!=="solteiro"&&!family.children?.length?'<button class="ch" onclick="familyAction(\''+p.id+'\',\'child\')">👶 Ter filho(a)</button>':'')+
+ (family.status==="casado"&&family.children?.length<3?'<button class="ch" onclick="familyAction(\''+p.id+'\',\'child\')">👶 Ter outro filho(a)</button>':'')+'</div></section>';
+ const ach= [...box.children].find(x=>x.tagName==="H3"&&x.textContent.trim()==="Conquistas");
+ if(ach)ach.insertAdjacentHTML("beforebegin",familyHtml);else box.insertAdjacentHTML("beforeend",familyHtml);
+};
+function familyAction(pid,action){
+ const p=S.roster.find(x=>x.id===pid);if(!p)return;
+ p.family=p.family||{status:"solteiro",children:[],dating:0};
+ const f=p.family;
+ if(action==="date"&&f.status==="solteiro"){f.status="namorando";f.partner=P(["Alex","Rafa","Sam","Jordan","Luca","Noah"]);S.log=p.n+" começou um relacionamento com "+f.partner+". ❤️";}
+ else if(action==="marry"&&f.status==="namorando"){f.status="casado";S.log="Que notícia boa! "+p.n+" se casou com "+f.partner+". 💍";}
+ else if(action==="child"&&f.status!=="solteiro"&&(f.children||[]).length<3){
+  f.children=f.children||[];const names=["Theo","Lia","Noah","Maya","Davi","Luna","Gael","Clara","Ravi","Alice"];
+  f.children.push({id:Math.random().toString(36).slice(2),name:P(names),age:0,prospect:false});
+  S.log=p.n+" e "+f.partner+" tiveram um bebê! A família cresceu. 👶";
+ }else return;
+ save();openFicha(pid);
+}
+function familyWeek(){
+ (S.roster||[]).forEach(p=>{
+  const f=p.family;if(!f)return;
+  (f.children||[]).forEach(c=>{
+   c.weeks=(c.weeks||0)+1;
+   if(c.weeks>=52){c.weeks-=52;c.age++;}
+   if(c.age>=16&&!c.prospect){
+    c.prospect=true;
+    const talent={id:Math.random().toString(36).slice(2),n:c.name+" "+(p.n.split(" ").slice(-1)[0]||"Silva"),fl:p.fl||"🇧🇷",nat:p.nat||"Brasil",age:16,pos:P(Object.keys(POS)),ovr:42,pot:Math.min(90,58+R(0,15)),look:newLook(p.nat||"Brasil"),familyOf:p.id};
+    S.pros.push(talent);S.q.push("🌟 "+c.name+", filho(a) de "+p.n.split(" ")[0]+", completou 16 anos e entrou na lista de jovens talentos da agência. Você pode contratá-lo(a) como cliente!");
+   }
+  });
+ });
+}
+const __familyWeekBase=processWeek;
+processWeek=function(){const r=__familyWeekBase();if(S&&!S.over){familyWeek();save();}return r;};
+// Identidade da agência: emojis e símbolos em uma única fileira.
+const __agencyEmojiBase=agencyTab;
+agencyTab=function(){
+ let html=__agencyEmojiBase();
+ const a=html.indexOf('<select class="ch" aria-label="Logo da agência"');
+ const b=html.indexOf('<h3>Estrutura e patrimônio</h3>',a);
+ if(a>=0&&b>a){
+  const icons=["⚽","🏆","🔥","⭐","🦁","🐺","👑","💎","🚀","🎯","🛡️","🌟"];
+  const picker='<h3>Identidade da agência</h3><p class="sub">Escolha um emoji para representar sua agência</p><div class="agency-emojis">'+icons.map((x,i)=>'<button class="ch '+((S.logo||0)===i?"on":"")+'" onclick="agLogo('+i+')" aria-label="Logo '+x+'">'+x+'</button>').join("")+'</div>';
+  html=html.slice(0,a)+picker+html.slice(b);
+ }
+ return html;
 };
 
 watchSoundClicks();
