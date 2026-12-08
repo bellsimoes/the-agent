@@ -944,7 +944,21 @@ processWeek=function(){
  const oldFicha=openFicha;openFicha=function(id){oldFicha(id);const p=S.roster.find(x=>x.id===id),sec=$("fic").querySelector('[data-section="career"]');if(sec){const h=p.hist||[];sec.insertAdjacentHTML("beforeend",'<h3>Histórico de transferências</h3>'+(h.length?h.slice().reverse().map(x=>'<div class="ach ok"><span>🔁</span><div><b>'+x.club+'</b><br><small>Temporada '+x.y+(x.fee?' · '+fmt(x.fee):'')+'</small></div></div>').join(""):'<p class="sub">Ainda não há transferências registradas.</p>'));}};
  const oldAgency=agencyTab;agencyTab=function(){let html=oldAgency();return html.replace(/<div class="ach ok"><span>💰<\/span><div><b>([^<]+)<\/b><br><small>([^<]+)<\/small><\/div><\/div>/g,function(m,n,detail){const r=(S.sold||[]).find(x=>x.n===n);return '<button class="ach ok" style="width:100%;text-align:left" onclick="transferHistory(\''+(r&&r.pid||'')+'\',\''+n+'\')"><span>💰</span><div><b>'+n+'</b><br><small>'+detail+'</small><br><small>Toque para ver histórico</small></div></button>';});};
  const oldSeason=seasonPopup;seasonPopup=function(){const ps=(S.roster||[]).filter(p=>p.club),best=fn=>ps.slice().sort((a,b)=>fn(b)-fn(a))[0],w=[];let p=best(x=>x.seasonG||0);if(p&&(p.seasonG||0)>0)w.push([p,"🥇 Artilheiro"]);p=best(x=>x.seasonA||0);if(p&&(p.seasonA||0)>0)w.push([p,"🎯 Maior garçom"]);p=best(x=>x.st&&x.st.j?x.st.t/x.st.j:0);if(p&&p.st&&p.st.j)w.push([p,"⭐ Melhor jogador"]);p=best(x=>x.pos==="GOL"?(x.st&&x.st.cs||0):-1);if(p&&p.pos==="GOL"&&p.st&&p.st.cs>0)w.push([p,"🧤 Melhor goleiro"]);p=best(x=>["DEF","ZAG","LAT"].includes(x.pos)?x.ovr:-1);if(p&&["DEF","ZAG","LAT"].includes(p.pos))w.push([p,"🛡️ Melhor defensor"]);w.forEach(x=>{x[0].individualAwards=x[0].individualAwards||[];x[0].individualAwards.push({season:yr()-1,label:x[1]});});oldSeason();};
- const fichaAwards=openFicha;openFicha=function(id){fichaAwards(id);const p=S.roster.find(x=>x.id===id),sec=$("fic").querySelector('[data-section="awards"]');if(sec){const a=p.individualAwards||[];sec.insertAdjacentHTML("beforeend",'<h3>Prêmios individuais</h3>'+(a.length?a.slice().reverse().map(x=>'<div class="ach ok"><span>🏅</span><div><b>'+x.label+'</b><br><small>Temporada '+x.season+'</small></div></div>').join(""):'<p class="sub">Prêmios individuais conquistados aparecerão aqui.</p>'));}};
+ const fichaAwards=openFicha;
+openFicha=function(id){
+ fichaAwards(id);
+ const p=S.roster.find(x=>x.id===id),root=$("fic"),box=root&&root.querySelector(".panel");
+ if(!p||!box)return;
+ const tabs=box.querySelector(".profile-tabs");if(!tabs)return;
+ const a=p.individualAwards||[],individual=document.createElement("section");
+ individual.className="profile-section";individual.dataset.section="individual";individual.hidden=true;
+ individual.innerHTML='<h3>Prêmios individuais</h3>'+(a.length?a.slice().reverse().map(x=>'<div class="ach ok"><span>🏅</span><div><b>'+x.label+'</b><br><small>Temporada '+x.season+'</small></div></div>').join(""):'<p class="sub">Os prêmios individuais conquistados aparecerão aqui ao fim das temporadas.</p>');
+ const awards=box.querySelector('[data-section="awards"]');
+ if(awards){const h=[...awards.querySelectorAll("h3")].find(x=>x.textContent.includes("Prêmios individuais"));if(h){let n=h.nextElementSibling;while(n&&n.tagName!=="H3"){const next=n.nextElementSibling;n.remove();n=next;}h.remove();}}
+ const existing=box.querySelector('[data-section="individual"]');if(existing)existing.remove();
+ tabs.insertAdjacentHTML("beforeend",'<button class="profile-tab" data-key="individual" onclick="profileSection(this,this.dataset.key)">🏅 Prêmios individuais</button>');
+ tabs.insertAdjacentElement("afterend",individual);
+};
  const oldWeek=processWeek;processWeek=function(){oldWeek();if(!S||S.over)return;(S.roster||[]).forEach(p=>{if(!p.club||p.inj>0)return;const nums={GOL:1,VOL:5,MEI:8,MAT:10,ATA:9,AV:9,CA:9},n=nums[p.pos];if(n&&!p.emblematicShirtAwarded&&Math.random()<.012){const prev=p.shirtNumber||R(11,30);p.shirtNumber=n;p.emblematicShirtAwarded=true;popup("HONRA NO VESTIÁRIO","CAMISA "+n+" OFERECIDA!",p,["👕 Numeração anterior: <b>"+prev+"</b>","⭐ Nova numeração: <b>"+n+"</b>","🏟️ Clube: <b>"+p.club+"</b>"],"O treinador ofereceu uma camisa emblemática.",true);}if(!p.captaincyAwarded&&Math.random()<.004){p.captaincyAwarded=true;popup("LIDERANÇA RECONHECIDA","FAIXA DE CAPITÃO!",p,["🎽 Antes: <b>Sem faixa</b>","©️ Agora: <b>Capitão do time</b>","🏟️ Clube: <b>"+p.club+"</b>"],"O treinador escolheu o jogador para liderar a equipe.",true);}});};
 
  // Convocação internacional: decisão do usuário com bandeira centralizada.
@@ -973,6 +987,7 @@ processWeek=function(){
 
 })();
 
+(function(){const css=document.createElement("style");css.textContent='#fic .panel{width:min(100%,560px)!important;max-height:calc(100dvh - 20px)!important;overflow-y:auto!important;overflow-x:hidden!important}#fic .profile-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;max-width:100%!important;overflow:visible!important;margin:14px 0!important}#fic .profile-tab{display:flex!important;visibility:visible!important;opacity:1!important;min-width:0!important;width:100%!important;min-height:46px!important;align-items:center!important;justify-content:center!important;white-space:normal!important;line-height:1.2!important;padding:9px 7px!important;font-size:13px!important;flex:none!important}#fic .profile-section[hidden]{display:none!important}#fic .profile-section:not([hidden]){display:block!important}';document.head.appendChild(css);})();
 home();
 </script>
 </body>
