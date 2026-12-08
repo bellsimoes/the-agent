@@ -538,22 +538,23 @@ function clubMoney(amount,club){
  return new Intl.NumberFormat("pt-BR",{style:"currency",currency:code,maximumFractionDigits:0}).format(local)+" (≈ "+fmt(amount)+")";
 }
 const __stickerCard=card;
-function card(p,mode){let html=__stickerCard(p,mode);const o=(S.offers||[]).find(x=>x.pid===p.id);if(o)html=html.replace(fmt(o.fee),clubMoney(o.fee,o.club));return html;}
+card=function(p,mode){let html=__stickerCard(p,mode);const o=(S.offers||[]).find(x=>x.pid===p.id);if(o)html=html.replace(fmt(o.fee),clubMoney(o.fee,o.club));return html;}
 const __pendingCurrency=showPending;
-function showPending(){__pendingCurrency();const pop=$("task-pop");if(!pop)return;const o=(S.offers||[]).find(x=>S.roster.some(p=>p.id===x.pid));if(o)pop.innerHTML=pop.innerHTML.replace(fmt(o.fee),clubMoney(o.fee,o.club));}
+showPending=function(){__pendingCurrency();const pop=$("task-pop");if(!pop)return;const o=(S.offers||[]).find(x=>S.roster.some(p=>p.id===x.pid));if(o)pop.innerHTML=pop.innerHTML.replace(fmt(o.fee),clubMoney(o.fee,o.club));}
 const __yearEndSeason=yearEnd;
-function yearEnd(){__yearEndSeason();if(S)S.seasonSummaryPending=true;}
+yearEnd=function(){__yearEndSeason();if(S)S.seasonSummaryPending=true;}
 const __playSeasonStats=play;
-function play(p,msg){
+play=function(p,msg){
  if(!p.club)return;
  const g0=p.st&&p.st.g||0,a0=p.st&&p.st.a||0;
  __playSeasonStats(p,msg);
- p.seasonG=(p.seasonG||0)+((p.st&&p.st.g||0)-g0);
- p.seasonA=(p.seasonA||0)+((p.st&&p.st.a||0)-a0);
+ const dg=(p.st&&p.st.g||0)-g0,da=(p.st&&p.st.a||0)-a0;
+ p.seasonG=(p.seasonG||0)+dg;p.seasonA=(p.seasonA||0)+da;
+ S.seasonGoals=(S.seasonGoals||0)+dg;S.seasonAssists=(S.seasonAssists||0)+da;
 }
 function seasonPopup(){
  const start=S.seasonStart||{sold:(S.sold||[]).length,com:S.com||0};
- const goals=(S.roster||[]).reduce((n,p)=>n+(p.seasonG||0),0),assists=(S.roster||[]).reduce((n,p)=>n+(p.seasonA||0),0);
+ const goals=S.seasonGoals||0,assists=S.seasonAssists||0;
  const transfers=Math.max(0,(S.sold||[]).length-(start.sold||0)),commissions=Math.max(0,(S.com||0)-(start.com||0));
  const titles=(S.titles||[]).filter(t=>t.y===yr()-1).length,season=yr()-1;
  S.seasonHistory=S.seasonHistory||[];S.seasonHistory.push({season,goals,assists,transfers,commissions,money:S.money,titles});
@@ -562,12 +563,12 @@ function seasonPopup(){
  d.innerHTML='<div class="panel" style="max-height:90%;overflow:auto;color:#14213a;text-align:left"><div style="text-align:center"><div style="font-size:42px">🏆</div><h1 style="font-size:38px;color:#102b50">temporada encerrada!</h1><p>Resumo da agência · temporada '+season+'</p></div><div class="stg"><div class="stc"><b>'+goals+'</b><small>Gols dos clientes</small></div><div class="stc"><b>'+assists+'</b><small>Assistências</small></div><div class="stc"><b>'+titles+'</b><small>Títulos</small></div><div class="stc"><b>'+transfers+'</b><small>Transferências</small></div><div class="stc"><b>'+fmt(commissions)+'</b><small>Comissões</small></div><div class="stc"><b>'+S.roster.length+'</b><small>Clientes ativos</small></div></div><div class="offer"><b>Caixa ao fim da temporada</b><p>'+fmt(S.money)+'</p><b>Reputação</b><p>'+Math.round(S.rep)+'/100</p></div><button class="big" onclick="closeSeasonSummary()">continuar para a próxima temporada</button></div>';
  $("phone").appendChild(d);
  S.seasonStart={sold:(S.sold||[]).length,com:S.com||0};
- (S.roster||[]).forEach(p=>{p.seasonG=0;p.seasonA=0;});
+ (S.roster||[]).forEach(p=>{p.seasonG=0;p.seasonA=0;});S.seasonGoals=0;S.seasonAssists=0;
  save();
 }
 function closeSeasonSummary(){const d=$("season-pop");if(d)d.remove();S.seasonSummaryPending=false;save();render();showPending();}
 const __processSeasonBase=processWeek;
-function processWeek(){
+processWeek=function(){
  if(S&&!S.seasonStart)S.seasonStart={sold:(S.sold||[]).length,com:S.com||0};
  __processSeasonBase();
  if(S&&!S.over&&S.seasonSummaryPending)seasonPopup();
