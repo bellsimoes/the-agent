@@ -662,6 +662,45 @@ const __soundSell=sell;
 sell=function(pid){const r=__soundSell(pid);playGameSound("transfer");return r;};
 const __soundSeason=seasonPopup;
 seasonPopup=function(){const r=__soundSeason();playGameSound("season");return r;};
+
+/* Histórico de lesões e valor de mercado nas negociações */
+const __injuryHistoryBase=injure;
+injure=function(p,msg,w,when){
+ const before=(p.injuryHistory||[]).length;
+ __injuryHistoryBase(p,msg,w,when);
+ p.injuryHistory=p.injuryHistory||[];
+ if(p.injuryHistory.length===before){
+  p.injuryHistory.push({week:S&&S.week||0,year:typeof yr==="function"?yr():1,name:p.injType||"Lesão",duration:p.injWeeks||w,context:when||"durante a temporada"});
+ }
+};
+const __fichaWithInjuries=openFicha;
+openFicha=function(id){
+ __fichaWithInjuries(id);
+ const p=S.roster.find(x=>x.id===id),box=$("fic").querySelector(".panel");
+ if(!p||!box)return;
+ const history=(p.injuryHistory||[]);
+ const rows=history.length?history.slice().reverse().map(x=>'<div class="ach ok"><span>🩹</span><div><b>'+x.name+'</b><br><small>Temporada '+(x.year||1)+' · semana '+(x.week||0)+' · '+(x.duration||0)+' semanas · '+(x.context||"")+'</small></div></div>').join(""):'<p class="sub">Nenhuma lesão registrada na carreira deste atleta.</p>';
+ box.insertAdjacentHTML("beforeend",'<h3>Histórico de lesões</h3><p class="sub">Registro das lesões sofridas enquanto esteve sob contrato com sua agência.</p>'+rows);
+};
+const __pendingWithMarketValue=showPending;
+showPending=function(){
+ __pendingWithMarketValue();
+ const pop=$("task-pop");if(!pop||!S)return;
+ const heading=pop.querySelector("h3");
+ if(!heading)return;
+ const kind=(heading.textContent||"").toLowerCase();
+ if(!kind.includes("proposta de transferência")&&!kind.includes("renovação de contrato"))return;
+ const playerName=pop.querySelector(".panel h2")?.textContent;
+ const p=S.roster.find(x=>x.n===playerName);
+ if(!p)return;
+ const club=(S.offers||[]).find(x=>x.pid===p.id)?.club||p.club;
+ const market=club?clubMoney(val(p),club):fmt(val(p));
+ const anchor=pop.querySelector(".panel > p.sub");
+ if(anchor&&!pop.querySelector(".market-value-negotiation")){
+  anchor.insertAdjacentHTML("afterend",'<p class="market-value-negotiation" style="margin:8px 0 12px;padding:9px 11px;border-radius:9px;background:#fff3c4;color:#14213a;font-weight:700">💎 Valor de mercado do atleta: '+market+'</p>');
+ }
+};
+
 watchSoundClicks();
 
 home();
