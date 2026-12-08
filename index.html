@@ -1128,6 +1128,173 @@ openFicha=function(id){
   document.head.appendChild(css);
 })();
 
+
+/* Regras finais: contratos, elegibilidade, histórico de base e mídia */
+(function(){
+ const weeksLabel=w=>{
+  const months=Math.max(1,Math.round((Number(w)||0)/4.345));
+  const years=Math.floor(months/12),rest=months%12;
+  if(years&&rest)return years+" ano(s) e "+rest+" mês(es)";
+  if(years)return years+" ano(s)";
+  return months+" mês(es)";
+ };
+ const marketHistory=p=>{
+  if(!p)return [];
+  p.pastClubs=p.pastClubs||[];
+  if(p.pastClubs.length)return p.pastClubs;
+  const club=P(CLUBS),n=p.age<18?R(1,2):R(1,Math.min(3,Math.max(1,Math.floor((p.age-15)/3))));
+  if(p.age<18){
+   p.revealedBy=club;
+   p.pastClubs.push({club:"Categorias de base — "+club,academy:club,games:R(12,42),goals:p.pos==="ATA"?R(1,12):R(0,5),assists:R(0,8),rating:+(6.5+Math.random()*1.3).toFixed(1),season:yr()-R(0,1)});
+  }else{
+   const used=[];
+   for(let i=0;i<n;i++){
+    const c=P(CLUBS.filter(x=>!used.includes(x)));used.push(c);
+    const games=R(10,Math.min(90,Math.max(18,(p.age-15)*10)));
+    p.pastClubs.push({club:c,games,goals:p.pos==="ATA"?R(0,Math.ceil(games*.35)):p.pos==="MEI"?R(0,Math.ceil(games*.18)):0,assists:p.pos==="ATA"||p.pos==="MEI"?R(0,Math.ceil(games*.22)):R(0,Math.ceil(games*.06)),rating:+(6.2+Math.random()*1.3).toFixed(1),season:yr()-R(1,Math.max(1,p.age-16))});
+   }
+  }
+  return p.pastClubs;
+ };
+ const renderBase=render;
+ render=function(){if(S&&Array.isArray(S.pros))S.pros.forEach(marketHistory);return renderBase();};
+ const cardBase=card;
+ card=function(p,mode){
+  let html=cardBase(p,mode);
+  if(p&&S&&S.pros&&S.pros.some(x=>x.id===p.id)&&html.includes("sign('")&&!html.includes("talent-history-action")){
+   marketHistory(p);
+   const action='<div class="row talent-history-action"><button class="b2" onclick="showTalentHistory(\''+p.id+'\')">📊 Ver histórico por clube</button></div>';
+   html=html.replace(/<div class="row"><button class="b1" onclick="sign\('/,action+'<div class="row"><button class="b1" onclick="sign(');
+  }
+  return html;
+ };
+ window.showTalentHistory=function(id){
+  const p=(S.pros||[]).find(x=>x.id===id);if(!p)return;
+  const rows=marketHistory(p);
+  const list=rows.map(x=>'<div class="talent-club-row"><div class="talent-club-head"><b>'+x.club+'</b><span>'+x.season+'</span></div><div class="talent-club-stats"><span><b>'+x.games+'</b><small>Jogos</small></span><span><b>'+x.goals+'</b><small>Gols</small></span><span><b>'+x.assists+'</b><small>Assistências</small></span><span><b>'+x.rating.toFixed(1)+'</b><small>Nota média</small></span></div></div>').join("");
+  const d=document.createElement("div");d.id="talent-history";d.className="end ed";
+  d.innerHTML='<div class="panel talent-history-panel"><div class="talent-history-top"><div class="pic">'+avatar(p.look)+'</div><div><small>HISTÓRICO DO TALENTO</small><h2>'+p.n+'</h2><div class="sub">'+p.age+' anos · '+p.pos+' · '+p.ovr+' OVR</div></div></div><h3>'+(p.age<18?"Formação nas categorias de base":"Experiências anteriores por clube")+'</h3>'+list+(p.revealedBy?'<p class="sub">Clube formador: <b>'+p.revealedBy+'</b>. Se ele assinar o primeiro contrato profissional com esse clube, haverá bônus para o atleta e para a agência.</p>':"")+'<button class="big" onclick="document.getElementById(\'talent-history\').remove()">Voltar aos talentos</button></div>';
+  $("phone").appendChild(d);
+ };
+ const oldSign=sign;
+ sign=function(id){
+  const p=(S.pros||[]).find(x=>x.id===id);if(p)marketHistory(p);
+  return oldSign(id);
+ };
+ const oldSell=sell;
+ sell=function(pid){
+  const p=S.roster.find(x=>x.id===pid),o=(S.offers||[]).find(x=>x.pid===pid);
+  if(!p||!o)return;
+  if(p.inj>0){S.log=p.n+" está lesionado e não pode ser negociado.";render();return;}
+  o.termWeeks=o.termWeeks||156;
+  const destination=o.club,fee=o.fee;
+  oldSell(pid);
+  const signed=S.roster.find(x=>x.id===pid);
+  if(signed){
+   signed.ct=o.termWeeks;signed.cd=12;signed.contractSignedWeek=S.week;
+   if(signed.revealedBy&&destination===signed.revealedBy&&!signed.baseProBonusPaid){
+    const agentBonus=.05,playerBonus=.025;
+    S.money+=agentBonus;signed.wealth=(signed.wealth||0)+playerBonus;signed.baseProBonusPaid=true;
+    S.log+=" Bônus de clube formador! "+signed.n+" recebeu "+fmt(playerBonus)+" e a agência recebeu "+fmt(agentBonus)+".";
+   }
+   save();render();
+  }
+ };
+ const oldRenew=renew;
+ renew=function(pid,k){
+  const p=S.roster.find(x=>x.id===pid);
+  const before=p&&p.sal;
+  oldRenew(pid,k);
+  if(p&&k===0&&p.ct===52){p.cd=12;p.renewedWeek=S.week;p.contractSignedWeek=S.week;save();render();}
+  if(p&&k===1&&p.sal!==before){p.cd=12;save();}
+ };
+ const oldRenBanner=renBanner;
+ renBanner=function(p,r){
+  const html=oldRenBanner(p,r);
+  return html.replace(/por 52 semanas/g,"por 1 ano").replace(/52 semanas/g,"1 ano").replace(/<p><b>/,'<p><b>Salário atual: '+fmt(p.sal||0)+' por ano</b><br><b>Salário proposto: '+fmt(r.sal)+' por ano</b><br>');
+ };
+ const oldCinfo=cinfo;
+ cinfo=function(p){
+  if(!p||!p.club)return"";
+  if(p.ct==null){p.ct=R(20,60);p.sal=val(p)*.1;}
+  return '<div class="tag">📄 Contrato: '+weeksLabel(p.ct)+' · '+fmt(p.sal||0)+' por ano</div><div class="tag">🏟️ '+lgOf(p.club).n+': '+pos(p.club)+'º lugar</div>';
+ };
+ const oldLifeWeek=lifeWeek;
+ lifeWeek=function(msg){
+  oldLifeWeek(msg);
+  (S.dil||[]).forEach(d=>{const p=S.roster.find(x=>x.id===d.pid),item=DIL[d.i];if(p&&item&&item.t(p.n.split(" ")[0]).toLowerCase().includes("reality show")&&p.age<=20)S.dil=S.dil.filter(x=>x!==d);});
+ };
+ const oldSponsor=sponsor;
+ sponsor=function(pid){
+  const p=S.roster.find(x=>x.id===pid);
+  if(!p||p.age<=18){S.spo=(S.spo||[]).filter(x=>x.pid!==pid);if(p)S.log="Patrocínios só estão disponíveis para jogadores maiores de 18 anos.";render();return;}
+  return oldSponsor(pid);
+ };
+ const oldChoose=choose;
+ choose=function(pid,k){
+  const p=S.roster.find(x=>x.id===pid),d=(S.dil||[]).find(x=>x.pid===pid),item=d&&DIL[d.i],eventText=p&&item?item.t(p.n.split(" ")[0]).toLowerCase():"";
+  const isReality=eventText.includes("reality show"),isChannel=eventText.includes("canal de vídeos");
+  if(isReality&&p.age<=20){S.dil=S.dil.filter(x=>x!==d);S.log="Convites para reality show são exclusivos para jogadores maiores de 20 anos.";render();return;}
+  const accepted=k===0;
+  oldChoose(pid,k);
+  if(!p||(!isReality&&!isChannel)||!accepted)return;
+  let fans=0,money=0,away=0,headline="";
+  if(isReality){
+   away=R(6,10);p.mediaAwayWeeks=(p.mediaAwayWeeks||0)+away;
+   if(Math.random()<.68){fans=R(18000,115000);money=.04+Math.random()*.12;headline="O reality foi um sucesso!";}else{fans=-R(6000,32000);money=-(.015+Math.random()*.065);headline="A participação no reality teve repercussão negativa.";}
+  }else{
+   if(k===0&&Math.random()<.72){fans=R(5000,38000);money=.004+Math.random()*.035;headline="O canal ganhou audiência e começou a monetizar.";}
+   else if(k===0){fans=-R(1000,7000);money=-(.002+Math.random()*.012);headline="O canal não encontrou público e gerou custos.";}
+   else{fans=R(3000,22000);money=.002+Math.random()*.018;headline="A equipe profissionalizou o canal e ampliou o público.";}
+  }
+  p.fans=(p.fans||0)+fans;p.wealth=(p.wealth||0)+money;
+  const old=document.getElementById("media-impact");if(old)old.remove();
+  const pop=document.createElement("div");pop.id="media-impact";pop.className="end";
+  pop.innerHTML='<div class="panel media-impact-panel"><div style="font-size:34px">'+(fans>=0?"📈":"📉")+'</div><h2>'+headline+'</h2><div class="media-impact-line"><span>Fãs</span><b>'+(fans>=0?"+":"")+fans.toLocaleString("pt-BR")+'</b></div><div class="media-impact-line"><span>Dinheiro do jogador</span><b>'+(money>=0?"+":"")+fmt(money)+'</b></div>'+(isReality?'<div class="media-impact-line"><span>Afastamento dos campos</span><b>'+away+' semanas</b></div>':"")+'<button class="big" onclick="document.getElementById(\'media-impact\').remove()">Continuar</button></div>';
+  $("phone").appendChild(pop);save();
+ };
+ const oldPlay=play;
+ play=function(p,msg){
+  if(p&&p.mediaAwayWeeks>0){p.mediaAwayWeeks--;if(p.mediaAwayWeeks===0&&msg)msg.push(p.n+" voltou aos campos após o reality show.");return;}
+  return oldPlay(p,msg);
+ };
+ const oldPending=showPending;
+ showPending=function(){
+  if(S){
+   S.spo=(S.spo||[]).filter(o=>{const p=S.roster.find(x=>x.id===o.pid);return p&&p.age>18;});
+   S.dil=(S.dil||[]).filter(d=>{const p=S.roster.find(x=>x.id===d.pid),item=DIL[d.i];return p&&!(item&&item.t(p.n.split(" ")[0]).toLowerCase().includes("reality show")&&p.age<=20);});
+   (S.roster||[]).forEach(p=>{if(p.cd>0&&(S.offers||[]).some(o=>o.pid===p.id))S.offers=S.offers.filter(o=>o.pid!==p.id);});
+  }
+  oldPending();
+  const pop=$("task-pop");if(!pop||!S)return;
+  const kicker=pop.querySelector(".event-kicker")?.textContent||"";
+  const name=pop.querySelector(".event-player b")?.textContent;
+  const p=(S.roster||[]).find(x=>x.n===name);
+  if(!p)return;
+  let block="";
+  if(kicker.includes("TRANSFERÊNCIA")){
+   const o=(S.offers||[]).find(x=>x.pid===p.id);if(!o)return;
+   o.termWeeks=o.termWeeks||156;
+   block='<div class="deal-lines">'+
+    '<div><b>Novo clube:</b><span>'+o.club+'</span></div>'+
+    '<div><b>Tempo de contrato:</b><span>'+weeksLabel(o.termWeeks)+'</span></div>'+
+    '<div><b>Valor de mercado:</b><span>'+clubMoney(val(p),o.club)+'</span></div>'+
+    '<div><b>Valor da transferência:</b><span>'+clubMoney(o.fee,o.club)+'</span></div>'+
+    '<div><b>Salário anual:</b><span>'+clubMoney(o.fee*.1,o.club)+'</span></div>'+
+    '<div><b>Comissão:</b><span>'+fmt(o.fee*COM)+'</span></div></div>';
+  }else if(kicker.includes("RENOVAÇÃO")){
+   const o=(S.ren||[]).find(x=>x.pid===p.id);if(!o)return;
+   block='<div class="deal-lines"><div><b>Clube:</b><span>'+p.club+'</span></div><div><b>Tempo de contrato:</b><span>1 ano</span></div><div><b>Salário atual:</b><span>'+fmt(p.sal||0)+' por ano</span></div><div><b>Salário proposto:</b><span>'+fmt(o.sal)+' por ano</span></div><div><b>Bônus:</b><span>'+fmt(o.sal*.15)+'</span></div></div>';
+  }
+  if(block){
+   const details=pop.querySelector(".event-details");if(details)details.outerHTML=block;
+   else{const player=pop.querySelector(".event-player");if(player)player.insertAdjacentHTML("afterend",block);}
+  }
+ };
+ const css=document.createElement("style");
+ css.textContent='.deal-lines{display:grid;gap:10px;margin:14px 0;text-align:left}.deal-lines>div{display:flex;flex-direction:column;gap:3px;padding:9px 11px;border-radius:10px;background:#f0f4fa;color:#24354d}.deal-lines b{font-size:12px;color:#53657d;text-transform:none}.deal-lines span{font-size:16px;font-weight:800;color:#14213a}.talent-history-action{margin-top:7px}.media-impact-panel{width:min(88vw,390px);padding:20px;border-radius:18px;background:#f7f9fd;color:#172b45;text-align:center}.media-impact-line{display:flex;justify-content:space-between;gap:12px;padding:11px;margin:8px 0;background:#edf2f8;border-radius:10px;text-align:left}.media-impact-line b{color:#174c91}.talent-history-panel{width:min(92vw,390px);max-height:88dvh;overflow:auto;background:#f6f8fc;color:#14213a;border-radius:18px;padding:17px;text-align:left}';
+ document.head.appendChild(css);
+})();
 home();
 </script>
 </body>
