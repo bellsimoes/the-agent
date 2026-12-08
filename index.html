@@ -134,7 +134,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <div class="meta"><i id="bar"></i></div>
   <div class="goal" id="goal"></div>
   <div class="news" id="news"></div>
-  <div class="tabs"><button id="t0" onclick="tab(0)">Jogadores</button><button id="t1" onclick="tab(1)">Talentos</button><button id="t3" onclick="tab(3)">Ligas</button><button id="t4" onclick="tab(4)">Prêmios</button><button id="t2" onclick="tab(2)">Agência</button></div>
+  <div class="tabs"><button id="t2" onclick="tab(2)">Agência</button><button id="t0" onclick="tab(0)">Jogadores</button><button id="t1" onclick="tab(1)">Talentos</button><button id="t3" onclick="tab(3)">Ligas</button><button id="t4" onclick="tab(4)">Prêmios</button></div>
   <div id="list"></div>
 </div>
 <div class="dock"><button class="big" id="next" onclick="nextWeek()">Avançar semana</button></div>
@@ -197,7 +197,7 @@ function card(p,mode){const o=S.offers.find(x=>x.pid===p.id),sp=S.spo.find(x=>x.
  else act="";
  if(mode=="r"&&rn)act+=renBanner(p,rn);if(mode=="r"&&dl)act+=dilBanner(p,dl);if(mode=="r"&&sp)act+=`<div class="offer sp"><p><b>${sp.b}</b> quer patrocinar ${p.n.split(" ")[0]}: <b>${fmt(sp.pay)}</b> por semana para a agência, durante ${sp.wk} semanas.${sp.r?` Reputação ${sp.r>0?"+":""}${sp.r}.`:""}</p><div class="row"><button class="b3" onclick="sponsor('${p.id}')">Fechar contrato</button><button class="b2" onclick="noSp('${p.id}')">Recusar</button></div></div>`;
  const btns=mode=="r"?`<div class="row"><button class="b1" onclick="train('${p.id}')" ${S.money<.06||p.inj?"disabled":""}>Treinar · ${fmt(.06)}</button><button class="b2" onclick="openEdit('${p.id}')">Personalizar</button><button class="b2" onclick="openFicha('${p.id}')">Ficha</button></div><div class="row"><button class="b5${S.conf===p.id?" conf":""}" onclick="endC('${p.id}')">${S.conf===p.id?"Toque de novo para encerrar":"Encerrar contrato"}</button></div>`
-  :`<div class="row"><button class="b1" onclick="sign('${p.id}')" ${S.roster.length>=MAXP||S.money<cost(p)?"disabled":""}>Assinar · ${fmt(cost(p))}</button></div>`;
+  :`<div class="row"><button class="b1" onclick="window.sign('${p.id}')" ${S.roster.length>=MAXP||S.money<cost(p)?"disabled":""}>Assinar · ${fmt(cost(p))}</button></div>`;
  return`<div class="card"><div><div class="pic" style="background:${POS[p.pos]}">${avatar(p.look,p.sp,p.inj)}</div><div class="ovrb"><span class="num">${p.ovr}</span><span style="color:${POS[p.pos]}">${p.pos}</span></div></div>
  <div><h2>${p.n}</h2><div class="sub">${p.fl||""} ${p.age} anos${p.club?" · "+p.club:" · sem clube"}${p.sp?" · "+p.sp.b:""} ${(p.ach||[]).map(a=>ACH[a].i).join("")}</div><div class="stats"><div>Potencial<br><b>${p.pot}</b></div><div>Valor de mercado<br><b>${fmt(v)}</b></div></div>${mode=="r"?status(p)+cinfo(p):""}</div>${act}${btns}</div>`}
 const SKIN=["#fde0c5","#f1c27d","#d29c6b","#a56b43","#6b4226"],HC=["#1a1410","#4a2c17","#a86a2c","#e3c068","#b8b8b8","#c8402a"],KIT=["#e5383b","#2563c9","#1f9d5b","#ffd23f","#f4f4f4","#7b2cbf","#111827"],HS=["Curto","Raspado","Afro","Longo","Moicano","Careca"];
@@ -1347,6 +1347,49 @@ openFicha=function(id){
   }
  };
  sign=window.sign;
+})();
+
+/* Ajustes de navegação, contratação e expansão de vagas */
+(function(){
+  const notice=(kicker,title,lines,note)=>{
+    const prior=document.getElementById("event-pop");if(prior)prior.remove();
+    const d=document.createElement("div");d.id="event-pop";d.className="event-pop";
+    d.innerHTML='<div class="event-card"><div class="event-kicker">'+kicker+'</div><h2>'+title+'</h2><div class="event-details">'+lines.map(x=>'<span>'+x+'</span>').join('')+'</div><p class="event-note">'+note+'</p><button class="big" onclick="document.getElementById(\'event-pop\').remove()">Continuar</button></div>';
+    $("phone").appendChild(d);
+  };
+  window.sign=function(id){
+    if(!S||!Array.isArray(S.pros)){return false;}
+    const p=S.pros.find(x=>String(x.id)===String(id));
+    if(!p){notice("MERCADO DE TALENTOS","TALENTO INDISPONÍVEL",["Atualize a lista de talentos"],"Esse jogador não está mais disponível para contratação.");return false;}
+    const price=cost(p);
+    if(S.roster.length>=MAXP){notice("LIMITE DA AGÊNCIA","VAGAS ESGOTADAS",["Vagas ocupadas: "+S.roster.length+"/"+MAXP],"Sua agência precisa crescer para receber mais jogadores.");return false;}
+    if(!Number.isFinite(price)||S.money<price){notice("CAIXA DA AGÊNCIA","SALDO INSUFICIENTE",["Custo: "+fmt(price),"Disponível: "+fmt(S.money)],"Você precisa de saldo suficiente para concluir a contratação.");return false;}
+    try{
+      try{marketHistory(p);}catch(e){p.pastClubs=p.pastClubs||[];}
+      p.o0=p.ovr;p.y0=S.week;S.money-=price;S.roster.push(p);
+      try{award(p,"estreia");}catch(e){}
+      S.pros=S.pros.filter(x=>String(x.id)!==String(id));
+      S.log=p.n+" assinou com você. Agora é hora de valorizar o passe.";
+      save();render();
+      notice("CONTRATAÇÃO CONFIRMADA","JOGADOR CONTRATADO!",["⭐ Overall: "+p.ovr,"📈 Potencial: "+p.pot,"💰 Custo: "+fmt(price),"👥 Vagas: "+S.roster.length+"/"+MAXP],"O talento agora faz parte do elenco da sua agência.");
+      return true;
+    }catch(err){
+      console.error("Falha ao contratar talento:",err);
+      S.log="Não foi possível concluir a contratação. Tente novamente.";
+      render();return false;
+    }
+  };
+  sign=window.sign;
+  const previousNextWeek=nextWeek;
+  nextWeek=function(){
+    const before=MAXP;
+    previousNextWeek();
+    const after=MAXP;
+    if(after>before){
+      save();
+      notice("EXPANSÃO DA AGÊNCIA","NOVAS VAGAS DESBLOQUEADAS!",["Capacidade anterior: "+before+" jogadores","Nova capacidade: "+after+" jogadores","+"+(after-before)+" vagas disponíveis"],"Sua reputação cresceu e a agência está pronta para representar mais atletas.");
+    }
+  };
 })();
 
 /* Atualização do aplicativo instalado (PWA) */
