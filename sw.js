@@ -1,5 +1,5 @@
-const CACHE_NAME = "the-agent-shell-v1";
-const APP_FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+const CACHE_NAME = "the-agent-shell-v2";
+const APP_FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./logo-the-agent.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
