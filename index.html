@@ -371,7 +371,7 @@ function home(){
  <button class="big" style="margin-top:10px;background:#ffffff18;color:#fff;border:1px solid #ffffff44" onclick="tutorial()">tutorial · como jogar</button>
  <p class="sub" style="margin-top:18px">Sua carreira é salva automaticamente neste navegador. Use Continuar para retomar de onde parou.</p></div>`;
 }
-function newG(){ clearSave(); __oldStart(); S.gender=GAME_GENDER; S.agent=S.agent||{n:"Você",look:{s:1,h:0,c:1,k:6,b:0}}; S.agent.gender=GAME_AGENT_GENDER; S.phase=S.phase||1; S.staff=S.staff||1; S.facilities=S.facilities||{office:0,home:0,car:0,family:0}; S.logo=S.logo||0; S.shares=S.shares||[]; S.history=S.history||[]; S.log="Você começou como agente amador no futebol "+(GAME_GENDER==="female"?"feminino":"masculino")+". Sua primeira fase é construir reputação e bater a meta anual."; render(); $("home").hidden=true; }
+function newG(){ clearSave(); __oldStart(); S.gender=GAME_GENDER; S.agent=S.agent||{n:"Você",look:{s:1,h:0,c:1,k:6,b:0}}; S.agent.gender=GAME_AGENT_GENDER; S.agent.look=S.agent.look||{s:1,h:0,c:1,k:6,b:0}; S.agent.look.h=GAME_AGENT_GENDER==="female"?3:0; S.agent.look.b=0; S.phase=S.phase||1; S.staff=S.staff||1; S.facilities=S.facilities||{office:0,home:0,car:0,family:0}; S.logo=S.logo||0; S.shares=S.shares||[]; S.history=S.history||[]; S.log="Você começou como agente amador no futebol "+(GAME_GENDER==="female"?"feminino":"masculino")+". Sua primeira fase é construir reputação e bater a meta anual."; render(); $("home").hidden=true; }
 function start(){ newG(); }
 function cont(){ S=load(); if(!S)return home(); GAME_GENDER=S.gender||"male"; GAME_AGENT_GENDER=(S.agent&&S.agent.gender)||"male"; ensureLg(); S.staff=S.staff||1;S.facilities=S.facilities||{office:0,home:0,car:0,family:0};S.logo=S.logo||0;S.shares=S.shares||[];S.history=S.history||[]; $("home").hidden=true;$("end").hidden=true;T=0;render(); }
 function saveNow(){const ok=save();const n=$("news");if(n)n.textContent=ok?"Jogo salvo neste navegador.":"Não foi possível salvar neste navegador."; }
@@ -460,6 +460,73 @@ function processWeek(){WEEK_CONFIRM=false;__oldNextForEconomy();if(S&&!S.over){(
 
 function returnHome(){if(S)save();const pop=$("task-pop");if(pop)pop.remove();$("fic").hidden=true;$("edit").hidden=true;$("end").hidden=true;home();}
 function agLogo(v){S.logo=Number(v)||0;save();render();}
+
+
+function effectPreview(o,kind){
+ const player=[],agent=[];
+ if(kind==="proposal"){
+  if(o.accept){player.push("novo clube e novo desafio esportivo");agent.push("comissão imediata de "+fmt(o.fee*COM));}
+  if(o.haggle){player.push("pode conseguir uma transferência melhor; o clube pode desistir");agent.push("comissão pode subir 20% ou ser perdida");}
+  if(o.reject){player.push("permanece no clube atual");agent.push("sem comissão agora");}
+ }
+ if(kind==="renew"){
+  if(o.yes){player.push("mais 52 semanas de estabilidade contratual");agent.push("bônus de "+fmt(o.sal*.15));}
+  if(o.raise){player.push("chance de melhorar salário; clube pode retirar a oferta");agent.push("salário maior e bônus maior, ou perda da renovação");}
+  if(o.no){player.push("poderá ficar sem clube ao fim do contrato");agent.push("sem bônus de renovação");}
+ }
+ if(kind==="life"){
+  if(o.o)player.push((o.o>0?"+":"")+o.o+" overall");
+  if(o.pt)player.push((o.pt>0?"+":"")+o.pt+" potencial");
+  if(o.inj)player.push("risco de lesão");
+  if(o.m)agent.push((o.m>0?"+":"")+fmt(o.m)+" no caixa");
+  if(o.r)agent.push((o.r>0?"+":"")+o.r+" reputação");
+  if(o.bad)player.push("chance de efeito adverso: "+o.bad.x);
+ }
+ if(kind==="sponsor"){player.push("exposição comercial e compromisso com a marca");agent.push("recebe "+fmt(o.pay)+" por semana durante "+o.wk+" semanas");}
+ if(!player.length)player.push("sem mudança direta nos atributos");
+ if(!agent.length)agent.push("sem impacto financeiro direto");
+ return '<div class="impact"><span><b>para o jogador</b>'+player.join(" · ")+'</span><span><b>para a agência</b>'+agent.join(" · ")+'</span></div>';
+}
+function showPending(){
+ if(!S||S.over)return;
+ const pending=[];
+ (S.offers||[]).forEach(o=>{const p=S.roster.find(x=>x.id===o.pid);if(p)pending.push({type:"proposal",p,o});});
+ (S.ren||[]).forEach(o=>{const p=S.roster.find(x=>x.id===o.pid);if(p)pending.push({type:"renew",p,o});});
+ (S.dil||[]).forEach(o=>{const p=S.roster.find(x=>x.id===o.pid);if(p)pending.push({type:"life",p,o});});
+ (S.spo||[]).forEach(o=>{const p=S.roster.find(x=>x.id===o.pid);if(p)pending.push({type:"sponsor",p,o});});
+ const prev=$("task-pop");if(prev)prev.remove();
+ if(!pending.length)return;
+ const t=pending[0],p=t.p,o=t.o,d=document.createElement("div");
+ d.id="task-pop";d.className="end";d.style.zIndex="30";
+ let body="";
+ if(t.type==="proposal"){
+  body='<h3>proposta de transferência</h3><p><b>'+o.club+'</b> oferece '+fmt(o.fee)+'. Comissão prevista: '+fmt(o.fee*COM)+'.</p>'+
+  '<div class="decision-option"><b>aceitar proposta</b><p>O jogador muda de clube e passa a defender o '+o.club+'.</p>'+effectPreview({accept:true,fee:o.fee},"proposal")+'<button class="b3" onclick="resolvePlayerAction(\'proposal\',\'accept\',\''+p.id+'\')">aceitar</button></div>'+
+  '<div class="decision-option"><b>pedir mais</b><p>Há 55% de chance de o clube aceitar pagar 20% a mais; se recusar, a proposta será perdida.</p>'+effectPreview({haggle:true},"proposal")+'<button class="b4" onclick="resolvePlayerAction(\'proposal\',\'haggle\',\''+p.id+'\')">negociar</button></div>'+
+  '<div class="decision-option"><b>recusar</b><p>O atleta continua no clube atual e você abre mão desta comissão.</p>'+effectPreview({reject:true},"proposal")+'<button class="b2" onclick="resolvePlayerAction(\'proposal\',\'reject\',\''+p.id+'\')">recusar</button></div>';
+ }else if(t.type==="renew"){
+  body='<h3>renovação de contrato</h3><p>'+p.club+' oferece mais 52 semanas de contrato por '+fmt(o.sal)+' ao ano.</p>'+
+  '<div class="decision-option"><b>renovar</b><p>Garante estabilidade e paga um bônus à agência.</p>'+effectPreview({yes:true,sal:o.sal},"renew")+'<button class="b3" onclick="resolvePlayerAction(\'renew\',\'yes\',\''+p.id+'\')">renovar</button></div>'+
+  '<div class="decision-option"><b>pedir aumento</b><p>55% de chance de conseguir 20% a mais; se o clube negar, retira a oferta.</p>'+effectPreview({raise:true},"renew")+'<button class="b4" onclick="resolvePlayerAction(\'renew\',\'raise\',\''+p.id+'\')">negociar salário</button></div>'+
+  '<div class="decision-option"><b>recusar renovação</b><p>O jogador ficará sem clube quando o contrato atual terminar.</p>'+effectPreview({no:true},"renew")+'<button class="b2" onclick="resolvePlayerAction(\'renew\',\'no\',\''+p.id+'\')">recusar</button></div>';
+ }else if(t.type==="life"){
+  const item=DIL[o.i];
+  body='<h3>decisão de carreira</h3><p>'+item.t(p.n.split(" ")[0])+'</p>'+item.o.map((opt,k)=>'<div class="decision-option"><b>'+opt.l+'</b><p>'+opt.x+(opt.bad?' Há '+Math.round(opt.bad.pr*100)+'% de chance de acontecer também: '+opt.bad.x:'')+'</p>'+effectPreview(opt,"life")+'<button class="'+(k?"b2":"b3")+'" onclick="resolvePlayerAction(\'life\','+k+',\''+p.id+'\')">escolher</button></div>').join("");
+ }else{
+  body='<h3>proposta de patrocínio</h3><p>'+o.b+' oferece '+fmt(o.pay)+' por semana durante '+o.wk+' semanas.</p>'+
+  '<div class="decision-option"><b>aceitar patrocínio</b><p>O jogador assume o compromisso comercial e a agência recebe pagamentos.</p>'+effectPreview(o,"sponsor")+'<button class="b3" onclick="resolvePlayerAction(\'sponsor\',\'yes\',\''+p.id+'\')">aceitar</button></div>'+
+  '<div class="decision-option"><b>recusar</b><p>Você abre mão da receita e o jogador fica livre para outros acordos.</p>'+effectPreview({},"sponsor")+'<button class="b2" onclick="resolvePlayerAction(\'sponsor\',\'no\',\''+p.id+'\')">recusar</button></div>';
+ }
+ d.innerHTML='<div class="panel"><small>ação pendente · '+pending.length+' restante(s)</small><div class="task-avatar" style="background:'+(POS[p.pos]||"#345")+'">'+avatar(p.look,p.sp,p.inj)+'</div><h2 style="text-align:center;margin:4px 0">'+p.n+'</h2><p class="sub" style="text-align:center">'+p.age+' anos · '+p.pos+' · '+p.ovr+' overall · '+(p.club||"sem clube")+'</p>'+body+'<p class="sub" style="text-align:center">Escolha uma opção para abrir a próxima ação pendente.</p></div>';
+ $("phone").appendChild(d);
+}
+function resolvePlayerAction(type,choice,pid){
+ if(type==="proposal"){if(choice==="accept")sell(pid);else if(choice==="haggle")haggle(pid);else refuse(pid);}
+ else if(type==="renew")renew(pid,choice==="yes"?0:choice==="raise"?1:2);
+ else if(type==="life")choose(pid,choice);
+ else if(type==="sponsor"){if(choice==="yes")sponsor(pid);else noSp(pid);}
+ const pop=$("task-pop");if(pop)pop.remove();showPending();
+}
 
 home();
 </script>
