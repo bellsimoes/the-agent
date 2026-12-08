@@ -12,9 +12,9 @@
   "theme_color": "#102a50",
   "icons": [
     {
-      "src": "./icon.svg?v=9",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./icon-app-180.png?v=10",
+      "sizes": "180x180",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
