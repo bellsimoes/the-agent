@@ -111,7 +111,7 @@ function val(p){const b=Math.pow(Math.max(p.ovr-40,1)/10,2.5)*.35;const m=p.age<
 function mk(){const x=nm(),age=R(16,31),base=40+Math.floor(S.rep/3),yo=age<24;
  const ovr=Math.max(38,Math.min(88,R(base-6,base+14)-(age<19?4:0)));
  return{id:Math.random().toString(36).slice(2),...x,age,pos:P(Object.keys(POS)),ovr,pot:Math.min(95,ovr+(yo?R(4,18):R(0,3))),look:newLook(x.nat)}}
-function start(){S={week:1,money:.5,rep:10,roster:[],pros:[],offers:[],spo:[],q:[],sold:[],ex:[],ren:[],dil:[],lg:lgInit(),lgG:0,conf:null,agent:(S&&S.agent)||{n:"Você",look:{s:1,h:0,c:1,k:6,b:0}},ag:(S&&S.ag)||{name:"Minha agência",c:0,e:0},log:"Você abriu a sua agência. Descubra talentos e fature com as transferências."};
+function baseStart(){S={week:1,money:.5,rep:10,roster:[],pros:[],offers:[],spo:[],q:[],sold:[],ex:[],ren:[],dil:[],lg:lgInit(),lgG:0,conf:null,agent:(S&&S.agent)||{n:"Você",look:{s:1,h:0,c:1,k:6,b:0}},ag:(S&&S.ag)||{name:"Minha agência",c:0,e:0},log:"Você abriu a sua agência. Descubra talentos e fature com as transferências."};
  for(let i=0;i<3;i++)S.pros.push(mk());$("end").hidden=true;T=1;render()}
 function tab(t){T=t;S.conf=null;render()}
 function cost(p){return Math.max(.05,val(p)*.04)}
@@ -319,7 +319,7 @@ function premiosTab(){const R2=S.roster.filter(p=>p.st&&p.st.j),md=["🥇","🥈
  return bx("<h2>Prêmios individuais</h2>"+top("Artilheiro da temporada",p=>p.st.sg||0,"gols")+top("Mais assistências da temporada",p=>p.st.sa||0,"assist.")+top("Artilheiro da carreira",p=>p.st.g,"gols")+top("Mais assistências da carreira",p=>p.st.a,"assist.")+top("Melhor nota média",p=>p.st.j>=5?+(p.st.t/p.st.j).toFixed(1):0,"de nota")+top("Mais conquistas",p=>(p.ach||[]).length,"conquistas"))
  +bx("<h2>Por clube</h2>"+(Object.keys(cl).length?Object.keys(cl).map(c=>`<div class="ach ok"><span>🏟️</span><div><b>${c}</b><br><small>${lgOf(c).n} · ${pos(c)}º lugar · ${cl[c].length} cliente(s) · ${ti.filter(t=>t.c===c).length} título(s)</small></div></div>`).join(""):"<small>Nenhum cliente em clubes ainda.</small>")+"<h3>Títulos</h3>"+(ti.length?ti.slice().reverse().map(t=>`<div class="ach ok"><span>🏆</span><div><b>${t.c}</b><br><small>${t.l} · ano ${t.y}</small></div></div>`).join(""):"<small>Nenhum título ainda.</small>"))
  +bx("<h2>Conquistas da agência</h2>"+Object.keys(AGA).map(k=>`<div class="ach${am.includes(k)?" ok":""}"><span>${AGA[k].i}</span><div><b>${AGA[k].n}</b><br><small>${AGA[k].d}</small></div></div>`).join(""))}
-function render(){
+function baseRender(){
  $("hud").innerHTML=`<div><small>Semana</small><b>${wk()}/52</b></div><div><small>Caixa</small><b class="gold">${fmt(S.money)}</b></div><div><small>Reputação</small><b>${Math.round(S.rep)}</b></div>`;
  $("bar").style.width=Math.max(0,Math.min(100,S.money/goal()*100))+"%";
  $("goal").textContent="Ano "+yr()+" · meta do ano: "+fmt(goal())+" em caixa";
@@ -333,7 +333,7 @@ function render(){
 
 /* THE AGENT — expansão de carreira */
 let GAME_GENDER="male", TUTORIAL_OPEN=false, WEEK_CONFIRM=false;
-const __oldHome=home, __oldStart=start, __oldRender=render, __oldNextWeek=nextWeek, __oldPlay=basePlay, __oldFicha=baseOpenFicha, __oldAgencyTab=baseAgencyTab;
+const __oldHome=home, __oldStart=baseStart, __oldRender=baseRender, __oldNextWeek=nextWeek, __oldPlay=basePlay, __oldFicha=baseOpenFicha, __oldAgencyTab=baseAgencyTab;
 function tutorial(){
  const h=$("home"); h.hidden=false;
  h.innerHTML=`<div style="max-width:390px;margin:auto;text-align:left"><div style="text-align:center"><h1 style="font-size:48px">Como jogar</h1><p>Você começa como um agente amador, com uma pequena agência e o sonho de se tornar um dos maiores empresários de futebol do mundo.</p></div>
