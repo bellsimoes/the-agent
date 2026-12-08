@@ -132,7 +132,7 @@ function nextWeek(){
  S.roster.forEach(p=>{if(p.cd>0)p.cd--;contract(p,msg);if(p.ovr<p.pot&&p.age<27&&Math.random()<.12)p.ovr++;else if(p.age>31&&Math.random()<.03)p.ovr--;
   if(!p.inj&&!p.cd&&Math.random()<.2+S.rep/400){S.offers.push(mkOffer(p));p.offs=(p.offs||0)+1;if(p.offs>=3)award(p,"disp")}
   if(p.sp){S.money+=p.sp.pay;if(--p.sp.wk<=0){msg.push("O contrato de "+p.n+" com "+p.sp.b+" terminou.");p.sp=null}}
-  else if(Math.random()<.12+S.rep/500){const b=P(BR);S.spo.push({pid:p.id,b:b.n,r:b.r,pay:(.003+val(p)*.004)*b.m,wk:8})}
+  else if(p.club&&Math.random()<.12+S.rep/500){const b=P(BR);S.spo.push({pid:p.id,b:b.n,r:b.r,pay:(.003+val(p)*.004)*b.m,wk:8})}
   if(S.week%52==1)aging(p,msg);play(p,msg)});
  if(S.roster.length&&Math.random()<.3){const p=P(S.roster),e=R(0,3);
   if(e==0){award(p,"les");injure(p,msg,R(2,6),"no treino")}
@@ -246,7 +246,7 @@ const DIL=[
 {t:n=>n+" foi convocado para a seleção de base, mas o calendário está apertado.",o:[{l:"Liberar",x:"Ele brilhou na seleção e a reputação subiu.",r:3,bad:{pr:.3,x:"Ele se lesionou na convocação.",inj:3}},{l:"Poupar",x:"Ele descansou, mas ficou frustrado."}]},
 {t:n=>n+" quer comprar um carro de luxo.",o:[{l:"Deixar comprar",x:"Ele exibiu o carro nas redes e a imagem sofreu.",r:-1},{l:"Orientar a investir",x:"Ele investiu bem e a imprensa elogiou.",r:1,m:.02}]}
 ];
-function lifeWeek(msg){if(S.dil.length<2&&S.roster.length&&Math.random()<.35){const c=S.roster.filter(p=>!S.dil.find(d=>d.pid===p.id));if(c.length){const p=P(c);S.dil.push({pid:p.id,i:R(0,DIL.length-1)});msg.push("📩 "+p.n.split(" ")[0]+" precisa de uma decisão sua.")}}}
+function lifeWeek(msg){if(S.dil.length<2&&S.roster.length&&Math.random()<.35){const c=S.roster.filter(p=>p.club&&!S.dil.find(d=>d.pid===p.id));if(c.length){const p=P(c);S.dil.push({pid:p.id,i:R(0,DIL.length-1)});msg.push("📩 "+p.n.split(" ")[0]+" precisa de uma decisão sua.")}}}
 function dilBanner(p,d){const t=DIL[d.i];return`<div class="offer life"><p><b>Decisão:</b> ${t.t(p.n.split(" ")[0])}</p><div class="row">${t.o.map((o,k)=>`<button class="${k?"b2":"b1"}" onclick="choose('${p.id}',${k})">${o.l}</button>`).join("")}</div></div>`}
 function choose(pid,k){const d=S.dil.find(x=>x.pid===pid),p=S.roster.find(x=>x.id===pid),op=DIL[d.i].o[k],oc=op.bad&&Math.random()<op.bad.pr?op.bad:op;
  S.money+=oc.m||0;S.rep=Math.max(0,Math.min(100,S.rep+(oc.r||0)));p.ovr=Math.max(35,Math.min(99,p.ovr+(oc.o||0)));p.pot=Math.min(99,Math.max(p.ovr,p.pot+(oc.pt||0)));
@@ -366,7 +366,7 @@ function render(){
  __oldRender();
  if(!S)return;
  const goalEl=$("goal"); if(goalEl)goalEl.textContent="FASE "+(lvl()+1)+" · "+phaseName()+" · Meta anual: "+fmt(goal());
- const brand=$("brand"); if(brand&&!brand.querySelector(".mode-label"))brand.innerHTML+='<small class="mode-label">'+(S.gender==="female"?"Futebol feminino":"Futebol masculino")+'</small>';
+ const brand=$("brand"); if(brand){const bn=brand.querySelector(".bn");if(bn)bn.textContent=["◈","◆","✦","⬡","◉","△"][S.logo||0]+" "+S.ag.name;} if(brand&&!brand.querySelector(".mode-label"))brand.innerHTML+='<small class="mode-label">'+(S.gender==="female"?"Futebol feminino":"Futebol masculino")+'</small>';
  const next=$("next"); if(next){next.textContent="Encerrar semana";next.onclick=()=>confirmWeek();}
 }
 function confirmWeek(){
@@ -439,6 +439,10 @@ function agencyTab(){let html=__oldAgencyTab();html=html.replace("<h3>Jogo</h3>"
 const FEMALE_NAMES=[["🇧🇷","Brasil","Ana Beatriz Camila Clara Helena Júlia Laura Luiza Mariana Manuela Rafaela Sofia Vitória Alice Gabriela Isabela","Silva Santos Oliveira Souza Lima Costa Ferreira Alves Rocha Barros Moreira Dias"],["🇺🇸","Estados Unidos","Emma Olivia Ava Sophia Mia Isabella Amelia Harper Evelyn Abigail Ella Grace","Smith Johnson Brown Davis Miller Wilson Moore Taylor Anderson Thomas"],["🇪🇸","Espanha","Lucía Martina Sofía María Paula Daniela Valeria Alba Carla Sara Vega","García Martínez López Sánchez Romero Torres Navarro Ruiz"],["🇫🇷","França","Jade Louise Emma Alice Chloé Lina Léa Manon Camille Inès","Martin Bernard Dubois Moreau Laurent Simon Girard Roux"],["🇬🇧","Inglaterra","Charlotte Amelia Isla Ava Lily Emily Grace Ella Poppy Freya Ruby","Smith Taylor Walker Hughes Bennett Carter Brooks Hayes"],["🇯🇵","Japão","Yui Aoi Hina Sakura Mei Rin Akari Yuna Mio Haruka","Sato Suzuki Takahashi Tanaka Watanabe Ito Yamamoto Kobayashi"]];
 function nm(){const t=GAME_GENDER==="female"?P(FEMALE_NAMES):P(NATS);return{n:P(t[2].split(" "))+" "+P(t[3].split(" ")),fl:t[0],nat:t[1]};}
 function check(p){if(!p.club)return; if(p.ovr>=(p.o0||p.ovr)+5)award(p,"evo");if(p.ovr>=80)award(p,"craque");if(p.age>=32)award(p,"vet");if(p.st&&p.st.g>=10)award(p,"art");}
+
+
+function buyResidual(pid){const ex=(S.ex||[]).find(x=>x.pid===pid);if(!ex||!ex.buyout)return;S.money+=ex.buyoutValue||0;S.ex=S.ex.filter(x=>x!==ex);S.log="Você vendeu os direitos de empresário sobre "+ex.n+" por "+fmt(ex.buyoutValue||0)+".";render();}
+function processWeek(){WEEK_CONFIRM=false;__oldNextForEconomy();if(S&&!S.over){(S.ex||[]).forEach(ex=>{if(!ex.retired){const payment=ex.residual||.002;S.money+=payment;ex.weeks=(ex.weeks||0)+1;ex.years=Math.floor(ex.weeks/52);if(ex.weeks>520&&Math.random()<.01){ex.retired=true;S.log+=" "+ex.n+" se aposentou e encerrou a renda residual.";}if(!ex.buyout&&Math.random()<.0008){ex.buyout=true;ex.buyoutValue=payment*R(80,180);}}});if(S.week%52===0)(S.shares||[]).forEach(x=>{S.money+=x.income||0;});if(S.money>0&&S.rep>=55&&Math.random()<.025){const club=P(LGS.flatMap(l=>l.cl));const pct=P([2,5,8,10]);S.shareOffer={club,pct,cost:.4+pct*.08,income:.025+pct*.006};}save();}showPending();}
 
 home();
 </script>
