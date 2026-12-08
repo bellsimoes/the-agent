@@ -882,12 +882,12 @@ processWeek=function(){
  document.head.appendChild(st);
  const marks=["⚽","🏆","🔥","⭐","🦁","🐺","👑","💎","🚀","🎯","🛡️","🌟"];
  const oldRender=render;
- render=function(){oldRender();if(!S)return;const b=$("brand"),n=b&&b.querySelector(".bn");if(n)n.textContent=(marks[Number(S.logo)||0]||"⚽")+" "+(S.ag?.name||"Minha agência");};
+ render=function(){oldRender();if(!S)return;const b=$("brand"),n=b&&b.querySelector(".bn");if(n)n.textContent=(EMB[Number(S.ag?.e)||0]||"⚽")+" "+(S.ag?.name||"Minha agência");};
  const oldNew=newG;
  newG=function(){oldNew();T=0;render();$("home").hidden=true;};
- function popup(kicker,title,p,details,note){
+ function popup(kicker,title,p,details,note,fireworks){
   const d=document.createElement("div");d.id="event-pop";d.className="event-pop";
-  d.innerHTML='<div class="event-card"><div class="event-kicker">'+kicker+'</div><h2>'+title+'</h2>'+(p?'<div class="event-player"><div class="event-avatar">'+avatar(p.look,p.sp,p.inj)+'</div><div><b style="font-size:20px">'+p.n+'</b><div>'+p.age+' anos · '+p.pos+' · '+p.ovr+' OVR</div></div></div>':'')+(details.length?'<div class="event-details">'+details.map(x=>'<span>'+x+'</span>').join('')+'</div>':'')+(note?'<p class="event-note">'+note+'</p>':'')+'<button class="big" onclick="document.getElementById(\'event-pop\').remove()">Continuar</button></div>';
+  d.innerHTML=(fireworks?'<div class="fireworks"><i></i><i></i><i></i><i></i></div>':"")+'<div class="event-card"><div class="event-kicker">'+kicker+'</div><h2>'+title+'</h2>'+(p?'<div class="event-player"><div class="event-avatar">'+avatar(p.look,p.sp,p.inj)+'</div><div><b style="font-size:20px">'+p.n+'</b><div>'+p.age+' anos · '+p.pos+' · '+p.ovr+' OVR</div></div></div>':'')+(details.length?'<div class="event-details">'+details.map(x=>'<span>'+x+'</span>').join('')+'</div>':'')+(note?'<p class="event-note">'+note+'</p>':'')+'<button class="big" onclick="document.getElementById(\'event-pop\').remove()">Continuar</button></div>';
   const old=$("event-pop");if(old)old.remove();$("phone").appendChild(d);
  }
  const oldSign=sign;
@@ -915,6 +915,8 @@ processWeek=function(){
   $("fic").hidden=false;
  };
  profileSection=function(btn,key){const box=btn.closest(".panel");box.querySelectorAll(".profile-tab").forEach(b=>b.classList.toggle("active",b===btn));box.querySelectorAll(".profile-section").forEach(x=>x.hidden=x.dataset.section!==key);};
+ const oldProcess=processWeek;
+ processWeek=function(){const before=(S.titles||[]).length;oldProcess();if(S&&!S.over&&(S.titles||[]).length>before){const t=S.titles[S.titles.length-1],players=S.roster.filter(p=>p.club===t.c);popup("CAMPEÃO DA LIGA",(players[0]?players[0].n+" É CAMPEÃO!":t.c+" É CAMPEÃO!"),players[0]||null,["🏆 Título: <b>"+t.l+"</b>","🏟️ Clube: <b>"+t.c+"</b>","🎖️ Conquista: <b>Campeão</b>"],"Uma conquista para celebrar com a agência inteira!",true);}};
 })();
 
 home();
