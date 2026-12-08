@@ -1,4 +1,4 @@
-const CACHE_NAME = "the-agent-shell-v3";
+const CACHE_NAME = "the-agent-shell-v4";
 const APP_FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./logo-the-agent.svg"];
 
 self.addEventListener("install", event => {
