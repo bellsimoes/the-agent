@@ -966,6 +966,46 @@ injure=function(p,msg,w,when){
  return true;
 };
 
+
+/* Integridade de atletas lesionados e linguagem por modalidade */
+const __sellHealthyOnly=sell;
+sell=function(pid){
+ const p=S.roster.find(x=>x.id===pid);
+ if(p&&p.inj>0){S.log=p.n+" está lesionado e não pode ser negociado até se recuperar.";render();return;}
+ return __sellHealthyOnly(pid);
+};
+const __haggleHealthyOnly=haggle;
+haggle=function(pid){
+ const p=S.roster.find(x=>x.id===pid);
+ if(p&&p.inj>0){S.log=p.n+" está lesionado. A negociação ficará suspensa até sua recuperação.";render();return;}
+ return __haggleHealthyOnly(pid);
+};
+const __endContractHealthyOnly=endC;
+endC=function(id){
+ const p=S.roster.find(x=>x.id===id);
+ if(p&&p.inj>0){S.conf=null;S.log=p.n+" está lesionado. Você não pode encerrar o contrato antes da recuperação.";render();return;}
+ return __endContractHealthyOnly(id);
+};
+const __contractHealthyOnly=contract;
+contract=function(p,msg){
+ if(p&&p.inj>0)return;
+ return __contractHealthyOnly(p,msg);
+};
+const __agingGenderAware=aging;
+aging=function(p,msg){
+ if(S&&S.gender==="female"){
+  p.age++;
+  const l=p.look||(p.look={}),t=[];
+  l.b=0;
+  if(p.age>=31&&l.c!=4&&Math.random()<.5){l.c=4;t.push("ficou com o cabelo grisalho");}
+  if(p.age>=33&&l.h!=5&&Math.random()<.3){l.h=5;t.push("mudou o corte de cabelo");}
+  msg.push(p.n+" fez aniversário ("+p.age+" anos)"+(t.length?" e "+t.join(" e "):"")+".");
+  if(t.length)award(p,"look");
+  return;
+ }
+ return __agingGenderAware(p,msg);
+};
+
 watchSoundClicks();
 
 home();
