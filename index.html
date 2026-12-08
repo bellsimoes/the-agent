@@ -82,6 +82,17 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 .mode-label{display:block;color:var(--gold);font-size:12px;margin-top:3px}
 #home{overflow:auto;align-items:flex-start;background:#0b1b34f5}
+#home{overflow:hidden;align-items:center;justify-content:center;background:#0b1b34f5;padding:clamp(10px,3vh,22px) 18px}
+#home>div{width:100%;max-width:360px!important;padding:0!important;margin:auto}
+#home .home-logo{width:min(220px,62vw);max-height:19vh;margin:0 auto clamp(5px,1.5vh,12px)}
+#home p{font-size:12px;line-height:1.3;margin:4px auto 0;max-width:310px}
+#home h2{font-size:20px;line-height:1.05;margin:clamp(9px,2vh,16px) 0 7px!important}
+#home .row{gap:7px}
+#home .row button,#home .big{font-size:15px;line-height:1.1;min-height:38px;padding:8px 7px;border-radius:9px;box-shadow:0 3px 9px #0003}
+#home .big{font-size:16px;margin-top:8px!important}
+#home .sub{font-size:10px;line-height:1.25;margin:10px auto 0!important;max-width:300px}
+@media(max-height:680px){#home{padding-top:7px;padding-bottom:7px}#home .home-logo{width:min(180px,52vw);max-height:15vh;margin-bottom:3px}#home p{font-size:11px}#home h2{font-size:18px;margin:7px 0 5px!important}#home .row button,#home .big{min-height:34px;padding:6px;font-size:14px}#home .big{margin-top:6px!important}#home .sub{margin-top:6px!important;font-size:9px}}
+
 #home .offer{color:var(--text);background:#f6f8fc;border:0}
 #home .row{display:grid;grid-template-columns:1fr 1fr}
 #task-pop{overflow:auto}
