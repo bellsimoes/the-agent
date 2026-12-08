@@ -946,6 +946,31 @@ processWeek=function(){
  const oldSeason=seasonPopup;seasonPopup=function(){const ps=(S.roster||[]).filter(p=>p.club),best=fn=>ps.slice().sort((a,b)=>fn(b)-fn(a))[0],w=[];let p=best(x=>x.seasonG||0);if(p&&(p.seasonG||0)>0)w.push([p,"🥇 Artilheiro"]);p=best(x=>x.seasonA||0);if(p&&(p.seasonA||0)>0)w.push([p,"🎯 Maior garçom"]);p=best(x=>x.st&&x.st.j?x.st.t/x.st.j:0);if(p&&p.st&&p.st.j)w.push([p,"⭐ Melhor jogador"]);p=best(x=>x.pos==="GOL"?(x.st&&x.st.cs||0):-1);if(p&&p.pos==="GOL"&&p.st&&p.st.cs>0)w.push([p,"🧤 Melhor goleiro"]);p=best(x=>["DEF","ZAG","LAT"].includes(x.pos)?x.ovr:-1);if(p&&["DEF","ZAG","LAT"].includes(p.pos))w.push([p,"🛡️ Melhor defensor"]);w.forEach(x=>{x[0].individualAwards=x[0].individualAwards||[];x[0].individualAwards.push({season:yr()-1,label:x[1]});});oldSeason();};
  const fichaAwards=openFicha;openFicha=function(id){fichaAwards(id);const p=S.roster.find(x=>x.id===id),sec=$("fic").querySelector('[data-section="awards"]');if(sec){const a=p.individualAwards||[];sec.insertAdjacentHTML("beforeend",'<h3>Prêmios individuais</h3>'+(a.length?a.slice().reverse().map(x=>'<div class="ach ok"><span>🏅</span><div><b>'+x.label+'</b><br><small>Temporada '+x.season+'</small></div></div>').join(""):'<p class="sub">Prêmios individuais conquistados aparecerão aqui.</p>'));}};
  const oldWeek=processWeek;processWeek=function(){oldWeek();if(!S||S.over)return;(S.roster||[]).forEach(p=>{if(!p.club||p.inj>0)return;const nums={GOL:1,VOL:5,MEI:8,MAT:10,ATA:9,AV:9,CA:9},n=nums[p.pos];if(n&&!p.emblematicShirtAwarded&&Math.random()<.012){const prev=p.shirtNumber||R(11,30);p.shirtNumber=n;p.emblematicShirtAwarded=true;popup("HONRA NO VESTIÁRIO","CAMISA "+n+" OFERECIDA!",p,["👕 Numeração anterior: <b>"+prev+"</b>","⭐ Nova numeração: <b>"+n+"</b>","🏟️ Clube: <b>"+p.club+"</b>"],"O treinador ofereceu uma camisa emblemática.",true);}if(!p.captaincyAwarded&&Math.random()<.004){p.captaincyAwarded=true;popup("LIDERANÇA RECONHECIDA","FAIXA DE CAPITÃO!",p,["🎽 Antes: <b>Sem faixa</b>","©️ Agora: <b>Capitão do time</b>","🏟️ Clube: <b>"+p.club+"</b>"],"O treinador escolheu o jogador para liderar a equipe.",true);}});};
+
+ // Convocação internacional: decisão do usuário com bandeira centralizada.
+ const previousWeekForCallup=processWeek;
+ processWeek=function(){
+  const before=new Map((S.roster||[]).map(p=>[p.id,p.caps||0]));
+  previousWeekForCallup();
+  if(!S||S.over)return;
+  const called=(S.roster||[]).filter(p=>(p.caps||0)>(before.get(p.id)||0));
+  if(!called.length)return;
+  const p=called[0],nation=(NATS||[]).find(n=>n[1]===p.nat),flag=nation?nation[0]:"🌍";
+  const extra=called.length>1?'<p class="event-note">Outros '+(called.length-1)+' jogador(es) também foram convocados. As demais convocações ficarão aguardando.</p>':"";
+  const d=document.createElement("div");d.id="event-pop";d.className="event-pop";
+  d.innerHTML='<div class="event-card callup-card"><div class="callup-flag">'+flag+'</div><div class="event-kicker">CONVOCAÇÃO INTERNACIONAL</div><h2>VOCÊ FOI CONVOCADO!</h2><div class="event-player"><div class="event-avatar">'+avatar(p.look,p.sp,p.inj)+'</div><div><b style="font-size:20px">'+p.n+'</b><div>'+p.age+' anos · '+p.pos+' · '+p.ovr+' OVR</div></div></div><p class="event-note">'+p.n+' foi convocado para defender a seleção de '+p.nat+'. Você aceita liberar o jogador para representar seu país?</p>'+extra+'<div class="callup-actions"><button class="big callup-yes" onclick="resolveCallup(\''+p.id+'\',true)">Aceitar convocação</button><button class="big callup-no" onclick="resolveCallup(\''+p.id+'\',false)">Recusar convocação</button></div></div>';
+  const old=document.getElementById("event-pop");if(old)old.remove();$("phone").appendChild(d);
+ };
+ window.resolveCallup=function(id,accepted){
+  const p=(S.roster||[]).find(x=>x.id===id);
+  if(p&&!accepted){p.caps=Math.max(0,(p.caps||1)-1);p.happy=Math.max(0,(p.happy||0)-5);S.log=p.n+" recusou a convocação para a seleção de "+p.nat+".";}
+  else if(p){p.happy=Math.min(100,(p.happy||0)+3);S.log=p.n+" aceitou a convocação para a seleção de "+p.nat+"!";}
+  save();const pop=document.getElementById("event-pop");if(pop)pop.remove();render();
+ };
+ const callupStyle=document.createElement("style");
+ callupStyle.textContent='.callup-card{text-align:center!important;width:min(100%,420px)!important;padding:18px!important}.callup-flag{font-size:clamp(58px,15vw,82px);line-height:1.15;text-align:center;margin:0 auto 12px;filter:drop-shadow(0 5px 8px #0003)}.callup-card .event-player{text-align:left}.callup-actions{display:grid;gap:9px;margin-top:15px}.callup-yes{background:#f4c52e!important;color:#172b3c!important}.callup-no{background:#e7edf3!important;color:#26394b!important}';
+ document.head.appendChild(callupStyle);
+
 })();
 
 home();
