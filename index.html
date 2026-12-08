@@ -176,8 +176,8 @@ function noSp(pid){S.spo=S.spo.filter(x=>x.pid!==pid);S.log="Você recusou o pat
 function st(p){return p.st=p.st||{j:0,g:0,a:0,cs:0,les:0,n:[],t:0}}
 function form(p){const n=(p.st&&p.st.n)||[];return n.length?n.reduce((a,b)=>a+b,0)/n.length:null}
 const dots=s=>s.n.map(r=>`<i class="dot" style="background:${r>=7?"#2fb36d":r>=6?"#f5b301":"#e5383b"}" title="${r}"></i>`).join("");
-function injure(p,msg,w,when){const s=st(p);p.inj=w;s.les++;if(w>=5)p.ovr=Math.max(35,p.ovr-1);award(p,"les");msg.push(p.n+" sofreu uma lesão "+when+" e fica "+w+" semana"+(w>1?"s":"")+" fora.")}
-function play(p,msg){const s=st(p);
+function baseInjure(p,msg,w,when){const s=st(p);p.inj=w;s.les++;if(w>=5)p.ovr=Math.max(35,p.ovr-1);award(p,"les");msg.push(p.n+" sofreu uma lesão "+when+" e fica "+w+" semana"+(w>1?"s":"")+" fora.")}
+function basePlay(p,msg){const s=st(p);
  if(p.inj>0){if(--p.inj==0)msg.push(p.n+" se recuperou e voltou a jogar.");return}
  const k=p.ovr/65,gp={ATA:.5,MEI:.28,VOL:.1,LAT:.1,ZAG:.07,GOL:0}[p.pos]*k,ap={ATA:.25,MEI:.35,VOL:.18,LAT:.28,ZAG:.05,GOL:0}[p.pos]*k;
  let g=Math.random()<gp?1:0;if(g&&p.pos=="ATA"&&Math.random()<.2)g=2;
@@ -202,7 +202,7 @@ function home(){const sv=load(),h=$("home");
 function cont(){S=load();ensureLg();$("home").hidden=true;$("end").hidden=true;T=0;render()}
 function newG(c){if(c){$("nj").textContent="Apagar o jogo salvo e começar de novo?";$("nj").setAttribute("onclick","newG()");return}
  S=load();clearSave();start();$("home").hidden=true}
-function endC(id){if(S.conf!==id){S.conf=id;render();return}
+function baseEndC(id){if(S.conf!==id){S.conf=id;render();return}
  const p=S.roster.find(x=>x.id===id);S.ex=S.ex||[];S.ex.push({n:p.n,club:p.club||"sem clube",a:(p.ach||[]).length});
  S.roster=S.roster.filter(x=>x!==p);S.offers=S.offers.filter(x=>x.pid!==id);S.spo=S.spo.filter(x=>x.pid!==id);S.ren=(S.ren||[]).filter(x=>x.pid!==id);S.dil=(S.dil||[]).filter(x=>x.pid!==id);S.conf=null;
  S.log=p.n+" deixou a agência. Você liberou uma vaga no elenco.";render()}
@@ -252,11 +252,11 @@ function choose(pid,k){const d=S.dil.find(x=>x.pid===pid),p=S.roster.find(x=>x.i
  S.money+=oc.m||0;S.rep=Math.max(0,Math.min(100,S.rep+(oc.r||0)));p.ovr=Math.max(35,Math.min(99,p.ovr+(oc.o||0)));p.pot=Math.min(99,Math.max(p.ovr,p.pot+(oc.pt||0)));
  if(oc.inj)injure(p,[],oc.inj,"na convocação");S.dil=S.dil.filter(x=>x!==d);p.dc=(p.dc||0)+1;if(p.dc>=3)award(p,"vida");
  S.log=p.n+": "+oc.x;render()}
-function openFicha(id){const p=S.roster.find(x=>x.id===id),a=p.ach||[],ks=Object.keys(ACH);
+function baseOpenFicha(id){const p=S.roster.find(x=>x.id===id),a=p.ach||[],ks=Object.keys(ACH);
  $("fic").innerHTML=`<div class="panel"><div class="big-pic" style="background:${POS[p.pos]}">${avatar(p.look,p.sp,p.inj)}</div><h2 style="text-align:center">${p.n}</h2><div class="sub" style="text-align:center">${a.length} de ${ks.length} conquistas${p.sp?" · patrocinado por "+p.sp.b:""}</div>${cinfo(p)}${traj(p)}${statBlock(p)}<h3>Conquistas</h3>${ks.map(k=>`<div class="ach${a.includes(k)?" ok":""}"><span>${ACH[k].i}</span><div><b>${ACH[k].n}</b><br><small>${ACH[k].d}</small></div></div>`).join("")}<button class="big" style="margin-top:14px" onclick="$('fic').hidden=true">Fechar</button></div>`;$("fic").hidden=false}
 function agName(v){S.ag.name=v.replace(/[<>"&]/g,"").trim().slice(0,22)||S.ag.name;render()}
 function agSet(k,v){S.ag[k]=v;render()}
-function agencyTab(){const g=S.ag,a=S.agent;
+function baseAgencyTab(){const g=S.ag,a=S.agent;
  return`<div class="card" style="grid-template-columns:1fr"><div style="display:flex;gap:14px;align-items:center"><div class="pic" style="background:${AGC[g.c]}">${avatar(a.look)}</div><div><h2>${a.n}</h2><div class="sub">Dono da agência ${g.name}</div><button class="ch" onclick="openEdit('ag')">Personalizar avatar</button></div></div>
 <h3>Nome da agência</h3><input value="${g.name}" maxlength="22" onchange="agName(this.value)" aria-label="Nome da agência">
 <h3>Cor</h3><div>${AGC.map((c,i)=>`<button class="sw${i===g.c?" on":""}" style="background:${c}" onclick="agSet('c',${i})" aria-label="Cor ${i+1}"></button>`).join("")}</div>
@@ -333,7 +333,7 @@ function render(){
 
 /* THE AGENT — expansão de carreira */
 let GAME_GENDER="male", TUTORIAL_OPEN=false, WEEK_CONFIRM=false;
-const __oldHome=home, __oldStart=start, __oldRender=render, __oldNextWeek=nextWeek, __oldPlay=play, __oldFicha=openFicha, __oldAgencyTab=agencyTab;
+const __oldHome=home, __oldStart=start, __oldRender=render, __oldNextWeek=nextWeek, __oldPlay=basePlay, __oldFicha=baseOpenFicha, __oldAgencyTab=baseAgencyTab;
 function tutorial(){
  const h=$("home"); h.hidden=false;
  h.innerHTML=`<div style="max-width:390px;margin:auto;text-align:left"><div style="text-align:center"><h1 style="font-size:48px">Como jogar</h1><p>Você começa como um agente amador, com uma pequena agência e o sonho de se tornar um dos maiores empresários de futebol do mundo.</p></div>
@@ -410,7 +410,7 @@ function upgradeFacility(k){const v=(S.facilities||{})[k]||0,c=[.15,.4,.9,1.8][M
 
 
 /* Sistemas complementares de carreira */
-const __oldInjure=injure, __oldEndC=endC, __oldNextForEconomy=__oldNextWeek;
+const __oldInjure=baseInjure, __oldEndC=baseEndC, __oldNextForEconomy=__oldNextWeek;
 const INJURIES=[["Distensão muscular",2,4],["Entorse no tornozelo",3,6],["Lesão na coxa",3,7],["Problema no joelho",5,12],["Fratura no pé",8,18],["Lesão ligamentar",10,24],["Contusão",1,3],["Pubalgia",4,9]];
 function injure(p,msg,w,when){const kind=P(INJURIES);p.injType=kind[0];const duration=Math.max(w, R(kind[1],kind[2]));__oldInjure(p,msg,duration,when);if(msg.length)msg[msg.length-1]=p.n+" sofreu "+kind[0].toLowerCase()+" "+when+" e ficará "+duration+" semanas fora.";}
 function playerStatsInit(p){p.wealth=p.wealth||Math.max(.03,val(p)*.06);p.fans=p.fans||Math.round(800+p.ovr*230);p.happy=p.happy==null?72:p.happy;p.valueHistory=p.valueHistory||[{week:S.week,value:val(p)}];p.goalHistory=p.goalHistory||[{week:S.week,value:(p.st&&p.st.g)||0}];p.assistHistory=p.assistHistory||[{week:S.week,value:(p.st&&p.st.a)||0}];}
@@ -433,8 +433,7 @@ function endC(id){const p=S.roster.find(x=>x.id===id);const before=S.ex.length;_
 function processWeek(){WEEK_CONFIRM=false;__oldNextForEconomy();if(S&&!S.over){(S.ex||[]).forEach(ex=>{if(!ex.retired){const payment=ex.residual||.002;S.money+=payment;ex.years=(ex.years||0)+1;if(Math.random()<.002){ex.buyout=true;ex.buyoutValue=payment*R(8,20);}}});if(S.money>0&&S.rep>=55&&Math.random()<.025){const club=P(LGS.flatMap(l=>l.cl));const pct=P([2,5,8,10]);S.shareOffer={club,pct,cost:.4+pct*.08,income:.025+pct*.006};}save();}showPending();}
 function buyShare(){const o=S.shareOffer;if(!o)return;if(S.money<o.cost){S.log="Caixa insuficiente para comprar essa participação.";render();return;}S.money-=o.cost;S.shares=S.shares||[];S.shares.push({club:o.club,pct:o.pct,income:o.income});S.shareOffer=null;S.log="Você comprou "+o.pct+"% de participação no "+o.club+". O rendimento será pago a cada temporada.";render();}
 function passShare(){S.shareOffer=null;S.log="Você decidiu não comprar a participação oferecida.";render();}
-const __oldAgencyForShares=agencyTab;
-function agencyTab(){let html=__oldAgencyForShares();if(S.shareOffer){html=html.replace('<h3>Participações em clubes</h3>','<h3>Oportunidade de investimento</h3><div class="offer"><p>O '+S.shareOffer.club+' oferece '+S.shareOffer.pct+'% de participação por '+fmt(S.shareOffer.cost)+'. Rendimento estimado: '+fmt(S.shareOffer.income)+' por temporada.</p><div class="row"><button class="b3" onclick="buyShare()">Comprar participação</button><button class="b2" onclick="passShare()">Recusar</button></div></div><h3>Participações em clubes</h3>');}return html;}
+function agencyTab(){let html=__oldAgencyTab();if(S.shareOffer){html=html.replace('<h3>Participações em clubes</h3>','<h3>Oportunidade de investimento</h3><div class="offer"><p>O '+S.shareOffer.club+' oferece '+S.shareOffer.pct+'% de participação por '+fmt(S.shareOffer.cost)+'. Rendimento estimado: '+fmt(S.shareOffer.income)+' por temporada.</p><div class="row"><button class="b3" onclick="buyShare()">Comprar participação</button><button class="b2" onclick="passShare()">Recusar</button></div></div><h3>Participações em clubes</h3>');}return html;}
 
 home();
 </script>
