@@ -621,7 +621,13 @@ function toggleGameSound(){
  GAME_SOUND_ON=!GAME_SOUND_ON;localStorage.setItem(SOUND_KEY,String(GAME_SOUND_ON));soundButton();
  if(GAME_SOUND_ON)playGameSound("click");
 }
-function setGameSoundStyle(v){GAME_SOUND_STYLE=v==="classic"?"classic":"stadium";localStorage.setItem(SOUND_STYLE_KEY,GAME_SOUND_STYLE);if(GAME_SOUND_ON)playGameSound("click");}
+function setGameSoundStyle(v){
+ GAME_SOUND_STYLE=v==="classic"?"classic":"stadium";
+ localStorage.setItem(SOUND_STYLE_KEY,GAME_SOUND_STYLE);
+ if(GAME_SOUND_STYLE==="stadium"&&GAME_SOUND_ON)startStadiumCrowd();
+ else stopStadiumCrowd();
+ if(GAME_SOUND_ON)playGameSound("click");
+}
 function audioContext(){
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
  if(!GAME_AUDIO)GAME_AUDIO=new C();
@@ -799,6 +805,25 @@ agencyTab=function(){
 };
 
 
+/* Ambiente de torcida procedural: textura baixa e filtrada, sem alterar o estilo clássico. */
+let STADIUM_CROWD_NODES=[];
+function startStadiumCrowd(){
+ if(!GAME_SOUND_ON||GAME_SOUND_STYLE!=="stadium"||STADIUM_CROWD_NODES.length)return;
+ const ctx=audioContext();if(!ctx)return;
+ const length=Math.floor(ctx.sampleRate*3),buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
+ let last=0;
+ for(let i=0;i<length;i++){last=last*.82+(Math.random()*2-1)*.18;data[i]=last*2.8;}
+ const src=ctx.createBufferSource(),band=ctx.createBiquadFilter(),low=ctx.createBiquadFilter(),gain=ctx.createGain(),lfo=ctx.createOscillator(),depth=ctx.createGain();
+ src.buffer=buffer;src.loop=true;band.type="bandpass";band.frequency.value=620;band.Q.value=.65;
+ low.type="lowpass";low.frequency.value=1500;gain.gain.value=.018;
+ lfo.type="sine";lfo.frequency.value=.075;depth.gain.value=.006;
+ lfo.connect(depth);depth.connect(gain.gain);src.connect(band);band.connect(low);low.connect(gain);gain.connect(ctx.destination);
+ src.start();lfo.start();STADIUM_CROWD_NODES=[src,band,low,gain,lfo,depth];
+}
+function stopStadiumCrowd(){
+ STADIUM_CROWD_NODES.forEach(n=>{try{if(n.stop)n.stop();}catch(e){}try{n.disconnect();}catch(e){}});
+ STADIUM_CROWD_NODES=[];
+}
 /* Trilha Stadium Atmosphere com arranjos dinâmicos por contexto do jogo. */
 let GAME_MUSIC_ON=localStorage.getItem("theAgentMusicOn")!=="false";
 let GAME_MUSIC_TIMER=null,GAME_MUSIC_STEP=0,GAME_MUSIC_SCENE="";
@@ -863,12 +888,14 @@ soundButton=function(){
 const __toggleGameSoundMusicBase=toggleGameSound;
 toggleGameSound=function(){
  __toggleGameSoundMusicBase();
- if(GAME_SOUND_ON){if(GAME_MUSIC_ON)startAmbientMusic();}
- else stopAmbientMusic();
+ if(GAME_SOUND_ON){
+  if(GAME_MUSIC_ON)startAmbientMusic();
+  if(GAME_SOUND_STYLE==="stadium")startStadiumCrowd();
+ }else{stopAmbientMusic();stopStadiumCrowd();}
 };
 if(!document.documentElement.dataset.musicStart){
  document.documentElement.dataset.musicStart="1";
- document.addEventListener("pointerdown",()=>{if(GAME_MUSIC_ON&&GAME_SOUND_ON)startAmbientMusic();},{once:true});
+ document.addEventListener("pointerdown",()=>{if(GAME_MUSIC_ON&&GAME_SOUND_ON)startAmbientMusic();if(GAME_SOUND_ON&&GAME_SOUND_STYLE==="stadium")startStadiumCrowd();},{once:true});
 }
 
 watchSoundClicks();
