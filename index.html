@@ -913,6 +913,58 @@ const __openFichaTabsBase=openFicha;
 openFicha=function(id){__openFichaTabsBase(id);const p=S.roster.find(x=>x.id===id),box=$("fic").querySelector(".panel");if(!p||!box)return;const children=[...box.children],header=children.filter(n=>n.classList.contains("big-pic")||n.tagName==="H2"||n.classList.contains("sub")),ach=children.find(n=>n.tagName==="H3"&&n.textContent.trim()==="Conquistas"),achievements=[];if(ach){let n=ach;while(n&&n.tagName!=="BUTTON"){const next=n.nextElementSibling;achievements.push(n);n=next;}}const st=p.st||{g:0,a:0,j:0},w=p.wealth||(p.wealth=Math.max(.05,val(p)*.08)),f=p.family||(p.family={status:"solteiro",children:[],dating:0,nextSuitor:10});const chart=(label,value,max)=>'<div class="profile-chart"><div><b>'+label+'</b><span>'+value+'</span></div><div class="meta"><i style="width:'+Math.min(100,value/max*100)+'%"></i></div></div>';const content={production:'<h3>Produção em campo</h3>'+statBlock(p)+'<div class="stg"><div class="stc"><b>'+st.g+'</b><small>Gols</small></div><div class="stc"><b>'+st.a+'</b><small>Assistências</small></div><div class="stc"><b>'+st.j+'</b><small>Jogos</small></div></div>',achievements:'<h3>Conquistas</h3>'+achievements.slice(1).map(n=>n.outerHTML).join("")+'<p class="sub">'+(p.ach||[]).length+' conquista(s) desbloqueada(s).</p>',evolution:'<h3>Evolução do valor de mercado</h3><p class="sub">Overall atual: '+p.ovr+' · Valor atual: '+fmt(val(p))+'</p>'+chart("Valor de mercado",fmt(val(p)),Math.max(1,val(p)*1.4))+'<p class="sub">O valor acompanha desempenho, idade e desenvolvimento.</p>',personal:'<h3>Vida pessoal</h3><p class="sub">'+(f.status==="casado"?"💍 Casado(a)":f.status==="namorando"?"❤️ Namorando":"💫 Solteiro(a)")+' · Fortuna: '+fmt(w)+'</p>'};let a="";if(f.status==="solteiro"){if(p.age<=18)a="<p class='sub'>Relacionamentos disponíveis após os 18 anos.</p>";else if(f.proposals&&f.proposals.length)a=f.proposals.map((c,i)=>"<div class='decision-option'><b>❤️ "+c.name+"</b><p>"+c.gender+"</p><button class='game-action primary' onclick=\"familyAction('"+p.id+"','date',"+i+")\">Escolher</button></div>").join("")+"<button class='game-action secondary' onclick=\"familyAction('"+p.id+"','reject')\">Recusar as duas</button>";else a="<p class='sub'>Novos pretendentes podem aparecer com o passar das semanas.</p>";}else if(f.status==="namorando")a="<p class='sub'>Com "+f.partner+" · "+Math.floor((f.dating||0)/52)+" ano(s) de namoro.</p><button class='game-action "+(f.dating>=104?"primary":"secondary")+"' "+(f.dating<104?"disabled":"")+" onclick=\"familyAction('"+p.id+"','marry')\">💍 Casar · "+fmt(.15)+"</button>";else a="<p class='sub'>Com "+f.partner+"</p>"+(f.children.length<3?"<button class='game-action "+(w>=2.5?"primary":"secondary")+"' "+(w<2.5?"disabled":"")+" onclick=\"familyAction('"+p.id+"','child')\">👶 Ter filho(a) · "+fmt(.25)+"</button>":"");content.personal+=a+(f.children||[]).map(c=>"<div class='family-child'>👶 "+c.name+" · "+c.age+" anos</div>").join("");const nav=[["production","⚽ Produção"],["achievements","🏆 Conquistas"],["evolution","📈 Valor de mercado"],["personal","❤️ Vida pessoal"]];box.innerHTML=header.map(n=>n.outerHTML).join("")+'<div class="profile-tabs">'+nav.map((x,i)=>'<button class="profile-tab '+(i===0?"active":"")+'" onclick="profileSection(this,\''+x[0]+'\')">'+x[1]+'</button>').join("")+'</div>'+nav.map((x,i)=>'<section class="profile-section" data-section="'+x[0]+'" '+(i?"hidden":"")+'>'+content[x[0]]+'</section>').join("")+'<button class="big" style="margin-top:14px" onclick="document.getElementById(&quot;fic&quot;).hidden=true">Fechar</button>';};
 function profileSection(btn,key){const box=btn.closest(".panel");box.querySelectorAll(".profile-tab").forEach(b=>b.classList.toggle("active",b===btn));box.querySelectorAll(".profile-section").forEach(x=>x.hidden=x.dataset.section!==key);}
 
+
+/* Regras de reputação e gestão de lesões */
+const __hireAgentRepGate=hireAgent;
+hireAgent=function(){
+ if((S.rep||0)<=50){
+  S.log="Sua reputação precisa estar acima de 50 para contratar outro agente.";
+  render();return;
+ }
+ return __hireAgentRepGate();
+};
+const __agencyTabRepGate=agencyTab;
+agencyTab=function(){
+ let html=__agencyTabRepGate();
+ const button='<button class="ch" onclick="hireAgent()">Contratar agente · R$ 120 mil</button>';
+ const gated=(S.rep||0)>50
+  ?button
+  :'<button class="ch" disabled title="Reputação acima de 50 necessária">🔒 Contratar agente · disponível com reputação acima de 50</button>';
+ return html.replace(button,gated);
+};
+
+/* Tempos convertidos para semanas do calendário do jogo. */
+const REALISTIC_INJURIES=[
+ {name:"Estiramento muscular — isquiotibiais (Grau 1)",min:1,max:2},
+ {name:"Estiramento muscular — quadríceps (Grau 1)",min:1,max:2},
+ {name:"Estiramento muscular — panturrilha (Grau 1)",min:1,max:2},
+ {name:"Distensão muscular (Grau 2)",min:4,max:6},
+ {name:"Distensão muscular (Grau 3)",min:9,max:14},
+ {name:"Entorse de tornozelo",min:1,max:3},
+ {name:"Lesão de menisco — ressecção parcial",min:4,max:9},
+ {name:"Lesão de menisco — sutura",min:17,max:26},
+ {name:"Ruptura do ligamento cruzado anterior (LCA)",min:26,max:39},
+ {name:"Fratura",min:13,max:17},
+ {name:"Concussão",min:2,max:4},
+ {name:"Concussão (atleta menor de 18 anos)",min:4,max:4}
+];
+const __injureWithRosterLimit=injure;
+injure=function(p,msg,w,when){
+ const roster=(S&&S.roster)||[];
+ const injured=roster.filter(x=>x.inj>0).length;
+ const limit=Math.max(0,roster.length-1);
+ if(!p||p.inj>0||injured>=limit)return false;
+ const options=REALISTIC_INJURIES.filter(x=>x.name.includes("menor de 18")?p.age<18:!x.name.includes("menor de 18"));
+ const kind=P(options);
+ const duration=R(kind.min,kind.max);
+ p.injType=kind.name;
+ p.injWeeks=duration;
+ __injureWithRosterLimit(p,msg,duration,when);
+ p.injWeeks=duration;
+ if(msg&&msg.length)msg[msg.length-1]=p.n+" sofreu "+kind.name.toLowerCase()+" "+(when||"durante a temporada")+" e ficará "+duration+" semana(s) fora.";
+ return true;
+};
+
 watchSoundClicks();
 
 home();
