@@ -72,6 +72,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .end{position:absolute;inset:0;background:#0b1b34f2;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;z-index:20}
 .end div{max-width:360px}.end h1{font-size:46px;line-height:1}.end p{font-size:17px}
 @media (prefers-reduced-motion:reduce){.meta i{transition:none}}
+
+.mode-label{display:block;color:var(--gold);font-size:12px;margin-top:3px}
+#home{overflow:auto;align-items:flex-start;background:#0b1b34f5}
+#home .offer{color:var(--text);background:#f6f8fc;border:0}
+#home .row{display:grid;grid-template-columns:1fr 1fr}
+#task-pop{overflow:auto}
+
 </style>
 </head>
 <body>
@@ -323,6 +330,84 @@ function render(){
  $("list").innerHTML=T==0?(S.roster.length?S.roster.map(p=>card(p,"r")).join(""):`<div class="empty">Você ainda não representa ninguém. Abra a aba Talentos e assine seu primeiro jogador.</div>`)
   :T==2?agencyTab():T==3?ligasTab():T==4?premiosTab():S.pros.map(p=>card(p,"p")).join("");
 }
+
+/* THE AGENT — expansão de carreira */
+let GAME_GENDER="male", TUTORIAL_OPEN=false, WEEK_CONFIRM=false;
+const __oldHome=home, __oldStart=start, __oldRender=render, __oldNextWeek=nextWeek, __oldPlay=play, __oldFicha=openFicha, __oldAgencyTab=agencyTab;
+function tutorial(){
+ const h=$("home"); h.hidden=false;
+ h.innerHTML=`<div style="max-width:390px;margin:auto;text-align:left"><div style="text-align:center"><h1 style="font-size:48px">Como jogar</h1><p>Você começa como um agente amador, com uma pequena agência e o sonho de se tornar um dos maiores empresários de futebol do mundo.</p></div>
+ <div class="offer"><b>1. Construa sua agência</b><p>Descubra talentos, assine contratos e escolha como investir seu dinheiro.</p></div>
+ <div class="offer"><b>2. Faça escolhas</b><p>Treinos, negociações, decisões pessoais e conversas com jogadores podem trazer oportunidades — ou consequências.</p></div>
+ <div class="offer"><b>3. Vença as fases anuais</b><p>Cada temporada tem uma meta financeira. Cumprir a meta aumenta sua reputação e abre caminho para novas oportunidades.</p></div>
+ <div class="offer"><b>4. Cresça no futebol</b><p>Contrate agentes, melhore sua estrutura, conquiste clientes importantes e avance até investimentos em clubes.</p></div>
+ <p class="sub">Cada semana tem decisões e compromissos. Confira as pendências antes de avançar o calendário.</p>
+ <button class="big" onclick="TUTORIAL_OPEN=false;home()">Voltar ao início</button></div>`;
+}
+function home(){
+ const sv=load(),h=$("home"); h.hidden=false;
+ h.innerHTML=`<div style="max-width:390px;margin:auto;text-align:center;padding-top:12px">
+ <div style="font:800 52px/1 var(--hd);letter-spacing:.03em">THE AGENT</div>
+ <p>De agente amador a um dos maiores empresários de futebol do mundo.</p>
+ <h2 style="margin:20px 0 10px">Escolha sua carreira</h2>
+ <div class="row"><button class="big" style="background:${GAME_GENDER==="male"?"var(--gold)":"#dfe6f2"};color:#14213a" onclick="GAME_GENDER='male';home()">⚽ Futebol masculino</button>
+ <button class="big" style="background:${GAME_GENDER==="female"?"var(--gold)":"#dfe6f2"};color:#14213a" onclick="GAME_GENDER='female';home()">⚽ Futebol feminino</button></div>
+ <button class="big" style="margin-top:12px" onclick="newG()">Novo jogo</button>
+ ${sv&&!sv.over?`<button class="big" style="margin-top:10px;background:#dfe6f2;color:#14213a" onclick="cont()">Continuar · semana ${sv.week}</button><button class="ch" style="margin-top:8px" onclick="saveNow()">Salvar jogo atual</button>`: ""}
+ <button class="big" style="margin-top:10px;background:#ffffff18;color:#fff;border:1px solid #ffffff44" onclick="tutorial()">Tutorial · como jogar</button>
+ <p class="sub" style="margin-top:18px">Sua carreira é salva automaticamente neste navegador. Use Continuar para retomar de onde parou.</p></div>`;
+}
+function newG(){ clearSave(); __oldStart(); S.gender=GAME_GENDER; S.phase=S.phase||1; S.staff=S.staff||1; S.facilities=S.facilities||{office:0,home:0,car:0,family:0}; S.logo=S.logo||0; S.shares=S.shares||[]; S.history=S.history||[]; S.log="Você começou como agente amador no futebol "+(GAME_GENDER==="female"?"feminino":"masculino")+". Sua primeira fase é construir reputação e bater a meta anual."; render(); $("home").hidden=true; }
+function start(){ newG(); }
+function cont(){ S=load(); if(!S)return home(); GAME_GENDER=S.gender||"male"; ensureLg(); S.staff=S.staff||1;S.facilities=S.facilities||{office:0,home:0,car:0,family:0};S.logo=S.logo||0;S.shares=S.shares||[];S.history=S.history||[]; $("home").hidden=true;$("end").hidden=true;T=0;render(); }
+function saveNow(){const ok=save();const n=$("news");if(n)n.textContent=ok?"Jogo salvo neste navegador.":"Não foi possível salvar neste navegador."; }
+function phaseName(){return ["Agente amador","Primeiros clientes","Agência em crescimento","Empresário nacional","Agência internacional","Dono de participação em clubes"][Math.min(5,Math.max(0,lvl()))];}
+function render(){
+ __oldRender();
+ if(!S)return;
+ const goalEl=$("goal"); if(goalEl)goalEl.textContent="FASE "+(lvl()+1)+" · "+phaseName()+" · Meta anual: "+fmt(goal());
+ const brand=$("brand"); if(brand&&!brand.querySelector(".mode-label"))brand.innerHTML+='<small class="mode-label">'+(S.gender==="female"?"Futebol feminino":"Futebol masculino")+'</small>';
+ const next=$("next"); if(next){next.textContent="Encerrar semana";next.onclick=()=>confirmWeek();}
+}
+function confirmWeek(){
+ if(!WEEK_CONFIRM){
+  WEEK_CONFIRM=true;
+  const n=$("news"); if(n)n.innerHTML='<b>Encerrar esta semana?</b> As partidas, contratos, propostas e acontecimentos serão processados. <button class="ch" onclick="WEEK_CONFIRM=false;render()">Voltar</button> <button class="ch on" onclick="WEEK_CONFIRM=false;processWeek()">Confirmar semana</button>';
+ }else processWeek();
+}
+function processWeek(){WEEK_CONFIRM=false;__oldNextWeek();showPending();}
+function showPending(){
+ if(!S||S.over)return;
+ const pending=[];
+ (S.offers||[]).forEach(o=>{const p=S.roster.find(x=>x.id===o.pid);if(p)pending.push({name:p.n,detail:"Proposta de "+o.club,tab:0})});
+ (S.ren||[]).forEach(o=>{const p=S.roster.find(x=>x.id===o.pid);if(p)pending.push({name:p.n,detail:"Renovação de contrato",tab:0})});
+ (S.dil||[]).forEach(o=>{const p=S.roster.find(x=>x.id===o.pid);if(p)pending.push({name:p.n,detail:"Decisão pessoal pendente",tab:0})});
+ if(!pending.length)return;
+ const old=$("task-pop");if(old)old.remove();
+ const d=document.createElement("div");d.id="task-pop";d.className="end";d.style.zIndex="30";
+ let idx=0;
+ const draw=()=>{const p=pending[idx];d.innerHTML='<div style="max-width:340px"><small>PENDÊNCIA '+(idx+1)+'/'+pending.length+'</small><h1 style="font-size:34px">Ação necessária</h1><p><b>'+p.name+'</b><br>'+p.detail+'</p><button class="big" onclick="tab(0);document.getElementById(\'task-pop\').remove()">Resolver agora</button><button class="ch" onclick="this.parentElement.parentElement.remove()">Ver depois</button>'+(idx+1<pending.length?'<button class="ch" onclick="window.__taskNext()">Próxima pendência</button>':"")+'</div>';};
+ window.__taskNext=()=>{idx++;draw();};draw();$("phone").appendChild(d);
+}
+function play(p,msg){ if(!p.club)return; return __oldPlay(p,msg); }
+function openFicha(id){
+ __oldFicha(id);
+ const p=S.roster.find(x=>x.id===id);if(!p)return;
+ const box=$("fic").querySelector(".panel");if(!box)return;
+ const wealth=p.wealth||Math.max(.05,val(p)*.08),fans=p.fans||Math.round(1200+p.ovr*370);
+ const happiness=p.happy==null?70:p.happy;
+ const stats=p.st||{g:0,a:0,j:0};
+ const chart=(label,value,max)=>'<div style="margin:7px 0"><div style="display:flex;justify-content:space-between"><b>'+label+'</b><span>'+value+'</span></div><div class="meta"><i style="width:'+Math.min(100,value/max*100)+'%"></i></div></div>';
+ box.insertAdjacentHTML("beforeend",'<h3>Carreira e finanças</h3>'+chart("Fortuna estimada",fmt(wealth),Math.max(1,wealth*1.4))+chart("Fãs / seguidores",fans.toLocaleString("pt-BR"),1000000)+'<div class="stg"><div class="stc"><b>'+happiness+'%</b><small>Felicidade no clube</small></div><div class="stc"><b>'+stats.g+'</b><small>Gols na carreira</small></div><div class="stc"><b>'+(p.pos==="GOL"?"Defesas": "Assistências")+'</b><small>'+ (p.pos==="GOL"?(stats.cs||0):stats.a)+'</small></div></div><h3>Evolução</h3><p class="sub">Overall atual: '+p.ovr+' · Valor de mercado: '+fmt(val(p))+'</p><div class="offer">O gráfico de evolução registra os marcos de valor, gols e assistências ao longo das temporadas.</div>');
+}
+function agencyTab(){
+ const html=__oldAgencyTab();
+ return html.replace('<h3>Jogo</h3>','<h3>Equipe da agência</h3><p class="sub">Agentes contratados: '+(S.staff||1)+'</p><button class="ch" onclick="hireAgent()">Contratar agente · R$ 120 mil</button><h3>Identidade da agência</h3><p class="sub">Escolha um símbolo minimalista</p>'+["◈","◆","✦","⬡","◉","△"].map((x,i)=>'<button class="ch '+((S.logo||0)===i?'on':'')+'" onclick="S.logo='+i+';render()">'+x+'</button>').join("")+'<h3>Estrutura e patrimônio</h3>'+facilityCard("office","Escritório","🏢")+facilityCard("home","Casa do agente","🏠")+facilityCard("car","Carro","🚘")+facilityCard("family","Família","👨‍👩‍👧")+'<h3>Participações em clubes</h3><p class="sub">Oportunidades de comprar participação aparecerão conforme sua reputação crescer.</p>'+((S.shares||[]).map(x=>'<div class="ach ok"><span>⚽</span><div><b>'+x.club+' · '+x.pct+'%</b><br><small>Rendimento anual: '+fmt(x.income)+'</small></div></div>').join("")||'<small>Nenhuma participação adquirida.</small>')+'<h3>Jogo</h3>');
+}
+function facilityCard(k,n,emoji){const v=(S.facilities||{})[k]||0,costs=[.15,.4,.9,1.8],cost=costs[Math.min(3,v)];return '<div class="ach ok"><span style="font-size:30px">'+emoji+'</span><div style="flex:1"><b>'+n+' · nível '+v+'</b><br><small>Melhora conforme sua agência prospera.</small><br><button class="ch" onclick="upgradeFacility(\''+k+'\')">Melhorar · '+fmt(cost)+'</button></div></div>'}
+function hireAgent(){if(S.money<.12){S.log="Caixa insuficiente para contratar outro agente.";render();return;}S.money-=.12;S.staff=(S.staff||1)+1;S.rep=Math.min(100,S.rep+1);S.log="Você contratou mais um agente. A capacidade operacional da agência aumentou.";render();}
+function upgradeFacility(k){const v=(S.facilities||{})[k]||0,c=[.15,.4,.9,1.8][Math.min(3,v)];if(S.money<c){S.log="Caixa insuficiente para essa melhoria.";render();return;}S.money-=c;S.facilities[k]=v+1;S.log="Sua estrutura melhorou: "+k+" agora está no nível "+(v+1)+".";render();}
+
 home();
 </script>
 </body>
