@@ -1077,6 +1077,57 @@ openFicha=function(id){
  document.head.appendChild(css);
 })();
 
+
+/* Talentos: histórico prévio por clube e remoção de oferta manual a clubes */
+(function(){
+ function pastCareer(p){
+  if(p.pastClubs&&p.pastClubs.length)return p.pastClubs;
+  const count=p.age<18?0:p.age<21?R(1,2):R(1,3),used=[];
+  for(let i=0;i<count;i++){
+   const pool=CLUBS.filter(c=>!used.includes(c));if(!pool.length)break;
+   const club=P(pool);used.push(club);
+   const games=R(8,Math.max(12,Math.min(85,(p.age-15)*12)));
+   const goals=p.pos==="ATA"?R(0,Math.ceil(games*.42)):p.pos==="MEI"?R(0,Math.ceil(games*.2)):p.pos==="GOL"?0:R(0,Math.ceil(games*.1));
+   const assists=p.pos==="ATA"||p.pos==="MEI"?R(0,Math.ceil(games*.24)):R(0,Math.ceil(games*.1));
+   p.pastClubs=p.pastClubs||[];
+   p.pastClubs.push({club,games,goals,assists,rating:+(6.1+Math.random()*1.5).toFixed(1),season:(yr()-R(1,Math.max(1,Math.ceil((p.age-15)/2))))});
+  }
+  return p.pastClubs||[];
+ }
+ const oldMk=mk;
+ mk=function(){const p=oldMk();pastCareer(p);return p;};
+ const oldStartPros=baseStart;
+ baseStart=function(){oldStartPros();(S.pros||[]).forEach(pastCareer);};
+ const oldCard=card;
+ window.showTalentHistory=function(id){
+  const p=(S.pros||[]).find(x=>x.id===id);if(!p)return;
+  const rows=pastCareer(p);
+  const d=document.createElement("div");d.id="talent-history";d.className="end ed";
+  const list=rows.length?rows.map((x,i)=>'<div class="talent-club-row"><div class="talent-club-head"><b>'+x.club+'</b><span>'+x.season+'</span></div><div class="talent-club-stats"><span><b>'+x.games+'</b><small>Jogos</small></span><span><b>'+x.goals+'</b><small>Gols</small></span><span><b>'+x.assists+'</b><small>Assistências</small></span><span><b>'+x.rating.toFixed(1)+'</b><small>Nota média</small></span></div></div>').join(""):'<p class="sub">Este talento ainda não tem histórico profissional registrado.</p>';
+  d.innerHTML='<div class="panel talent-history-panel"><div class="talent-history-top"><div class="pic">'+avatar(p.look)+'</div><div><small>HISTÓRICO PROFISSIONAL</small><h2>'+p.n+'</h2><div class="sub">'+p.age+' anos · '+p.pos+' · '+p.ovr+' OVR</div></div></div><h3>Experiências anteriores por clube</h3>'+list+'<button class="big" onclick="document.getElementById(\'talent-history\').remove()">Voltar aos talentos</button></div>';
+  $("phone").appendChild(d);
+ };
+ card=function(p,mode){
+  let html=oldCard(p,mode);
+  if(mode==="p"){
+   const button='<div class="row talent-history-action"><button class="b2" onclick="showTalentHistory(\''+p.id+'\')">📊 Histórico em clubes</button></div>';
+   html=html.replace('<div class="row"><button class="b1" onclick="sign(\''+p.id+'\')">',button+'<div class="row"><button class="b1" onclick="sign(\''+p.id+'\')">');
+   if(!html.includes("talent-history-action"))html=html.replace(/(<button class="b1" onclick="sign\('[^']+'\)">)/,button+'$1');
+  }
+  return html;
+ };
+ const oldFichaOpen=openFicha;
+ openFicha=function(id){
+  oldFichaOpen(id);
+  const box=$("fic")&&$("fic").querySelector(".panel");if(!box)return;
+  box.querySelectorAll('button[onclick*="offerAtClub"],button[onclick*="Oferecer a um clube"]').forEach(b=>b.remove());
+  box.querySelectorAll(".row").forEach(row=>{if(row.textContent.includes("Oferecer a um clube"))row.remove();});
+ };
+ const css=document.createElement("style");
+ css.textContent='#talent-history .talent-history-panel{width:min(92vw,390px);max-height:88dvh;overflow:auto;background:#f6f8fc;color:#14213a;border-radius:18px;padding:17px;text-align:left}#talent-history .talent-history-top{display:flex;align-items:center;gap:12px;margin-bottom:15px}#talent-history .talent-history-top .pic{flex:0 0 64px;width:64px;height:64px}#talent-history .talent-history-top small{font-size:10px;font-weight:900;color:#426080;letter-spacing:.08em}#talent-history .talent-club-row{background:#e8eef7;border-radius:12px;padding:10px;margin:8px 0}#talent-history .talent-club-head{display:flex;justify-content:space-between;gap:8px}#talent-history .talent-club-head span{font-size:12px;color:#61728a}#talent-history .talent-club-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px;text-align:center}#talent-history .talent-club-stats span{background:#fff;border-radius:8px;padding:7px 3px}#talent-history .talent-club-stats b{display:block;font:800 19px var(--hd)}#talent-history .talent-club-stats small{display:block;color:#61728a;font-size:10px}';
+  document.head.appendChild(css);
+})();
+
 home();
 </script>
 </body>
