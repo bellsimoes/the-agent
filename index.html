@@ -894,6 +894,16 @@ processWeek=function(){
 #fic .profile-close{position:sticky!important;bottom:0!important;z-index:10!important;flex:0 0 auto!important;width:100%!important;margin:12px 0 0!important}
 .profile-section[hidden]{display:none!important}
 `;
+ st.textContent += `
+/* Campo como textura de fundo: ocupa o viewport inteiro e nunca intercepta cliques */
+#phone{position:relative;isolation:isolate;background:#0b1b34!important}
+#phone:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.34;background-repeat:no-repeat;background-position:center;background-size:100% 100%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 393 852' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%2394aec2' stroke-width='2.2' opacity='.8'%3E%3Crect x='18' y='62' width='357' height='728'/%3E%3Cpath d='M18 426H375 M142 62V204H251V62 M142 790V648H251V790'/%3E%3Ccircle cx='196.5' cy='426' r='72'/%3E%3Ccircle cx='196.5' cy='426' r='2.5' fill='%2394aec2'/%3E%3Cpath d='M18 62h24a24 24 0 0 1-24 24 M375 62h-24a24 24 0 0 0 24 24 M18 790h24a24 24 0 0 0-24-24 M375 790h-24a24 24 0 0 1 24-24'/%3E%3Crect x='160' y='62' width='73' height='43'/%3E%3Crect x='160' y='747' width='73' height='43'/%3E%3C/g%3E%3C/svg%3E")}
+#phone>#app{position:relative;z-index:1;background:transparent!important}
+#phone>#app>.end{background:rgba(11,27,52,.76)!important;background-image:none!important}
+#phone>.event-pop{background-color:#0b1b34!important;background-image:linear-gradient(rgba(8,25,43,.22),rgba(8,25,43,.42)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 393 852'%3E%3Cg fill='none' stroke='%2394aec2' stroke-width='2' opacity='.5'%3E%3Crect x='18' y='62' width='357' height='728'/%3E%3Cpath d='M18 426H375 M142 62V204H251V62 M142 790V648H251V790'/%3E%3Ccircle cx='196.5' cy='426' r='72'/%3E%3Crect x='160' y='62' width='73' height='43'/%3E%3Crect x='160' y='747' width='73' height='43'/%3E%3C/g%3E%3C/svg%3E")!important;background-size:cover!important;background-position:center!important}
+#phone>.event-pop:before{inset:4.5%!important;border:2px solid rgba(148,174,194,.38)!important}
+#phone>.event-pop .event-card{z-index:2}
+`;
  document.head.appendChild(st);
  const marks=["⚽","🏆","🔥","⭐","🦁","🐺","👑","💎","🚀","🎯","🛡️","🌟"];
  const oldRender=render;
