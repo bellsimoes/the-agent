@@ -1,9 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="112" fill="#102a50"/>
-<path d="M72 112h368v288H72z" fill="none" stroke="#4b8fe8" stroke-width="12" opacity=".9"/>
-<path d="M256 112v288M72 256h368" fill="none" stroke="#4b8fe8" stroke-width="9" opacity=".9"/>
-<circle cx="256" cy="256" r="58" fill="none" stroke="#ffd23f" stroke-width="10"/>
-<path d="M256 222l31 22-12 36h-38l-12-36z" fill="#ffd23f"/>
-<path d="M256 222l-31-20-25 17 12 25M287 244l28-4 12 29-22 22M275 280l10 27-29 18-29-18 10-27M231 244l-28-4-12 29 22 22" fill="none" stroke="#ffd23f" stroke-width="9" stroke-linejoin="round"/>
-<text x="256" y="445" fill="#fff" font-family="Arial,sans-serif" font-size="42" font-weight="800" text-anchor="middle" letter-spacing="3">THE AGENT</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="104" fill="#102a50"/><g transform="translate(20 68) scale(.908)"><g transform="translate(130, 52)">
+    <rect x="-10" y="62" width="10" height="24" fill="none" stroke="#85A5CC" stroke-width="2.5" />
+    <rect x="260" y="62" width="10" height="24" fill="none" stroke="#85A5CC" stroke-width="2.5" />
+    <line x1="0" y1="74" x2="260" y2="74" stroke="#B8CCE4" stroke-width="2" />
+    <g stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="square">
+      <rect x="0" y="0" width="260" height="148" />
+      <line x1="130" y1="0" x2="130" y2="148" />
+      <circle cx="130" cy="74" r="24" />
+      <circle cx="130" cy="74" r="3.5" fill="#FFFFFF" stroke="none" />
+      <rect x="0" y="31" width="44" height="86" />
+      <rect x="0" y="54" width="16" height="40" />
+      <circle cx="29" cy="74" r="2.5" fill="#FFFFFF" stroke="none" />
+      <path d="M 44 58 A 18 18 0 0 1 44 90" />
+      <rect x="216" y="31" width="44" height="86" />
+      <rect x="244" y="54" width="16" height="40" />
+      <circle cx="231" cy="74" r="2.5" fill="#FFFFFF" stroke="none" />
+      <path d="M 216 58 A 18 18 0 0 0 216 90" />
+      <path d="M 0 9 A 9 9 0 0 0 9 0" />
+      <path d="M 251 0 A 9 9 0 0 0 260 9" />
+      <path d="M 0 139 A 9 9 0 0 1 9 148" />
+      <path d="M 251 148 A 9 9 0 0 1 260 139" />
+    </g>
+  </g>
+  <text x="260" y="268" text-anchor="middle" fill="#FFFFFF" font-family="'Oswald', 'Bahnschrift', 'Impact', 'Arial Narrow', sans-serif" font-weight="700" font-size="60" letter-spacing="2">THE AGENT</text>
+  <line x1="226" y1="292" x2="294" y2="292" stroke="#C8D6E5" stroke-width="2" /></g></svg>
