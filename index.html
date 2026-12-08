@@ -1029,6 +1029,7 @@ openFicha=function(id){
   else if(type==="career")choose(id,k);
   else if(type==="sponsor"){if(k===0)sponsor(id);else noSp(id);}
   else if(type==="basecall")choose(id,k);
+  showPending();
  };
  showPending=function(){
   if(!S||S.over)return;
