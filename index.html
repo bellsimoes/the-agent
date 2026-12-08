@@ -90,6 +90,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #task-pop .impact span{display:block;background:#e8eef7;border-radius:8px;padding:6px;font-size:11px}
 #task-pop .impact b{display:block;font-size:10px;text-transform:uppercase;color:#52617a}
 #task-pop .task-avatar{width:78px;height:78px;border-radius:16px;margin:0 auto 8px;display:grid;place-items:center}
+ .card:has(.pic){border:3px solid #f7d66b;background:linear-gradient(145deg,#fffdf3,#e8eef8 58%,#fff);box-shadow:0 7px 0 #b88b2b,0 12px 22px #0007;outline:1px solid #fff8;padding-top:27px}.card:has(.pic)::before{content:"THE AGENT · FIGURINHA OFICIAL";position:absolute;left:0;right:0;top:0;padding:4px 8px;background:linear-gradient(90deg,#102b50,#2462a0);color:#fff;text-align:center;font:800 10px var(--hd);letter-spacing:.12em;z-index:1}.card:has(.pic)::after{content:"⚽";width:32px;height:32px;right:7px;top:7px;border:0;background:#ffd23f;color:#14213a;display:grid;place-items:center;font-size:18px;border-radius:50%;z-index:2}.card:has(.pic) .pic{border:3px solid #fff;box-shadow:0 2px 8px #14213a40;border-radius:10px}.card:has(.pic) .ovrb .num{background:#14213a;color:#ffd23f;border-radius:7px;padding:3px 7px}.card:has(.pic) h2{font-size:25px;color:#102b50}
 </style>
 </head>
 <body>
@@ -145,7 +146,7 @@ function nextWeek(){
   if(p.sp){S.money+=p.sp.pay;if(--p.sp.wk<=0){msg.push("O contrato de "+p.n+" com "+p.sp.b+" terminou.");p.sp=null}}
   else if(p.club&&Math.random()<.12+S.rep/500){const b=P(BR);S.spo.push({pid:p.id,b:b.n,r:b.r,pay:(.003+val(p)*.004)*b.m,wk:8})}
   if(S.week%52==1)aging(p,msg);play(p,msg)});
- if(S.roster.length&&Math.random()<.3){const p=P(S.roster),e=R(0,3);
+ const contractedForEvent=S.roster.filter(p=>p.club);if(contractedForEvent.length&&Math.random()<.3){const p=P(contractedForEvent),e=R(0,3);
   if(e==0){award(p,"les");injure(p,msg,R(2,6),"no treino")}
   else if(e==1){award(p,"gol");p.ovr=Math.min(99,p.ovr+2);S.rep=Math.min(100,S.rep+3);msg.push("Golaço de "+p.n+" viralizou! Mais 2 de overall e mais reputação.")}
   else if(e==2){S.rep=Math.max(0,S.rep-3);S.money-=.05;msg.push("Polêmica nas redes com "+p.n+". Você pagou "+fmt(.05)+" em assessoria.")}
@@ -279,7 +280,7 @@ const tgt=()=>E=="ag"?S.agent:S.roster.find(x=>x.id===E);
 function setLook(k,v){tgt().look[k]=v;drawEdit()}
 function rename(v){const p=tgt();p.n=v.replace(/[<>"&]/g,"").trim().slice(0,24)||p.n;drawEdit()}
 function sw(k,arr,cur){return arr.map((c,i)=>`<button class="sw${i===cur?" on":""}" style="background:${c}" onclick="setLook('${k}',${i})" aria-label="Opção ${i+1}"></button>`).join("")}
-function drawEdit(){const p=tgt(),l=p.look,bg=E=="ag"?AGC[S.ag.c]:POS[p.pos];
+function drawEdit(){const p=tgt(),l=p.look,bg=E=="ag"?AGC[S.ag.c]:POS[p.pos],female=E==="ag"?(S.agent.gender==="female"):GAME_GENDER==="female";if(female)l.b=0;
  $("edit").innerHTML=`<div class="panel"><div class="big-pic" style="background:${bg}">${avatar(l)}</div>
 <h3>Nome</h3><input value="${p.n}" maxlength="24" onchange="rename(this.value)" aria-label="Nome do jogador">
 <h3>Tom de pele</h3>${sw("s",SKIN,l.s)}
@@ -295,22 +296,22 @@ Object.defineProperty(globalThis,"MAXP",{get:()=>6+2*lvl()});
 const mkL=(n,f,m,b,s,cs)=>({n,f,m,b,cl:cs.split(",").map(c=>c+" "+s)});
 LGS[0].f="🇧🇷";LGS[1].f="🇧🇷";LGS[2].f="🌍";
 LGS.push(mkL("Premier Inglesa","🇬🇧",1.6,8,"FC","Northbridge,Ashford,Redcliffe,Kingsmead,Oakridge,Stonehaven,Westmoor,Harbour"),mkL("Liga Espanhola","🇪🇸",1.5,7,"CF","Valdoro,Sierra Nova,Levante Real,Montaña,Aragón,Mar Azul,Toledo Norte,Costa Sur"),mkL("Serie Italiana","🇮🇹",1.3,4,"Calcio","Lucania,Venezia Nova,Torrente,Monteverde,Aurelia,Sirena,Bellavista,Pietra"),mkL("Bundesliga Alemã","🇩🇪",1.3,5,"SV","Rheinburg,Nordhafen,Schwarzwald,Elbtal,Bergstadt,Falkenau,Sonnental,Eisenach"),mkL("Ligue Française","🇫🇷",1.1,2,"FC","Lumière,Côte Azur,Bretagne,Provence,Rive Gauche,Alsace,Normandie,Mistral"),mkL("Liga Argentina","🇦🇷",.9,0,"AC","Rosario del Sur,Pampa Dorada,Boca Nueva,Palermo Viejo,Sierra Chica,Puerto Sur,Córdoba Alta,Mendoza Roja"),mkL("Liga Portuguesa","🇵🇹",.9,0,"SC","Porto Novo,Lisboa Azul,Braga Velha,Coimbra,Algarve,Guimarães Alto,Setúbal,Aveiro"),mkL("Liga Japonesa","🇯🇵",.8,-2,"FC","Sakura,Kawasaki Leste,Osaka Azul,Nagoya,Sendai,Hiroshima Norte,Kobe,Yokohama Sul"));
-const HS2=["Curto","Raspado","Afro","Longo","Moicano","Careca","Dreads","Coque","Cacheado"],BS=["Sem barba","Barba cheia","Cavanhaque","Bigode"],MS=["Sorriso","Sério","Sorriso aberto"],AC=["Nenhum","Óculos","Faixa","Brinco"],PS=["Liso","Listras","Faixa","Metade"],EY=["#1b1b1b","#5b3a1e","#2a6fb0","#2e7d4f"];
+const HS2=["Curto","Raspado","Afro","Longo","Moicano","Careca","Dreads","Rabo de cavalo","Cacheado"],BS=["Sem barba","Barba cheia","Cavanhaque","Bigode"],MS=["Sorriso","Sério","Sorriso aberto"],AC=["Nenhum","Óculos","Faixa","Brinco"],PS=["Liso","Listras","Faixa","Metade"],EY=["#1b1b1b","#5b3a1e","#2a6fb0","#2e7d4f"];
 function nm(){const t=Math.random()<.35?NATS[0]:P(NATS);return{n:P(t[2].split(" "))+" "+P(t[3].split(" ")),fl:t[0],nat:t[1]}}
-function newLook(n){const dk=["Nigéria","Senegal","Costa do Marfim"].includes(n),r=Math.random();return{s:dk?R(3,4):n=="Japão"?R(0,1):["Brasil","Uruguai","Argentina","México"].includes(n)?R(0,4):R(0,2),h:R(0,8),c:R(0,5),k:R(0,6),b:r<.55?0:r<.7?1:r<.82?2:3,e:R(0,3),m:R(0,2),a:Math.random()<.25?R(1,3):0,p:R(0,3),n:R(1,99)}}
+function newLook(n){const dk=["Nigéria","Senegal","Costa do Marfim"].includes(n),r=Math.random();return{s:dk?R(3,4):n=="Japão"?R(0,1):["Brasil","Uruguai","Argentina","México"].includes(n)?R(0,4):R(0,2),h:GAME_GENDER==="female"?P([0,3,7,8]):R(0,8),c:R(0,5),k:R(0,6),b:GAME_GENDER==="female"?0:r<.55?0:r<.7?1:r<.82?2:3,e:R(0,3),m:R(0,2),a:Math.random()<.25?R(1,3):0,p:R(0,3),n:R(1,99)}}
 function avatar(l,sp,inj){const sk=SKIN[l.s],hc=HC[l.c],h=l.h,kit=KIT[l.k],b=+l.b||0,m=l.m||0,a=l.a||0,p=l.p||0,ey=EY[l.e||0],dk=l.k==3||l.k==4,hr=`fill="${hc}"`;
- const back=h==2?`<circle cx="40" cy="24" r="21" ${hr}/>`:h==3?`<path d="M21 36Q18 8 40 10Q62 8 59 36L60 58Q40 52 20 58Z" ${hr}/>`:h==6?[21,27,33,47,53,59].map((x,i)=>`<rect x="${x-2.5}" y="14" width="5" height="${38+i%3*4}" rx="2.5" ${hr}/>`).join(""):"";
+ const back=h==2?`<circle cx="40" cy="24" r="21" ${hr}/>`:h==3?`<path d="M21 36Q18 8 40 10Q62 8 59 36L60 58Q40 52 20 58Z" ${hr}/>`:h==6?[21,27,33,47,53,59].map((x,i)=>`<rect x="${x-2.5}" y="14" width="5" height="${38+i%3*4}" rx="2.5" ${hr}/>`).join(""):h==7?`<path d="M53 25Q68 30 65 53Q63 64 57 65Q61 48 53 25Z" ${hr}/>`:"";
  const sh=`<path d="M25 30Q27 18 40 17Q53 18 55 30Q48 22 40 22Q32 22 25 30Z" ${hr} opacity=".6"/>`,cur=`<path d="M24 33Q23 13 40 13Q57 13 56 33Q50 22 40 23Q30 22 24 33Z" ${hr}/>`;
- const front=[cur,sh,`<path d="M25 30Q28 20 40 20Q52 20 55 30Q48 25 40 25Q32 25 25 30Z" ${hr}/>`,`<path d="M24 34Q24 17 40 16Q56 17 56 34Q48 22 40 23Q31 22 24 34Z" ${hr}/>`,sh+`<path d="M34 21Q36 4 40 4Q44 4 46 21Q40 16 34 21Z" ${hr}/>`,"",cur,cur+`<circle cx="40" cy="8" r="7" ${hr}/>`,[[28,20,8],[40,15,9],[52,20,8],[24,30,6],[56,30,6]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" ${hr}/>`).join("")][h]||"";
+ const front=[cur,sh,`<path d="M25 30Q28 20 40 20Q52 20 55 30Q48 25 40 25Q32 25 25 30Z" ${hr}/>`,`<path d="M24 34Q24 17 40 16Q56 17 56 34Q48 22 40 23Q31 22 24 34Z" ${hr}/>`,sh+`<path d="M34 21Q36 4 40 4Q44 4 46 21Q40 16 34 21Z" ${hr}/>`,"",cur,cur,[[28,20,8],[40,15,9],[52,20,8],[24,30,6],[56,30,6]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" ${hr}/>`).join("")][h]||"";
  const beard=["",`<path d="M25 40Q27 57 40 57Q53 57 55 40Q49 51 40 51Q31 51 25 40Z" ${hr}/>`,`<path d="M35 47Q40 59 45 47Q40 51 35 47Z" ${hr}/>`,`<path d="M33 43Q40 39 47 43Q40 45 33 43Z" ${hr}/>`][b]||"";
  const mouth=[`<path d="M35 44Q40 48 45 44" stroke="#7a3b2e" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,`<path d="M36 45.5H44" stroke="#7a3b2e" stroke-width="1.8" stroke-linecap="round"/>`,`<path d="M34 43Q40 52 46 43Z" fill="#fff" stroke="#7a3b2e" stroke-width="1.2"/>`][m]||"";
  const acc=["",`<g fill="none" stroke="#111" stroke-width="1.3"><circle cx="34" cy="36" r="5"/><circle cx="46" cy="36" r="5"/><path d="M39 36H41"/></g>`,`<rect x="24" y="23" width="32" height="5" rx="2" fill="${kit}" stroke="#0002"/>`,`<circle cx="24.5" cy="41" r="1.8" fill="#ffd23f"/>`][a]||"";
  const pat=["",`<path d="M28 60V82M40 58V82M52 60V82" stroke="#0003" stroke-width="5"/>`,`<path d="M10 70H70" stroke="#fffa" stroke-width="5"/>`,`<path d="M40 56Q72 58 74 82H40Z" fill="#0003"/>`][p]||"";
  const num=l.n?`<text x="57" y="72" font-size="8" font-weight="800" text-anchor="middle" fill="${dk?"#14213a":"#fff"}">${l.n}</text>`:"";
  return`<svg viewBox="0 0 80 80" role="img" aria-label="Jogador">${back}<path d="M6 82Q8 58 40 56Q72 58 74 82Z" fill="${kit}" stroke="#0002"/>${pat}${num}<path d="M31 57Q40 68 49 57Z" fill="#fff" stroke="#0003"/>${sp?`<rect x="26" y="69" width="20" height="5" rx="2.5" fill="#fff" opacity=".9"/><circle cx="36" cy="71.5" r="1.4" fill="#e5383b"/>`:""}<rect x="34" y="44" width="12" height="15" rx="4" fill="${sk}"/><rect x="34" y="52" width="12" height="5" fill="#0002"/><circle cx="24.5" cy="36" r="3.2" fill="${sk}"/><circle cx="55.5" cy="36" r="3.2" fill="${sk}"/><ellipse cx="40" cy="34" rx="16" ry="18" fill="${sk}"/>${front}${beard}<circle cx="34" cy="36" r="1.9" fill="${ey}"/><circle cx="46" cy="36" r="1.9" fill="${ey}"/><path d="M31 31Q34 29 37 31M43 31Q46 29 49 31" stroke="#1b1b1b" stroke-width="1.4" fill="none" stroke-linecap="round"/>${mouth}${acc}${inj?`<rect x="52" y="6" width="22" height="22" rx="7" fill="#fff"/><path d="M63 10v14M56 17h14" stroke="#e5383b" stroke-width="4" stroke-linecap="round"/>`:""}</svg>`}
-function drawEdit(){const p=tgt(),l=p.look,bg=E=="ag"?AGC[S.ag.c]:POS[p.pos];
+function drawEdit(){const p=tgt(),l=p.look,bg=E=="ag"?AGC[S.ag.c]:POS[p.pos],female=E==="ag"?(S.agent.gender==="female"):GAME_GENDER==="female";if(female)l.b=0;
  const ch=(k,arr,cur)=>arr.map((n,i)=>`<button class="ch${i===(cur||0)?" on":""}" onclick="setLook('${k}',${i})">${n}</button>`).join("");
- $("edit").innerHTML=`<div class="panel"><div class="big-pic" style="background:${bg}">${avatar(l)}</div><h3>Nome</h3><input value="${p.n}" maxlength="24" onchange="rename(this.value)" aria-label="Nome"><h3>Tom de pele</h3>${sw("s",SKIN,l.s)}<h3>Cabelo</h3>${ch("h",HS2,l.h)}<h3>Cor do cabelo</h3>${sw("c",HC,l.c)}<h3>Barba</h3>${ch("b",BS,+l.b)}<h3>Olhos</h3>${sw("e",EY,l.e||0)}<h3>Boca</h3>${ch("m",MS,l.m)}<h3>Acessório</h3>${ch("a",AC,l.a)}<h3>Camisa</h3>${sw("k",KIT,l.k)}<h3>Estampa</h3>${ch("p",PS,l.p)}<h3>Número</h3><input type="number" min="1" max="99" value="${l.n||""}" onchange="setLook('n',Math.max(1,Math.min(99,+this.value||1)))" aria-label="Número da camisa"><button class="big" style="margin-top:14px" onclick="closeEdit()">Pronto</button></div>`}
+ $("edit").innerHTML=`<div class="panel"><div class="big-pic" style="background:${bg}">${avatar(l)}</div><h3>Nome</h3><input value="${p.n}" maxlength="24" onchange="rename(this.value)" aria-label="Nome"><h3>Tom de pele</h3>${sw("s",SKIN,l.s)}<h3>Cabelo</h3>${ch("h",HS2,l.h)}<h3>Cor do cabelo</h3>${sw("c",HC,l.c)}${female?"":`<h3>Barba</h3>${ch("b",BS,+l.b)}`}<h3>Olhos</h3>${sw("e",EY,l.e||0)}<h3>Boca</h3>${ch("m",MS,l.m)}<h3>Acessório</h3>${ch("a",AC,l.a)}<h3>Camisa</h3>${sw("k",KIT,l.k)}<h3>Estampa</h3>${ch("p",PS,l.p)}<h3>Número</h3><input type="number" min="1" max="99" value="${l.n||""}" onchange="setLook('n',Math.max(1,Math.min(99,+this.value||1)))" aria-label="Número da camisa"><button class="big" style="margin-top:14px" onclick="closeEdit()">Pronto</button></div>`}
 function ensureLg(){if(!S.lg){S.lg=lgInit();S.lgG=0}LGS.forEach(l=>l.cl.forEach(c=>{if(!S.lg[c])S.lg[c]={p:0,j:0,v:0,e:0,d:0,b:R(54,78)+l.b}}))}
 function mkOffer(p){const ls=LGS.filter(l=>p.ovr>=40+l.b*2.5),club=P(ls.flatMap(l=>l.cl).filter(c=>c!==p.club));return{pid:p.id,club,fee:val(p)*(.8+Math.random()*.5)*lgOf(club).m}}
 function ligasTab(){ensureLg();const i=S.ls!=null?S.ls:LGS.findIndex(l=>S.roster.some(p=>p.club&&lgOf(p.club)===l)),k=i<0?0:i,l=LGS[k],t=l.cl.slice().sort(cmp);
@@ -381,7 +382,7 @@ function render(){
  if(!S)return;
  const goalEl=$("goal"); if(goalEl)goalEl.textContent="FASE "+(lvl()+1)+" · "+phaseName()+" · Meta anual: "+fmt(goal());
  const brand=$("brand"); if(brand){const bn=brand.querySelector(".bn");if(bn)bn.textContent=["◈","◆","✦","⬡","◉","△"][S.logo||0]+" "+S.ag.name;const sub=brand.querySelector("small");if(sub)sub.textContent=S.agent.n+" · "+(S.agent.gender==="female"?"agente mulher":"agente homem")+" · "+LV[lvl()]+" · Ano "+yr();if(!brand.querySelector(".home-shortcut"))brand.insertAdjacentHTML("beforeend",'<button class="ch home-shortcut" onclick="returnHome()">⌂ início</button>');} if(brand&&!brand.querySelector(".mode-label"))brand.innerHTML+='<small class="mode-label">'+(S.gender==="female"?"Futebol feminino":"Futebol masculino")+'</small>';
- const next=$("next"); if(next){next.textContent="Encerrar semana";next.onclick=()=>confirmWeek();}
+ const next=$("next"); if(next){next.textContent="Próxima semana";next.onclick=()=>confirmWeek();}
 }
 function confirmWeek(){
  if(!WEEK_CONFIRM){
@@ -526,6 +527,56 @@ function resolvePlayerAction(type,choice,pid){
  else if(type==="life")choose(pid,choice);
  else if(type==="sponsor"){if(choice==="yes")sponsor(pid);else noSp(pid);}
  const pop=$("task-pop");if(pop)pop.remove();showPending();
+}
+
+
+function clubMoney(amount,club){
+ const league=lgOf(club),flag=league&&league.f;
+ const rates={"🇬🇧":["GBP",7.4],"🇪🇸":["EUR",6.3],"🇮🇹":["EUR",6.3],"🇩🇪":["EUR",6.3],"🇫🇷":["EUR",6.3],"🇵🇹":["EUR",6.3],"🇦🇷":["ARS",.005],"🇯🇵":["JPY",.04],"🌍":["USD",5.8]};
+ if(!flag||flag==="🇧🇷"||!rates[flag])return fmt(amount);
+ const [code,rate]=rates[flag],local=(amount*1000000)/rate;
+ return new Intl.NumberFormat("pt-BR",{style:"currency",currency:code,maximumFractionDigits:0}).format(local)+" (≈ "+fmt(amount)+")";
+}
+const __stickerCard=card;
+function card(p,mode){let html=__stickerCard(p,mode);const o=(S.offers||[]).find(x=>x.pid===p.id);if(o)html=html.replace(fmt(o.fee),clubMoney(o.fee,o.club));return html;}
+const __pendingCurrency=showPending;
+function showPending(){__pendingCurrency();const pop=$("task-pop");if(!pop)return;const o=(S.offers||[]).find(x=>S.roster.some(p=>p.id===x.pid));if(o)pop.innerHTML=pop.innerHTML.replace(fmt(o.fee),clubMoney(o.fee,o.club));}
+const __yearEndSeason=yearEnd;
+function yearEnd(){__yearEndSeason();if(S)S.seasonSummaryPending=true;}
+const __playSeasonStats=play;
+function play(p,msg){
+ if(!p.club)return;
+ const g0=p.st&&p.st.g||0,a0=p.st&&p.st.a||0;
+ __playSeasonStats(p,msg);
+ p.seasonG=(p.seasonG||0)+((p.st&&p.st.g||0)-g0);
+ p.seasonA=(p.seasonA||0)+((p.st&&p.st.a||0)-a0);
+}
+function seasonPopup(){
+ const start=S.seasonStart||{sold:(S.sold||[]).length,com:S.com||0};
+ const goals=(S.roster||[]).reduce((n,p)=>n+(p.seasonG||0),0),assists=(S.roster||[]).reduce((n,p)=>n+(p.seasonA||0),0);
+ const transfers=Math.max(0,(S.sold||[]).length-(start.sold||0)),commissions=Math.max(0,(S.com||0)-(start.com||0));
+ const titles=(S.titles||[]).filter(t=>t.y===yr()-1).length,season=yr()-1;
+ S.seasonHistory=S.seasonHistory||[];S.seasonHistory.push({season,goals,assists,transfers,commissions,money:S.money,titles});
+ const old=$("task-pop");if(old)old.remove();
+ const d=document.createElement("div");d.id="season-pop";d.className="end";d.style.zIndex="40";
+ d.innerHTML='<div class="panel" style="max-height:90%;overflow:auto;color:#14213a;text-align:left"><div style="text-align:center"><div style="font-size:42px">🏆</div><h1 style="font-size:38px;color:#102b50">temporada encerrada!</h1><p>Resumo da agência · temporada '+season+'</p></div><div class="stg"><div class="stc"><b>'+goals+'</b><small>Gols dos clientes</small></div><div class="stc"><b>'+assists+'</b><small>Assistências</small></div><div class="stc"><b>'+titles+'</b><small>Títulos</small></div><div class="stc"><b>'+transfers+'</b><small>Transferências</small></div><div class="stc"><b>'+fmt(commissions)+'</b><small>Comissões</small></div><div class="stc"><b>'+S.roster.length+'</b><small>Clientes ativos</small></div></div><div class="offer"><b>Caixa ao fim da temporada</b><p>'+fmt(S.money)+'</p><b>Reputação</b><p>'+Math.round(S.rep)+'/100</p></div><button class="big" onclick="closeSeasonSummary()">continuar para a próxima temporada</button></div>';
+ $("phone").appendChild(d);
+ S.seasonStart={sold:(S.sold||[]).length,com:S.com||0};
+ (S.roster||[]).forEach(p=>{p.seasonG=0;p.seasonA=0;});
+ save();
+}
+function closeSeasonSummary(){const d=$("season-pop");if(d)d.remove();S.seasonSummaryPending=false;save();render();showPending();}
+const __processSeasonBase=processWeek;
+function processWeek(){
+ if(S&&!S.seasonStart)S.seasonStart={sold:(S.sold||[]).length,com:S.com||0};
+ __processSeasonBase();
+ if(S&&!S.over&&S.seasonSummaryPending)seasonPopup();
+}
+function confirmWeek(){
+ const old=$("week-confirm");if(old)old.remove();
+ const d=document.createElement("div");d.id="week-confirm";d.className="end";d.style.zIndex="35";
+ d.innerHTML='<div class="panel" style="color:#14213a;text-align:center"><div style="font-size:38px">📅</div><h1 style="font-size:36px">próxima semana?</h1><p>Ao continuar, partidas, contratos, propostas e acontecimentos serão atualizados.</p><div class="row"><button class="b2" onclick="document.getElementById(&quot;week-confirm&quot;).remove()">voltar</button><button class="b3" onclick="document.getElementById(&quot;week-confirm&quot;).remove();processWeek()">confirmar</button></div></div>';
+ $("phone").appendChild(d);
 }
 
 home();
