@@ -1006,6 +1006,56 @@ aging=function(p,msg){
  return __agingGenderAware(p,msg);
 };
 
+
+
+/* Crédito bancário e critérios mínimos para expansão da agência */
+const LOAN_BANKS=[
+ {id:"aurora",name:"Banco Aurora",rate:.09,emoji:"🏦"},
+ {id:"uniao",name:"Banco União",rate:.12,emoji:"🏛️"},
+ {id:"continental",name:"Banco Continental",rate:.15,emoji:"💼"},
+ {id:"capital",name:"Banco Capital",rate:.18,emoji:"🏢"}
+];
+const LOAN_AMOUNTS=[.25,.5,1,2,5];
+function expansionReady(){return (S.roster||[]).length>=2&&(S.money||0)>=1;}
+function expansionBlocked(){S.log="Para investir na agência ou contratar mais agentes, você precisa ter pelo menos 2 jogadores contratados e R$ 1 milhão em caixa disponível.";render();return false;}
+const __facilityExpansionGate=upgradeFacility;
+upgradeFacility=function(k){if(!expansionReady())return expansionBlocked();return __facilityExpansionGate(k);};
+const __hireExpansionGate=hireAgent;
+hireAgent=function(){if(!expansionReady())return expansionBlocked();return __hireExpansionGate();};
+function loanApply(bankId){
+ const bank=LOAN_BANKS.find(x=>x.id===bankId),amount=Number(($("loan-amount-"+bankId)||{}).value||0);
+ if(!bank||!LOAN_AMOUNTS.includes(amount))return;
+ S.loans=S.loans||[];
+ const total=amount*(1+bank.rate),weeks=52,installment=total/weeks;
+ S.loans.push({id:Math.random().toString(36).slice(2),bank:bank.name,principal:amount,rate:bank.rate,total,remaining:total,weeksLeft:weeks,installment});
+ S.money+=amount;
+ S.log="Empréstimo aprovado pelo "+bank.name+": "+fmt(amount)+" liberados no caixa. Total a devolver: "+fmt(total)+" em 52 parcelas semanais de aproximadamente "+fmt(installment)+".";
+ render();
+}
+function loanPanel(){
+ const loans=S.loans||[];
+ const banks=LOAN_BANKS.map(b=>'<div class="ach ok" style="display:block"><b>'+b.emoji+' '+b.name+'</b><br><small>Juros fixos: '+(b.rate*100).toFixed(0)+'% no contrato · prazo de 52 semanas</small><div style="display:flex;gap:6px;align-items:center;margin-top:7px"><select class="ch" id="loan-amount-'+b.id+'" aria-label="Valor do empréstimo no '+b.name+'" style="flex:1;min-width:0"><option value="0.25">R$ 250 mil</option><option value="0.5">R$ 500 mil</option><option value="1">R$ 1 milhão</option><option value="2">R$ 2 milhões</option><option value="5">R$ 5 milhões</option></select><button class="ch" onclick="loanApply(\''+b.id+'\')">Solicitar</button></div></div>').join("");
+ const active=loans.length?loans.map(l=>'<div class="ach"><span>💳</span><div><b>'+l.bank+' · '+fmt(l.principal)+'</b><br><small>Juros: '+(l.rate*100).toFixed(0)+'% · Total contratado: '+fmt(l.total)+' · Saldo: '+fmt(l.remaining)+' · '+l.weeksLeft+' parcelas restantes</small></div></div>').join(""):'<p class="sub">Nenhum empréstimo ativo.</p>';
+ return '<h3>🏦 Crédito bancário</h3><p class="sub">Escolha uma instituição e o valor. O dinheiro entra no caixa imediatamente; a dívida é paga automaticamente em 52 parcelas semanais, já com os juros contratados. Você pode contratar em mais de um banco.</p>'+banks+'<h3>Empréstimos ativos</h3>'+active;
+}
+const __agencyTabWithLoans=agencyTab;
+agencyTab=function(){return __agencyTabWithLoans()+loanPanel();};
+const __processWeekWithLoans=processWeek;
+processWeek=function(){
+ __processWeekWithLoans();
+ if(!S||S.over)return;
+ const loans=S.loans||[],messages=[];
+ loans.slice().forEach(l=>{
+  if(l.weeksLeft<=0)return;
+  const payment=l.weeksLeft===1?l.remaining:Math.min(l.remaining,l.installment);
+  S.money-=payment;l.remaining=Math.max(0,l.remaining-payment);l.weeksLeft--;
+  if(l.weeksLeft===0||l.remaining<.000001){l.remaining=0;l.weeksLeft=0;messages.push("Empréstimo do "+l.bank+" quitado.");}
+ });
+ S.loans=loans.filter(l=>l.weeksLeft>0);
+ if(messages.length)S.log=(S.log?S.log+" ":"")+messages.join(" ");
+ save();render();
+};
+
 watchSoundClicks();
 
 home();
