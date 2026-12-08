@@ -167,7 +167,7 @@ function nextWeek(){
   if(p.sp){S.money+=p.sp.pay;if(--p.sp.wk<=0){msg.push("O contrato de "+p.n+" com "+p.sp.b+" terminou.");p.sp=null}}
   else if(p.club&&Math.random()<.12+S.rep/500){const b=P(BR);S.spo.push({pid:p.id,b:b.n,r:b.r,pay:(.003+val(p)*.004)*b.m,wk:8})}
   if(S.week%52==1)aging(p,msg);play(p,msg)});
- const contractedForEvent=S.roster.filter(p=>p.club);if(contractedForEvent.length&&Math.random()<.3){const p=P(contractedForEvent),e=R(0,3);
+ const contractedForEvent=S.roster.filter(p=>p.club&&p.inj<=0);if(contractedForEvent.length&&Math.random()<.3){const p=P(contractedForEvent),e=R(0,3);
   if(e==0){award(p,"les");injure(p,msg,R(2,6),"no treino")}
   else if(e==1){award(p,"gol");p.ovr=Math.min(99,p.ovr+2);S.rep=Math.min(100,S.rep+3);msg.push("Golaço de "+p.n+" viralizou! Mais 2 de overall e mais reputação.")}
   else if(e==2){S.rep=Math.max(0,S.rep-3);S.money-=.05;msg.push("Polêmica nas redes com "+p.n+". Você pagou "+fmt(.05)+" em assessoria.")}
