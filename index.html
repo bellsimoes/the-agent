@@ -799,17 +799,46 @@ agencyTab=function(){
 };
 
 
-/* Trilha instrumental ambiente, independente dos efeitos. */
+/* Trilha Stadium Atmosphere com arranjos dinâmicos por contexto do jogo. */
 let GAME_MUSIC_ON=localStorage.getItem("theAgentMusicOn")!=="false";
-let GAME_MUSIC_TIMER=null,GAME_MUSIC_STEP=0;
+let GAME_MUSIC_TIMER=null,GAME_MUSIC_STEP=0,GAME_MUSIC_SCENE="";
+function musicScene(){
+ if(!S||$("home")&&!$("home").hidden)return "menu";
+ if($("end")&&!$("end").hidden)return "glory";
+ if($("task-pop"))return "negotiation";
+ if($("fic")&&!$("fic").hidden)return "profile";
+ if(T===1)return "talents";
+ if(T===2)return "agency";
+ if(T===3)return "league";
+ if(T===4)return "trophies";
+ return "players";
+}
 function ambientMusicTick(){
  if(!GAME_SOUND_ON||!GAME_MUSIC_ON)return;
  const ctx=audioContext();if(!ctx)return;
- const chords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
- const chord=chords[GAME_MUSIC_STEP%chords.length],t=ctx.currentTime;
- chord.forEach((hz,i)=>tone(ctx,hz,t+i*.035,2.8,"sine",.012));
- tone(ctx,chord[0]*2,t+.1,1.1,"sine",.006);
+ const scene=musicScene(),t=ctx.currentTime;
+ const arrangements={
+  menu:{chords:[[196,246.94,293.66],[174.61,220,261.63],[220,261.63,329.63],[196,246.94,293.66]],tempo:3200,bass:.010,lead:.005},
+  players:{chords:[[220,261.63,329.63],[196,246.94,293.66],[174.61,220,261.63],[196,246.94,293.66]],tempo:2700,bass:.014,lead:.008},
+  talents:{chords:[[261.63,329.63,392],[220,261.63,329.63],[246.94,311.13,369.99],[196,246.94,293.66]],tempo:2350,bass:.015,lead:.010},
+  agency:{chords:[[174.61,220,261.63],[196,246.94,293.66],[220,261.63,329.63],[164.81,207.65,246.94]],tempo:3300,bass:.012,lead:.006},
+  league:{chords:[[196,246.94,293.66],[233.08,293.66,349.23],[220,261.63,329.63],[196,246.94,293.66]],tempo:2050,bass:.018,lead:.012},
+  trophies:{chords:[[261.63,329.63,392],[293.66,369.99,440],[261.63,329.63,392],[220,261.63,329.63]],tempo:1850,bass:.017,lead:.014},
+  negotiation:{chords:[[174.61,220,261.63],[164.81,207.65,246.94],[196,246.94,293.66],[174.61,220,261.63]],tempo:2450,bass:.013,lead:.007},
+  profile:{chords:[[220,261.63,329.63],[196,246.94,293.66],[220,261.63,329.63],[174.61,220,261.63]],tempo:3100,bass:.010,lead:.006},
+  glory:{chords:[[261.63,329.63,392],[329.63,392,493.88],[293.66,369.99,440],[261.63,329.63,392]],tempo:1550,bass:.020,lead:.016}
+ };
+ const arr=arrangements[scene]||arrangements.players;
+ if(scene!==GAME_MUSIC_SCENE){GAME_MUSIC_SCENE=scene;GAME_MUSIC_STEP=0;}
+ const chord=arr.chords[GAME_MUSIC_STEP%arr.chords.length];
+ // Camada harmônica suave + pulso grave e pequenos arpejos: clima de estádio sem competir com a interface.
+ chord.forEach((hz,i)=>tone(ctx,hz,t+i*.045,arr.tempo/1000*.92,"sine",.010));
+ tone(ctx,chord[0]/2,t,.34,"triangle",arr.bass);
+ tone(ctx,chord[1]*2,t+.16,.24,"sine",arr.lead);
+ tone(ctx,chord[2]*2,t+.42,.30,"sine",arr.lead*.72);
+ if(scene==="league"||scene==="glory")tone(ctx,chord[0]*1.5,t+.62,.18,"triangle",.006);
  GAME_MUSIC_STEP++;
+ if(GAME_MUSIC_TIMER){clearInterval(GAME_MUSIC_TIMER);GAME_MUSIC_TIMER=setInterval(ambientMusicTick,arr.tempo);}
 }
 function startAmbientMusic(){
  if(!GAME_MUSIC_ON||!GAME_SOUND_ON||GAME_MUSIC_TIMER)return;
