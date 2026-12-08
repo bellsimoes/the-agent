@@ -798,6 +798,50 @@ agencyTab=function(){
  return html;
 };
 
+
+/* Trilha instrumental ambiente, independente dos efeitos. */
+let GAME_MUSIC_ON=localStorage.getItem("theAgentMusicOn")!=="false";
+let GAME_MUSIC_TIMER=null,GAME_MUSIC_STEP=0;
+function ambientMusicTick(){
+ if(!GAME_SOUND_ON||!GAME_MUSIC_ON)return;
+ const ctx=audioContext();if(!ctx)return;
+ const chords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
+ const chord=chords[GAME_MUSIC_STEP%chords.length],t=ctx.currentTime;
+ chord.forEach((hz,i)=>tone(ctx,hz,t+i*.035,2.8,"sine",.012));
+ tone(ctx,chord[0]*2,t+.1,1.1,"sine",.006);
+ GAME_MUSIC_STEP++;
+}
+function startAmbientMusic(){
+ if(!GAME_MUSIC_ON||!GAME_SOUND_ON||GAME_MUSIC_TIMER)return;
+ ambientMusicTick();GAME_MUSIC_TIMER=setInterval(ambientMusicTick,2800);
+}
+function stopAmbientMusic(){
+ if(GAME_MUSIC_TIMER){clearInterval(GAME_MUSIC_TIMER);GAME_MUSIC_TIMER=null;}
+}
+function toggleAmbientMusic(){
+ GAME_MUSIC_ON=!GAME_MUSIC_ON;localStorage.setItem("theAgentMusicOn",String(GAME_MUSIC_ON));
+ if(GAME_MUSIC_ON&&GAME_SOUND_ON)startAmbientMusic();else stopAmbientMusic();
+ soundButton();
+}
+const __soundButtonMusicBase=soundButton;
+soundButton=function(){
+ __soundButtonMusicBase();
+ let b=$("music-toggle");
+ if(!b){b=document.createElement("button");b.id="music-toggle";b.type="button";b.onclick=toggleAmbientMusic;$("sound-control").insertBefore(b,$("sound-style"));}
+ b.textContent=GAME_MUSIC_ON?"♫ música":"♫ sem música";
+ b.title="Ligar ou desligar a música ambiente";
+};
+const __toggleGameSoundMusicBase=toggleGameSound;
+toggleGameSound=function(){
+ __toggleGameSoundMusicBase();
+ if(GAME_SOUND_ON){if(GAME_MUSIC_ON)startAmbientMusic();}
+ else stopAmbientMusic();
+};
+if(!document.documentElement.dataset.musicStart){
+ document.documentElement.dataset.musicStart="1";
+ document.addEventListener("pointerdown",()=>{if(GAME_MUSIC_ON&&GAME_SOUND_ON)startAmbientMusic();},{once:true});
+}
+
 watchSoundClicks();
 
 home();
