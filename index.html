@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102a50">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="The Agent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
 <title>The Agent</title>
 <meta name="claude:search" content="The Agent, jogo de celular em que você é um empresário de futebol: descubra jovens talentos, treine, negocie propostas de clubes e ganhe comissões e faça sua carreira durar vários anos. Cada jogador tem um avatar desenhado e personalizável, que muda com a idade, além de estatísticas de jogo, lesões, conquistas e propostas de patrocínio; você também personaliza seu agente e sua agência. Ligas de vários países, jogadores de várias nacionalidades, prêmios, renovação de contrato e decisões de vida. O progresso é salvo automaticamente. Visual de cartas sobre um campo noturno.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
@@ -1331,6 +1338,45 @@ openFicha=function(id){
  };
  sign=window.sign;
 })();
+
+/* Atualização do aplicativo instalado (PWA) */
+(function(){
+ if(!("serviceWorker" in navigator))return;
+ const showUpdate=()=>{
+  if(document.getElementById("ta-update-banner"))return;
+  const b=document.createElement("div");
+  b.id="ta-update-banner";
+  b.innerHTML='<span>⚽ Uma nova versão do <b>The Agent</b> está disponível.</span><button type="button" id="ta-update-now">ATUALIZAR AGORA</button>';
+  Object.assign(b.style,{position:"fixed",left:"12px",right:"12px",bottom:"max(14px,env(safe-area-inset-bottom))",zIndex:"999999",display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",padding:"13px 15px",background:"#102a50",color:"#fff",border:"1px solid #4779bd",borderRadius:"14px",boxShadow:"0 8px 30px #07162b66",font:"600 14px Barlow,Arial,sans-serif"});
+  const btn=b.querySelector("button");
+  Object.assign(btn.style,{flexShrink:"0",border:"0",borderRadius:"9px",padding:"10px 12px",background:"#ffd23f",color:"#10213b",font:"800 12px Barlow,Arial,sans-serif",cursor:"pointer"});
+  btn.addEventListener("click",()=>{
+   btn.disabled=true;btn.textContent="ATUALIZANDO…";
+   navigator.serviceWorker.getRegistration().then(reg=>{
+    if(reg&&reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"});
+   });
+  });
+  document.body.appendChild(b);
+ };
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{
+  if(!window.__taReloading){window.__taReloading=true;window.location.reload();}
+ });
+ window.addEventListener("load",async()=>{
+  try{
+   const reg=await navigator.serviceWorker.register("./sw.js");
+   if(reg.waiting&&navigator.serviceWorker.controller)showUpdate();
+   reg.addEventListener("updatefound",()=>{
+    const worker=reg.installing;
+    if(!worker)return;
+    worker.addEventListener("statechange",()=>{
+     if(worker.state==="installed"&&navigator.serviceWorker.controller)showUpdate();
+    });
+   });
+   reg.update().catch(()=>{});
+  }catch(e){console.warn("Não foi possível registrar as atualizações do The Agent:",e);}
+ });
+})();
+
 home();
 </script>
 </body>
