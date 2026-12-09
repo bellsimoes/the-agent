@@ -2801,7 +2801,7 @@ home();
  const css=document.createElement("style");
  css.textContent=`
  #agency-setup-pop{z-index:1200}
- #agency-setup-pop .agency-setup-card{width:min(100%,440px);max-height:90dvh;padding:20px;overflow-y:auto}
+ #agency-setup-pop .agency-setup-card{width:min(100%,390px);max-height:84dvh;padding:16px 16px 14px;overflow-y:auto;border-radius:18px}.agency-setup-card>h2{font-size:24px;margin:0 0 7px}.agency-setup-card .event-note{font-size:12px;margin:0 0 8px}.agency-setup-preview{padding:8px;margin:9px 0}.agency-setup-mark{width:44px;height:44px;flex-basis:44px;font-size:25px}.agency-setup-label{margin:9px 0 5px;font-size:12px}.agency-setup-input{padding:9px;font-size:15px}.agency-setup-emblem{min-height:36px;font-size:20px}.agency-setup-agent{padding:7px}.agency-setup-avatar{width:46px;height:46px;flex-basis:46px}
  .agency-setup-card>h2{margin:0 0 8px}
  .agency-setup-preview{display:flex;align-items:center;gap:12px;padding:12px;margin:14px 0;background:#fff;border:1px solid #e0d8bd;border-radius:13px}
  .agency-setup-mark{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;border-radius:13px;font-size:30px;color:#fff}
@@ -2817,7 +2817,8 @@ home();
  .agency-setup-avatar svg{width:100%;height:100%}
  #edit{z-index:1300}
  `;
- css.textContent+=".brand{align-items:center;gap:9px;flex-wrap:wrap}.brand-avatar-hit{display:block;flex:0 0 48px;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}.brand-agent-pic{display:block;width:48px;height:48px;border-radius:50%;overflow:hidden;border:2px solid #ffd23f;box-shadow:0 2px 8px #0005}.brand-agent-pic svg{display:block;width:100%;height:100%}.brand-identity{min-width:0;flex:1}.brand-name-hit{display:block;text-align:left;border:0;padding:0;background:transparent;color:inherit;cursor:pointer}.brand-name-hit .bn{display:block;font:800 26px/1 var(--hd);overflow-wrap:anywhere}.brand-edit-hint{display:block;color:#ffd23f;font-size:10px;font-weight:700;margin-top:3px}.brand-identity>small{display:block;color:#a9bad6;font-size:11px}.brand .home-shortcut{flex:0 0 auto;margin-left:auto}.brand .mode-label{flex-basis:100%;margin:0 0 0 57px}#agency-identity-pop{z-index:2147483646}#agency-identity-pop .agency-identity-card{width:min(100%,440px);max-height:90dvh;overflow:auto}#agency-identity-pop .row{display:flex;gap:8px}#agency-identity-pop .row button{flex:1}";
+ css.textContent+=".brand{align-items:center;gap:9px;flex-wrap:wrap}.brand-avatar-hit{display:block;flex:0 0 48px;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}.brand-agent-pic{display:block;width:48px;height:48px;border-radius:50%;overflow:hidden;border:2px solid #ffd23f;box-shadow:0 2px 8px #0005}.brand-agent-pic svg{display:block;width:100%;height:100%}.brand-identity{min-width:0;flex:1}.brand-name-hit{display:block;text-align:left;border:0;padding:0;background:transparent;color:inherit;cursor:pointer}.brand-name-hit .bn{display:block;font:800 26px/1 var(--hd);overflow-wrap:anywhere}.brand-edit-hint{display:block;color:#ffd23f;font-size:10px;font-weight:700;margin-top:3px}.brand-identity>small{display:block;color:#a9bad6;font-size:11px}.brand .home-shortcut{flex:0 0 auto;margin-left:auto}.brand .mode-label{flex-basis:100%;margin:0 0 0 57px}#agency-identity-pop{z-index:2147483646}#agency-identity-pop .agency-identity-card{width:min(100%,360px);max-height:82dvh;overflow:auto;padding:16px;border-radius:18px}#agency-identity-pop .event-card h2{font-size:23px;margin-bottom:10px}#agency-identity-pop .agency-setup-label{margin:9px 0 5px}#agency-identity-pop .agency-setup-emblem{min-height:36px;font-size:20px}#agency-identity-pop .row{display:flex;gap:8px}#agency-identity-pop .row button{flex:1}";
+ css.textContent+=".ed{padding:12px!important}.ed .panel{max-width:360px!important;padding:14px!important;border-radius:18px!important}.ed .big-pic{width:112px;height:112px;margin-bottom:4px}.ed .panel h3{font-size:15px;margin:9px 0 5px}.ed .panel .ch{padding:7px 9px;font-size:12px}.ed .panel .sw{width:30px;height:30px;margin:0 4px 5px 0}";
  document.head.appendChild(css);
 })();
 
@@ -2860,6 +2861,26 @@ home();
  document.addEventListener("click",function(ev){const b=ev.target&&ev.target.closest?ev.target.closest("#start-new-career,#nj,button"):null;if(!b)return;const label=(b.textContent||"").trim().toLowerCase();if(b.id!=="start-new-career"&&b.id!=="nj"&&label!=="novo jogo")return;ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();window.newGameSetupClick();},true);
 })();
 </script>
-<script>(function(){document.addEventListener("click",function(ev){const b=ev.target&&ev.target.closest?ev.target.closest("#start-new-career,#nj"):null;if(!b||typeof window.newGameSetupClick==="function")return;ev.preventDefault();ev.stopPropagation();alert("A configuração não carregou corretamente. Atualize a página e tente novamente.");},true);})();</script>
+<script>
+(function(){
+ window.newGameSetupClick=function(){
+  try{
+   if(typeof window.startNewCareerSetup==="function"){window.startNewCareerSetup();return false;}
+   const old=document.getElementById("new-game-error-pop");if(old)old.remove();
+   const pop=document.createElement("div");pop.id="new-game-error-pop";pop.className="event-pop";
+   pop.innerHTML='<div class="event-card" style="width:min(100%,360px);padding:18px;border-radius:18px"><div class="event-kicker">THE AGENT</div><h2 style="font-size:23px">Não foi possível abrir a configuração</h2><p class="event-note">A tela de configuração não foi carregada corretamente. Recarregue o jogo para tentar novamente.</p><button class="big" onclick="location.reload()">Recarregar jogo</button></div>';
+   document.body.appendChild(pop);
+  }catch(err){console.error("Falha ao iniciar novo jogo:",err);}
+  return false;
+ };
+ document.addEventListener("click",function(ev){
+  const b=ev.target&&ev.target.closest?ev.target.closest("#start-new-career,#nj,button"):null;if(!b)return;
+  const label=(b.textContent||"").trim().toLowerCase();
+  if(b.id!=="start-new-career"&&b.id!=="nj"&&label!=="novo jogo")return;
+  ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();
+  window.newGameSetupClick();
+ },true);
+})();
+</script>
 </body>
 </html>
