@@ -2106,7 +2106,7 @@ home();
 /* Liga Continental: torneio anual de campeoes, com grupos e mata-mata */
 (function(){
  const domestic=()=>LGS.filter(l=>l.n!=="Liga Continental");
- const national=()=>domestic().filter(l=>l.n!=="Campeonato Regional");
+ const national=()=>domestic().filter(l=>l.n!=="Campeonato Regional"&&l.division!==2);
  function standings(group){
   return group.teams.slice().sort((a,b)=>b.pts-a.pts||((b.gf-b.ga)-(a.gf-a.ga))||b.gf-a.gf||str(b.club)-str(a.club));
  }
@@ -2226,6 +2226,144 @@ home();
   const d=document.getElementById("continental-champion-pop");if(d)d.remove();
   showPending();
  };
+})();
+
+
+/* Estrutura de duas divisões nacionais + contexto esportivo das transferências */
+(function(){
+ const countryMeta={
+  "Série Nacional":["Brasil","🇧🇷"],"Premier Inglesa":["Inglaterra","🇬🇧"],"Liga Espanhola":["Espanha","🇪🇸"],
+  "Serie Italiana":["Itália","🇮🇹"],"Bundesliga Alemã":["Alemanha","🇩🇪"],"Ligue Française":["França","🇫🇷"],
+  "Liga Argentina":["Argentina","🇦🇷"],"Liga Portuguesa":["Portugal","🇵🇹"],"Liga Japonesa":["Japão","🇯🇵"],"Liga Uruguaia":["Uruguai","🇺🇾"]
+ };
+ Object.entries(countryMeta).forEach(([name,meta])=>{const l=LGS.find(x=>x.n===name);if(l)Object.assign(l,{country:meta[0],division:1,countryFlag:meta[1]});});
+ const second=[
+  {n:"Série B",country:"Brasil",f:"🇧🇷",m:.78,b:-5,cl:["América Mineiro","Ceará","Sport Recife","Goiás","Coritiba","Avaí","Vila Nova","Novorizontino"]},
+  {n:"Championship",country:"Inglaterra",f:"🇬🇧",m:1.15,b:1,cl:["Leicester City","Leeds United","Southampton","Burnley","Norwich City","West Bromwich Albion","Middlesbrough","Coventry City"]},
+  {n:"Segunda División",country:"Espanha",f:"🇪🇸",m:1.05,b:0,cl:["Deportivo La Coruña","Real Zaragoza","Sporting de Gijón","Málaga CF","Granada CF","Cádiz CF","Eibar","Racing de Santander"]},
+  {n:"Serie B",country:"Itália",f:"🇮🇹",m:.95,b:-3,cl:["Sampdoria","Palermo","Bari","Modena","Pisa","Cremonese","Spezia","Cesena"]},
+  {n:"2. Bundesliga",country:"Alemanha",f:"🇩🇪",m:1,b:-2,cl:["Hamburger SV","Schalke 04","Hertha BSC","Fortuna Düsseldorf","Hannover 96","1. FC Nürnberg","Kaiserslautern","Karlsruher SC"]},
+  {n:"Ligue 2",country:"França",f:"🇫🇷",m:.82,b:-4,cl:["Montpellier","Saint-Étienne","Girondins de Bordeaux","SM Caen","Guingamp","Troyes","Amiens","Grenoble"]},
+  {n:"Primera Nacional",country:"Argentina",f:"🇦🇷",m:.72,b:-6,cl:["Quilmes","Ferro Carril Oeste","Chacarita Juniors","Nueva Chicago","San Martín de Tucumán","Gimnasia de Jujuy","Atlanta","Temperley"]},
+  {n:"Liga Portugal 2",country:"Portugal",f:"🇵🇹",m:.72,b:-5,cl:["Marítimo","Paços de Ferreira","Académica","Leixões","Penafiel","Torreense","Feirense","Mafra"]},
+  {n:"J2 League",country:"Japão",f:"🇯🇵",m:.68,b:-7,cl:["Júbilo Iwata","V-Varen Nagasaki","Oita Trinita","JEF United Chiba","Ventforet Kofu","Montedio Yamagata","Mito HollyHock","Roasso Kumamoto"]},
+  {n:"Segunda División Uruguaia",country:"Uruguai",f:"🇺🇾",m:.7,b:-6,cl:["Plaza Colonia","Montevideo City Torque","Fénix","Wanderers","Cerro","Rampla Juniors","Miramar Misiones","Juventud de Las Piedras"]}
+ ];
+ second.forEach(d=>{if(!LGS.some(l=>l.n===d.n))LGS.push({n:d.n,country:d.country,countryFlag:d.f,division:2,f:d.f,m:d.m,b:d.b,cl:d.cl.slice()});});
+ second.flatMap(d=>d.cl).forEach(c=>{if(!CLUBS.includes(c))CLUBS.push(c);});
+ if(typeof ensureLg==="function")ensureLg();
+ const info=club=>{const l=LGS.find(x=>x.cl.includes(club));if(!l)return{club:club||"Sem clube",league:"Sem clube",country:"",flag:"⚽",division:null,label:"Sem divisão registrada"};return{club,league:l.n,country:l.country||"",flag:l.countryFlag||l.f||"⚽",division:l.division||1,label:l.division===2?"2ª divisão":"1ª divisão",strength:l.b||0,multiplier:l.m||1};};
+ const divLabel=club=>info(club).label;
+ const roleAt=(p,club)=>{
+  if(!club)return{name:"Sem clube",score:0,detail:"O jogador ainda não tem vínculo com uma equipe."};
+  const x=info(club),record=S&&S.lg&&S.lg[club],strength=record&&Number(record.b)||60+(x.strength||0);
+  let score=(Number(p.ovr)||50)-strength;
+  const st=p.st||{},matches=Number(st.j)||0,avg=matches?Number(st.t||0)/matches:0;
+  if(matches&&avg>=7.4)score+=3;else if(matches&&avg>=7)score+=1;else if(matches&&avg>0&&avg<6.3)score-=2;
+  if(p.captaincyAwarded)score+=3;if(p.shirtNumber&&[1,5,8,9,10].includes(Number(p.shirtNumber)))score+=1;if(Number(p.inj)>0)score-=7;
+  return{name:score>=9?"Protagonista":score>=2?"Titular":score>=-6?"Rotação":"Reserva",score,avg,matches,detail:matches?"estimativa por overall e desempenho recente":"estimativa por overall e força da equipe"};
+ };
+ const roleHtml=(p,club,label)=>{const r=roleAt(p,club);return '<div class="club-role-card"><small>'+label+'</small><b>'+r.name+'</b><span>'+r.detail+'</span></div>';};
+ const summary=p=>{
+  const x=info(p.club),weeks=Math.max(0,Number(p.ct)||0),contract=weeks<=10?"Contrato perto do fim":weeks<=26?"Contrato em fase decisiva":"Contrato com prazo confortável";
+  return '<div class="club-decision-summary"><div class="club-current-line"><span>🏟️ Clube atual</span><b>'+(p.club?clubCell(p.club):"Sem clube")+'</b></div>'+
+   (p.club?'<div class="club-current-line"><span>Divisão</span><b>'+x.label+' · '+x.league+'</b></div>':"")+
+   roleHtml(p,p.club,"IMPORTÂNCIA NO ELENCO")+
+   (p.club?'<div class="club-current-line"><span>Contrato</span><b>'+contract+' · '+weeks+' semanas</b></div><div class="club-current-line"><span>Salário anual</span><b>'+fmt(p.sal||0)+'</b></div>':"")+
+   '<p class="sub">Estimativa baseada no overall, força do clube, desempenho registrado e liderança; não é garantia de escalação.</p></div>';
+ };
+ const previousOffer=mkOffer;
+ mkOffer=function(p){
+  const eligible=LGS.filter(l=>l.n!=="Liga Continental"&&Number(p.ovr)>=40+(l.b||0)*2.5);
+  const pool=eligible.flatMap(l=>l.cl).filter(c=>c!==p.club);
+  const club=pool.length?P(pool):P(CLUBS.filter(c=>c!==p.club));
+  const fee=val(p)*(.8+Math.random()*.5)*(info(club).multiplier||1);
+  return{pid:p.id,club,fee,fromLeague:info(p.club).league,fromDivision:info(p.club).division,toLeague:info(club).league,toDivision:info(club).division};
+ };
+ const previousSell=sell;
+ sell=function(pid){
+  const p=(S.roster||[]).find(x=>x.id===pid),o=(S.offers||[]).find(x=>x.pid===pid);
+  if(!p||!o)return previousSell(pid);
+  const fromClub=p.club||"",from=info(fromClub),to=info(o.club);
+  previousSell(pid);
+  const moved=(S.roster||[]).find(x=>x.id===pid);
+  if(moved){
+   moved.hist=Array.isArray(moved.hist)?moved.hist:[];
+   let h=moved.hist.slice().reverse().find(x=>x.club===o.club&&x.y===yr());
+   if(!h){h={club:o.club,y:yr(),fee:o.fee};moved.hist.push(h);}
+   Object.assign(h,{fromClub:fromClub||"Sem clube",fromLeague:from.league,fromDivision:from.division,toLeague:to.league,toDivision:to.division,division:to.label});
+   const sold=(S.sold||[]).slice().reverse().find(x=>x.pid===pid||x.n===moved.n);
+   if(sold)Object.assign(sold,{fromClub:fromClub||"Sem clube",fromDivision:from.division,toDivision:to.division,toLeague:to.league});
+   save();
+  }
+ };
+ const pairs=[["Série Nacional","Série B"],["Premier Inglesa","Championship"],["Liga Espanhola","Segunda División"],["Serie Italiana","Serie B"],["Bundesliga Alemã","2. Bundesliga"],["Ligue Française","Ligue 2"],["Liga Argentina","Primera Nacional"],["Liga Portuguesa","Liga Portugal 2"],["Liga Japonesa","J2 League"],["Liga Uruguaia","Segunda División Uruguaia"]];
+ const previousLeagueWeek=leagueWeek;
+ leagueWeek=function(msg){
+  const end=Number(S.lgG||0)>=25;
+  const table=end?pairs.map(pair=>{const a=LGS.find(l=>l.n===pair[0]),b=LGS.find(l=>l.n===pair[1]);return a&&b?{a,b,bottom:a.cl.slice().sort(cmp).slice(-1)[0],champion:b.cl.slice().sort(cmp)[0]}:null;}):[];
+  previousLeagueWeek(msg);
+  if(end){
+   table.filter(Boolean).forEach(x=>{const a=x.a.cl.indexOf(x.bottom),b=x.b.cl.indexOf(x.champion);if(a<0||b<0)return;x.a.cl[a]=x.champion;x.b.cl[b]=x.bottom;msg.push("⬆️ "+x.champion+" subiu para a 1ª divisão; ⬇️ "+x.bottom+" foi rebaixado.");});
+   S.lg=lgInit();S.lgG=0;save();
+  }
+ };
+ const previousLeaguesTab=ligasTab;
+ ligasTab=function(){
+  const html=previousLeaguesTab();
+  const cards=pairs.map(pair=>{
+   const l=LGS.find(x=>x.n===pair[1]);if(!l)return "";
+   const rows=l.cl.slice().sort(cmp).map((c,i)=>{const x=S.lg[c]||{j:0,v:0,e:0,d:0,p:0},n=(S.roster||[]).filter(p=>p.club===c).length;return '<tr class="'+(n?"me":"")+'"><td>'+(i+1)+'</td><td>'+clubCell(c)+(n?" 👤"+n:"")+'</td><td>'+x.j+'</td><td>'+x.v+'</td><td>'+x.e+'</td><td>'+x.d+'</td><td>'+x.p+'</td></tr>';}).join("");
+   return '<div class="card division-two-card" style="grid-template-columns:1fr"><h2>'+l.f+' '+l.country+' · '+l.n+'</h2><div class="sub">2ª DIVISÃO · '+(S.lgG||0)+' de 26 rodadas</div><table class="lt"><tr><th>#</th><th>Clube</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Pts</th></tr>'+rows+'</table><div class="sub">Campeão sobe para a primeira divisão; último da elite é rebaixado.</div></div>';
+  }).join("");
+  return html+'<h2 class="division-two-heading">SEGUNDAS DIVISÕES</h2>'+cards;
+ };
+ const previousFicha=openFicha;
+ openFicha=function(id){
+  previousFicha(id);
+  const p=(S.roster||[]).find(x=>String(x.id)===String(id)),box=$("fic")&&$("fic").querySelector(".panel"),career=box&&box.querySelector('[data-section="career"]');
+  if(!p||!career)return;
+  const old=career.querySelector(".club-decision-summary");if(old)old.remove();
+  career.insertAdjacentHTML("afterbegin",summary(p));
+  const oldHist=career.querySelector(".division-transfer-history");if(oldHist)oldHist.remove();
+  const rows=(p.hist||[]).slice().reverse().map(h=>{
+   const dest=info(h.club),fd=h.fromDivision===1||h.fromDivision===2?h.fromDivision:(h.fromClub?info(h.fromClub).division:null),td=h.toDivision===1||h.toDivision===2?h.toDivision:dest.division;
+   const from=fd===1?"1ª divisão":fd===2?"2ª divisão":"origem não registrada",to=td===1?"1ª divisão":td===2?"2ª divisão":dest.label;
+   return '<div class="career-transfer-row"><b>🔁 '+clubCell(h.club)+'</b><span>'+from+' → '+to+' · '+(h.fromClub||"origem anterior não registrada")+' → '+h.club+' · Temporada '+h.y+(h.fee?' · '+fmt(h.fee):"")+'</span></div>';
+  }).join("");
+  career.insertAdjacentHTML("beforeend",'<div class="division-transfer-history"><h3>Histórico de divisões e transferências</h3>'+(rows||'<p class="sub">As próximas transferências registrarão a divisão de origem e de destino.</p>')+'</div>');
+ };
+ const previousPending=showPending;
+ showPending=function(){
+  previousPending();
+  const pop=$("task-pop");if(!pop)return;
+  const h=pop.querySelector("h2"),p=h&&(S.roster||[]).find(x=>x.n===h.textContent),panel=pop.querySelector(".panel");
+  if(!p||!panel)return;
+  const offer=(S.offers||[]).find(o=>o.pid===p.id);
+  if(offer){
+   const from=info(p.club),to=info(offer.club),a=roleAt(p,p.club),b=roleAt(p,offer.club);
+   const box='<div class="club-move-analysis"><div class="club-move-grid"><div><small>CLUBE ATUAL</small><b>'+(p.club?clubCell(p.club):"Sem clube")+'</b><span>'+(p.club?from.label+" · "+from.league:"Sem vínculo")+'</span><strong>'+a.name+'</strong></div><div><small>CLUBE INTERESSADO</small><b>'+clubCell(offer.club)+'</b><span>'+to.label+' · '+to.league+'</span><strong>Projeção: '+b.name+'</strong></div></div><p>Compare a importância atual com a projeção no destino antes de decidir. A classificação é estimada, não uma escalação garantida.</p></div>';
+   const sub=panel.querySelector(".sub");if(sub)sub.insertAdjacentHTML("afterend",box);else panel.insertAdjacentHTML("afterbegin",box);
+   const first=panel.querySelector(".decision-option p");if(first)first.innerHTML=first.innerHTML.replace(offer.club,clubCell(offer.club));
+  }else if(panel.querySelector("h3")&&panel.querySelector("h3").textContent.toLowerCase().includes("renovação")){
+   const box='<div class="club-move-analysis"><b>🏟️ Clube atual: '+clubCell(p.club)+'</b><p>'+divLabel(p.club)+' · '+roleAt(p,p.club).name+' no elenco. Avalie a importância esportiva e o prazo contratual.</p></div>';
+   const sub=panel.querySelector(".sub");if(sub)sub.insertAdjacentHTML("afterend",box);
+  }
+ };
+ if(typeof window.transferHistory==="function"){
+  const oldTransfer=window.transferHistory;
+  window.transferHistory=function(id,name){
+   oldTransfer(id,name);
+   const pop=document.getElementById("event-pop"),p=(S.roster||[]).find(x=>x.id===id),card=pop&&pop.querySelector(".event-card");
+   if(!card||!p)return;
+   const rows=card.querySelectorAll(".event-details span");
+   (p.hist||[]).slice().reverse().forEach((h,i)=>{const row=rows[i];if(!row)return;const to=h.toDivision===2?"2ª divisão":h.toDivision===1?"1ª divisão":divLabel(h.club),from=h.fromDivision===2?"2ª divisão":h.fromDivision===1?"1ª divisão":"origem não registrada";row.insertAdjacentHTML("beforeend","<br><small>"+from+" → "+to+"</small>");});
+  };
+ }
+ const css=document.createElement("style");
+ css.textContent='.division-two-heading{font:800 25px var(--hd);color:#ffd23f;margin:18px 2px 10px}.division-two-card{border:2px solid #d7e2f0}.club-decision-summary,.club-move-analysis{background:#eaf0f8;color:#18324f;border:1px solid #d3dfed;border-radius:12px;padding:10px;margin:8px 0 12px}.club-current-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #d5dfeb;font-size:12px}.club-current-line>span{color:#60728a}.club-current-line>b{text-align:right}.club-role-card{display:flex;flex-direction:column;gap:2px;padding:8px;margin:8px 0;background:#fff;border-radius:9px}.club-role-card small,.club-move-grid small{font-size:9px;letter-spacing:.07em;font-weight:900;color:#667991}.club-role-card b{font:800 20px var(--hd);color:#12345a}.club-role-card span,.club-decision-summary .sub{font-size:10px;color:#61718a}.club-move-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.club-move-grid>div{display:flex;flex-direction:column;gap:4px;min-width:0;background:#fff;padding:8px;border-radius:9px}.club-move-grid b{font-size:12px;overflow-wrap:anywhere}.club-move-grid span{font-size:10px;color:#64758c}.club-move-grid strong{font-size:12px;color:#12345a;margin-top:3px}.club-move-analysis>p{font-size:10px;color:#64758c;margin:8px 0 0}.division-transfer-history{margin-top:14px}.division-transfer-history .career-transfer-row{display:flex;flex-direction:column;gap:4px;padding:8px;margin:6px 0;background:#fff;border-radius:9px}.division-transfer-history .career-transfer-row span{font-size:10px;color:#64758c}#task-pop .club-move-analysis .club-cell{white-space:normal;justify-content:center}';
+ document.head.appendChild(style);
+ try{if(typeof render==="function")render();}catch(e){console.warn("Atualização visual das divisões:",e);}
 })();
 
 </script>
