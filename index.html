@@ -2695,6 +2695,88 @@ home();
  };
 })();
 
+
+/* Configuração inicial da identidade da agência após criar uma carreira nova. */
+(function(){
+ const originalNewGame=newG;
+ let setupAvatarReturn=false;
+ function drawAgencySetup(){
+  if(!S||!document.getElementById("agency-setup-pop"))return;
+  const g=S.ag||{},a=S.agent||{};
+  const el=document.getElementById("agency-setup-pop");
+  el.innerHTML='<div class="event-card agency-setup-card">'+
+   '<div class="event-kicker">SUA CARREIRA COMEÇA AGORA</div>'+
+   '<h2>Apresente sua agência</h2>'+
+   '<p class="event-note">Defina a identidade que vai representar você nas negociações do mundo do futebol.</p>'+
+   '<div class="agency-setup-preview"><div class="agency-setup-mark" style="background:'+(AGC[g.c]||AGC[0])+'">'+(EMB[g.e]||EMB[0])+'</div><div><b>'+(g.name||"Minha agência")+'</b><small>AGÊNCIA DE FUTEBOL</small></div></div>'+
+   '<label class="agency-setup-label" for="agency-setup-name">Nome da agência</label>'+
+   '<input id="agency-setup-name" class="agency-setup-input" maxlength="22" value="'+String(g.name||"Minha agência").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")+'" placeholder="Nome da sua agência">'+
+   '<label class="agency-setup-label">Escolha o emblema</label>'+
+   '<div class="agency-setup-emblems">'+EMB.map((e,i)=>'<button type="button" class="agency-setup-emblem'+(i===(g.e||0)?" selected":"")+'" onclick="chooseAgencySetupEmblem('+i+')" aria-label="Emblema '+(i+1)+'">'+e+'</button>').join("")+'</div>'+
+   '<label class="agency-setup-label">Avatar do agente</label>'+
+   '<div class="agency-setup-agent"><div class="agency-setup-avatar" style="background:'+(AGC[g.c]||AGC[0])+'">'+avatar(a.look)+'</div><div><b>'+(a.n||"Você")+'</b><small>Personalize aparência, cabelo e estilo.</small></div></div>'+
+   '<button type="button" class="game-action secondary" style="width:100%;margin:8px 0" onclick="editSetupAvatar()">✏️ Personalizar meu avatar</button>'+
+   '<button type="button" class="big" style="margin-top:10px" onclick="finishAgencySetup()">Confirmar e começar</button>'+
+  '</div>';
+ }
+ function showAgencySetup(){
+  let el=document.getElementById("agency-setup-pop");
+  if(!el){el=document.createElement("div");el.id="agency-setup-pop";el.className="event-pop";$("phone").appendChild(el);}
+  drawAgencySetup();
+ }
+ window.chooseAgencySetupEmblem=function(i){if(!S||!EMB[i])return;S.ag.e=i;drawAgencySetup();};
+ window.editSetupAvatar=function(){
+  const pop=document.getElementById("agency-setup-pop");if(pop)pop.hidden=true;
+  setupAvatarReturn=true;openEdit("ag");
+ };
+ window.finishAgencySetup=function(){
+  if(!S)return;
+  const input=document.getElementById("agency-setup-name");
+  const name=(input&&input.value||"").replace(/[<>"&]/g,"").trim().slice(0,22);
+  if(name)S.ag.name=name;
+  S.ag.setupDone=true;save();
+  const pop=document.getElementById("agency-setup-pop");if(pop)pop.remove();
+  render();
+ };
+ const oldCloseEditForSetup=closeEdit;
+ closeEdit=function(){
+  oldCloseEditForSetup();
+  if(setupAvatarReturn){
+   setupAvatarReturn=false;
+   const pop=document.getElementById("agency-setup-pop");
+   if(pop){pop.hidden=false;drawAgencySetup();}
+  }
+ };
+ newG=function(){
+  originalNewGame();
+  if(!S)return;
+  S.ag=S.ag||{name:"Minha agência",c:0,e:0};
+  S.agent=S.agent||{n:"Você",look:{s:1,h:0,c:1,k:6,b:0}};
+  S.ag.setupDone=false;
+  save();
+  showAgencySetup();
+ };
+ const css=document.createElement("style");
+ css.textContent=`
+ #agency-setup-pop{z-index:1200}
+ #agency-setup-pop .agency-setup-card{width:min(100%,440px);max-height:90dvh;padding:20px;overflow-y:auto}
+ .agency-setup-card>h2{margin:0 0 8px}
+ .agency-setup-preview{display:flex;align-items:center;gap:12px;padding:12px;margin:14px 0;background:#fff;border:1px solid #e0d8bd;border-radius:13px}
+ .agency-setup-mark{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;border-radius:13px;font-size:30px;color:#fff}
+ .agency-setup-preview b,.agency-setup-agent b{display:block;font-size:17px}
+ .agency-setup-preview small,.agency-setup-agent small{display:block;color:#66758b;font-size:11px}
+ .agency-setup-label{display:block;margin:13px 0 6px;color:#24364b;font-size:13px;font-weight:800}
+ .agency-setup-input{width:100%;padding:12px;border:1px solid #c8d2df;border-radius:10px;background:#fff;color:#14213a;font:600 17px var(--bd)}
+ .agency-setup-emblems{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+ .agency-setup-emblem{min-width:0;min-height:43px;border:2px solid #dbe2ec;border-radius:10px;background:#fff;font-size:23px}
+ .agency-setup-emblem.selected{border-color:#d49b16;background:#fff3c5;box-shadow:0 0 0 2px #ffd23f55}
+ .agency-setup-agent{display:flex;align-items:center;gap:12px;padding:9px;background:#fff;border-radius:12px}
+ .agency-setup-avatar{width:58px;height:58px;overflow:hidden;border-radius:12px;flex:0 0 58px}
+ .agency-setup-avatar svg{width:100%;height:100%}
+ #edit{z-index:1300}
+ `;
+ document.head.appendChild(css);
+})();
 </script>
 </body>
 </html>
