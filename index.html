@@ -2857,7 +2857,7 @@ home();
 
 /* Entrada única e resiliente para iniciar uma carreira nova. */
 (function(){
- window.newGameSetupClick=function(){try{if(typeof window.startNewCareerSetup!=="function")throw new Error("A configuração inicial não foi carregada.");window.startNewCareerSetup();}catch(err){console.error("Falha ao abrir a configuração da agência:",err);alert("Não foi possível abrir a configuração da agência. Recarregue a página e tente novamente.");}return false;};
+ window.newGameSetupClick=function(){try{if(typeof window.startNewCareerSetup!=="function")throw new Error("A configuração inicial não foi carregada.");window.startNewCareerSetup();}catch(err){console.error("Falha ao abrir a configuração da agência:",err);}return false;};
  document.addEventListener("click",function(ev){const b=ev.target&&ev.target.closest?ev.target.closest("#start-new-career,#nj,button"):null;if(!b)return;const label=(b.textContent||"").trim().toLowerCase();if(b.id!=="start-new-career"&&b.id!=="nj"&&label!=="novo jogo")return;ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();window.newGameSetupClick();},true);
 })();
 </script>
