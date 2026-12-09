@@ -2721,7 +2721,8 @@ home();
  }
  function showAgencySetup(){
   let el=document.getElementById("agency-setup-pop");
-  if(!el){el=document.createElement("div");el.id="agency-setup-pop";el.className="event-pop";$("phone").appendChild(el);}
+  if(!el){el=document.createElement("div");el.id="agency-setup-pop";el.className="event-pop";document.body.appendChild(el);}
+  el.hidden=false;el.style.display="flex";el.style.position="fixed";el.style.inset="0";el.style.zIndex="99999";
   drawAgencySetup();
  }
  window.chooseAgencySetupEmblem=function(i){if(!S||!EMB[i])return;S.ag.e=i;drawAgencySetup();};
@@ -2756,6 +2757,8 @@ home();
   save();
   showAgencySetup();
  };
+ window.newG=newG;
+ window.openAgencySetup=showAgencySetup;
  const css=document.createElement("style");
  css.textContent=`
  #agency-setup-pop{z-index:1200}
