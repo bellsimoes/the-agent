@@ -2652,3 +2652,47 @@ home();
  document.head.appendChild(css);
  if(S){ensureLg();save();}
 })();
+
+
+/* Complemento: preservar a Liga Continental no seletor e exibir país/divisão no histórico. */
+(function(){
+ const oldOptions=window.setLeagueCountry;
+ const opts=[["🇧🇷","Brasil"],["🇬🇧","Inglaterra"],["🇪🇸","Espanha"],["🇮🇹","Itália"],["🇩🇪","Alemanha"],["🇫🇷","França"],["🇦🇷","Argentina"],["🇵🇹","Portugal"],["🇯🇵","Japão"],["🇺🇾","Uruguai"],["🌍","Liga Continental"]];
+ window.setLeagueCountry=function(v){oldOptions(v);};
+ const previousLeagueTab=ligasTab;
+ ligasTab=function(){
+  if(window.__leagueCountry!=="🌍")return previousLeagueTab();
+  ensureLg();
+  const l=LGS.find(x=>x.n==="Liga Continental");if(!l)return previousLeagueTab();
+  const teams=l.cl.slice().sort(cmp);
+  const countryMenu='<label style="display:block;color:#dbe6f5;font-weight:700;margin:4px 0">País / competição</label><select class="ch" style="width:100%;background:#f6f8fc;color:#14213a" onchange="setLeagueCountry(this.value)">'+opts.map(x=>'<option value="'+x[0]+'" '+(window.__leagueCountry===x[0]?"selected":"")+'>'+x[0]+' '+x[1]+'</option>').join("")+'</select>';
+  const table='<table class="lt"><tr><th>#</th><th>Clube</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Pts</th></tr>'+teams.map((c,i)=>{const x=S.lg[c]||{p:0,j:0,v:0,e:0,d:0};return '<tr><td>'+(i+1)+'</td><td>'+clubCell(c)+'</td><td>'+x.j+'</td><td>'+x.v+'</td><td>'+x.e+'</td><td>'+x.d+'</td><td>'+x.p+'</td></tr>';}).join("")+'</table>';
+  return '<div class="card" style="grid-template-columns:1fr"><h2>🌍 Competições</h2>'+countryMenu+'<h2 style="margin-top:12px">Liga Continental</h2><div class="sub">Campeonato continental · classificação própria</div>'+table+'</div>';
+ };
+ const oldHistory=window.transferHistory;
+ if(typeof oldHistory==="function"){
+  window.transferHistory=function(id,name){
+   oldHistory(id,name);
+   const p=(S.roster||[]).find(x=>x.id===id),pop=$("event-pop");
+   if(!p||!pop)return;
+   const rows=pop.querySelectorAll(".event-details");
+   rows.forEach(row=>{
+    const club=(row.querySelector("b")?.textContent||"").trim();
+    const h=(p.hist||[]).find(x=>x.club===club);
+    if(h)row.insertAdjacentHTML("beforeend",'<small style="display:block;color:#66758b;margin-top:4px">'+(h.country||countryOf(club))+' · '+(h.division||divisionOf(club))+'</small>');
+   });
+  };
+ }
+ const oldFichaHistory=openFicha;
+ openFicha=function(id){
+  oldFichaHistory(id);
+  const p=(S.roster||[]).find(x=>x.id===id),box=$("fic")&&$("fic").querySelector(".panel");
+  if(!p||!box)return;
+  const career=box.querySelector('[data-section="career"]');if(!career)return;
+  career.querySelectorAll(".ach").forEach(row=>{
+   const club=row.querySelector("b")?.textContent?.trim();
+   const h=(p.hist||[]).find(x=>x.club===club);
+   if(h&&!row.querySelector(".club-country-meta"))row.insertAdjacentHTML("beforeend",'<small class="club-country-meta" style="display:block;color:#66758b">'+(h.country||countryOf(club))+' · '+(h.division||divisionOf(club))+'</small>');
+  });
+ };
+})();
