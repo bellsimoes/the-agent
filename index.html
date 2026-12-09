@@ -208,7 +208,7 @@ function haggle(pid){const o=S.offers.find(x=>x.pid===pid),p=S.roster.find(x=>x.
  else{S.offers=S.offers.filter(x=>x!==o);S.log="O "+o.club+" desistiu da contratação de "+p.n+" durante a negociação."}render()}
 function refuse(pid){S.offers=S.offers.filter(x=>x.pid!==pid);S.log="Você recusou a proposta. O jogador continua com você.";render()}
 function nextWeek(){
- S.week++;S.money-=.03+.01*lvl();S.offers=[];S.spo=[];S.ren=S.ren||[];S.dil=S.dil||[];let msg=[];
+ S.week++;const weeklyOverhead=.03+.01*lvl();S.money-=weeklyOverhead;S.offers=[];S.spo=[];S.ren=S.ren||[];S.dil=S.dil||[];let msg=["Despesa operacional semanal da agência: "+fmt(weeklyOverhead)+"."];
  S.roster.forEach(p=>{if(p.cd>0)p.cd--;contract(p,msg);if(p.ovr<p.pot&&p.age<27&&Math.random()<.12)p.ovr++;else if(p.age>31&&Math.random()<.03)p.ovr--;
   if(!p.inj&&!p.cd&&Math.random()<.2+S.rep/400){S.offers.push(mkOffer(p));p.offs=(p.offs||0)+1;if(p.offs>=3)award(p,"disp")}
   if(p.sp){S.money+=p.sp.pay;if(--p.sp.wk<=0){msg.push("O contrato de "+p.n+" com "+p.sp.b+" terminou.");p.sp=null}}
@@ -3348,19 +3348,69 @@ home();
 })();
 
 
-/*/* Correções verificadas da configuração inicial da agência e escala compacta. */
+/*/* Correções da configuração inicial, avatar, escala visual e transparência financeira. */
 (function(){
-  const $=id=>document.getElementById(id);
-  const originalStart=window.startNewCareerSetup;
-  window.startNewCareerSetup=function(){const result=originalStart.apply(this,arguments);if(S&&S.ag)S.ag.name="";window.__setupAgencyNameDraft="";if(window.redrawAgencySetup)window.redrawAgencySetup();const input=$("agency-setup-name");if(input)input.value="";return result;};
-  function redrawKeepingName(){const input=$("agency-setup-name");const draft=input?input.value:(window.__setupAgencyNameDraft||"");window.__setupAgencyNameDraft=draft;if(window.redrawAgencySetup)window.redrawAgencySetup();const fresh=$("agency-setup-name");if(fresh)fresh.value=draft;}
-  window.chooseAgencySetupEmblem=function(i){if(!S||!S.ag||!EMB[i])return;const input=$("agency-setup-name");window.__setupAgencyNameDraft=input?input.value:(window.__setupAgencyNameDraft||"");S.ag.e=i;redrawKeepingName();};
-  window.editSetupAvatar=function(){const setup=$("agency-setup-pop"),editor=$("edit");if(!setup||!editor||!S||!S.agent)return;try{const input=$("agency-setup-name");window.__setupAgencyNameDraft=input?input.value:(window.__setupAgencyNameDraft||"");openEdit("ag");editor.className="event-pop avatar-editor-overlay";editor.hidden=false;editor.removeAttribute("hidden");editor.style.cssText="display:flex!important;position:fixed!important;inset:0!important;z-index:2147483647!important;align-items:center!important;justify-content:center!important;pointer-events:auto!important;visibility:visible!important;opacity:1!important";const card=editor.querySelector(".avatar-editor-card");if(!card)throw new Error("O cartão de personalização do agente não foi renderizado.");const done=card.querySelector("button.big");if(!done)throw new Error("O botão Pronto não foi encontrado.");done.onclick=window.finishSetupAvatar;setup.hidden=true;window.__setupAvatarOpen=true;}catch(err){console.error("Falha ao abrir personalização do agente:",err);editor.hidden=true;setup.hidden=false;}};
-  window.finishSetupAvatar=function(){const editor=$("edit"),setup=$("agency-setup-pop");if(!setup){if(typeof closeEdit==="function")closeEdit();return;}if(editor){editor.hidden=true;editor.className="end ed";editor.removeAttribute("style");}E=null;window.__setupAvatarOpen=false;setup.hidden=false;setup.removeAttribute("hidden");setup.style.setProperty("display","flex","important");setup.style.setProperty("z-index","2147483647","important");redrawKeepingName();};
-  document.addEventListener("input",ev=>{if(ev.target&&ev.target.id==="agency-setup-name")window.__setupAgencyNameDraft=ev.target.value;},true);
-  const styleId="the-agent-compact-ui-v3",old=$(styleId);if(old)old.remove();const style=document.createElement("style");style.id=styleId;
-  style.textContent="#app{zoom:.88!important;font-size:14px!important}"+ "#app .tabs button{font-size:15px!important;padding:7px 2px!important}"+ "#app .card{padding:10px!important;gap:10px!important;margin-bottom:10px!important}"+ "#app .card h2{font-size:19px!important}"+ "#app .card h3,#app h3{font-size:14px!important}"+ "#app button.big,#app .row button,#app button.ch{font-size:13px!important;min-height:34px!important;padding:6px 8px!important}"+ "#app input,#app select{font-size:13px!important;padding:7px!important}"+ ".dock .big{font-size:15px!important;min-height:42px!important;padding:7px 9px!important}"+ "#agency-setup-pop .agency-setup-label{font-size:12px!important}"+ "#agency-setup-pop .agency-setup-input{font-size:14px!important;padding:8px!important}"+ "#agency-setup-pop .agency-setup-emblem{min-width:34px!important;min-height:34px!important}"+ "#agency-setup-pop .agency-setup-agent{font-size:13px!important;padding:8px!important}";
-  document.head.appendChild(style);
+ const $=id=>document.getElementById(id);
+ const oldStart=window.startNewCareerSetup;
+ window.startNewCareerSetup=function(){
+  const result=oldStart.apply(this,arguments);
+  if(S&&S.ag)S.ag.name="";
+  window.__setupAgencyNameDraft="";
+  const input=$("agency-setup-name");if(input)input.value="";
+  const preview=$("agency-setup-pop")?.querySelector(".agency-setup-preview b");if(preview)preview.textContent="Sua agência";
+  return result;
+ };
+ window.chooseAgencySetupEmblem=function(i){
+  if(!S||!S.ag||!EMB[i])return;
+  const input=$("agency-setup-name");
+  const typed=input?input.value:(window.__setupAgencyNameDraft||"");
+  window.__setupAgencyNameDraft=typed;
+  S.ag.e=i;
+  const mark=$("agency-setup-pop")?.querySelector(".agency-setup-mark");if(mark)mark.textContent=EMB[i];
+  const preview=$("agency-setup-pop")?.querySelector(".agency-setup-preview b");if(preview)preview.textContent=typed.trim()||"Sua agência";
+  document.querySelectorAll("#agency-setup-pop .agency-setup-emblem").forEach((btn,index)=>btn.classList.toggle("selected",index===i));
+ };
+ window.editSetupAvatar=function(){
+  const setup=$("agency-setup-pop"),editor=$("edit");
+  if(!setup||!editor||!S||!S.agent)return;
+  const input=$("agency-setup-name");window.__setupAgencyNameDraft=input?input.value:(window.__setupAgencyNameDraft||"");
+  try{
+   openEdit("ag");
+   editor.className="event-pop avatar-editor-overlay";editor.hidden=false;editor.removeAttribute("hidden");
+   editor.style.cssText="display:flex!important;position:fixed!important;inset:0!important;z-index:2147483647!important;align-items:center!important;justify-content:center!important;pointer-events:auto!important;visibility:visible!important;opacity:1!important";
+   const panel=editor.querySelector(".panel");if(!panel)throw new Error("Painel do avatar não foi renderizado.");
+   const done=panel.querySelector("button.big");if(!done)throw new Error("Botão Pronto não encontrado.");
+   done.onclick=window.finishSetupAvatar;
+   setup.hidden=true;window.__setupAvatarOpen=true;
+  }catch(err){console.error("Erro ao abrir personalização inicial:",err);editor.hidden=true;setup.hidden=false;}
+ };
+ window.finishSetupAvatar=function(){
+  const editor=$("edit"),setup=$("agency-setup-pop");
+  const input=$("agency-setup-name");if(input)window.__setupAgencyNameDraft=input.value;
+  if(editor){editor.hidden=true;editor.className="end ed";editor.removeAttribute("style");}
+  E=null;window.__setupAvatarOpen=false;
+  if(setup){setup.hidden=false;setup.removeAttribute("hidden");setup.style.setProperty("display","flex","important");setup.style.setProperty("z-index","2147483647","important");}
+  const fresh=$("agency-setup-name");if(fresh)fresh.value=window.__setupAgencyNameDraft||"";
+ };
+ document.addEventListener("input",ev=>{if(ev.target&&ev.target.id==="agency-setup-name")window.__setupAgencyNameDraft=ev.target.value;},true);
+ document.addEventListener("change",ev=>{if(ev.target&&ev.target.id==="agency-setup-name")window.__setupAgencyNameDraft=ev.target.value;},true);
+ const styleId="the-agent-compact-ui-v4";$(styleId)?.remove();
+ const style=document.createElement("style");style.id=styleId;
+ style.textContent=
+  "#app{zoom:.84!important;font-size:13px!important}"+
+  "#app .hud b{font-size:19px!important}"+
+  "#app .tabs button{font-size:12px!important;padding:6px 1px!important;min-height:32px!important}"+
+  "#app .card{padding:9px!important;gap:8px!important;margin:0 0 8px!important;border-radius:12px!important}"+
+  "#app .card h2{font-size:17px!important;line-height:1.2!important;margin:4px 0!important}"+
+  "#app .card h3,#app h3{font-size:13px!important;line-height:1.2!important;margin:6px 0!important}"+
+  "#app .card p,#app .card small,#app .sub{font-size:11px!important;line-height:1.3!important}"+
+  "#app button.big,#app .row button,#app button.ch{font-size:12px!important;min-height:30px!important;padding:5px 7px!important;border-radius:8px!important}"+
+  "#app input,#app select{font-size:12px!important;padding:6px!important;min-height:30px!important}"+
+  "#app .offer{font-size:12px!important;padding:8px!important;margin:6px 0!important}"+
+  "#app .tag{font-size:10px!important;padding:3px 5px!important}"+
+  "#phone>.dock{zoom:.84!important;padding:7px 10px!important}"+
+  "#phone>.dock .big{font-size:13px!important;min-height:38px!important;padding:6px 8px!important;border-radius:9px!important}";
+ document.head.appendChild(style);
 })();
 </script>
 </body>
