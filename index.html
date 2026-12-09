@@ -157,6 +157,19 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .brand-name-hit .bn{font-size:19px!important;line-height:1.2!important;font-weight:800!important}
 .brand-identity>small{display:block!important}
 .brand-identity .brand-level{color:var(--gold)!important;font-weight:700!important}</style>
+<style>
+/* Editor de avatar no mesmo sistema visual das popups de eventos. */
+#edit.avatar-editor-overlay{position:fixed!important;inset:0!important;z-index:2147483646!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:14px!important;overflow:hidden!important;text-align:left!important;background:radial-gradient(circle at 50% 10%,#16435b,#071a2b 75%)!important}
+#edit.avatar-editor-overlay:before{content:"";position:absolute;inset:10px;border:2px solid #35576b;pointer-events:none}
+#edit .avatar-editor-card{width:min(100%,440px)!important;max-height:86dvh!important;overflow-y:auto!important;padding:18px 18px 16px!important;border-radius:20px!important;background:linear-gradient(145deg,#fff9df,#f4edcf)!important;color:#102b3b!important;box-shadow:0 18px 50px #0008!important}
+#edit .avatar-editor-card h2{font-size:clamp(24px,6vw,30px)!important;line-height:1.05!important;color:#102b3b!important;margin:0 0 12px!important}
+#edit .avatar-editor-card h3{font-size:15px!important;margin:10px 0 5px!important;color:#102b3b!important}
+#edit .avatar-editor-card .big-pic{width:104px!important;height:104px!important;border-radius:16px!important;margin:0 auto 8px!important;overflow:hidden!important}
+#edit .avatar-editor-card input{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #d7cda9;border-radius:9px;background:#fff;color:#102b3b}
+#edit .avatar-editor-card .sw{width:29px!important;height:29px!important}
+#edit .avatar-editor-card .ch{font-size:12px!important;padding:7px 9px!important;margin:2px!important}
+#edit .avatar-editor-card .big{font-size:16px!important;min-height:42px!important;border-radius:10px!important}
+</style>
 </head>
 <body>
 <div id="phone">
@@ -360,14 +373,14 @@ function baseAgencyTab(){const g=S.ag,a=S.agent;
 <h3>Cor</h3><div>${AGC.map((c,i)=>`<button class="sw${i===g.c?" on":""}" style="background:${c}" onclick="agSet('c',${i})" aria-label="Cor ${i+1}"></button>`).join("")}</div>
 <h3>Emblema</h3><div>${EMB.map((e,i)=>`<button class="ch${i===g.e?" on":""}" onclick="agSet('e',${i})">${e}</button>`).join("")}</div>
 <h3>Mural de transferências (${S.sold.length})</h3>${S.sold.length?S.sold.map(s=>`<div class="ach ok"><span>💰</span><div><b>${s.n}</b><br><small>${s.club} · ${fmt(s.fee)} · ${s.a} conquistas</small></div></div>`).join(""):"<small>Nenhuma venda ainda.</small>"}${(S.ex||[]).length?`<h3>Ex-clientes (${S.ex.length})</h3>`+S.ex.map(s=>`<div class="ach ok"><span>👋</span><div><b>${s.n}</b><br><small>${s.club} · ${s.a} conquistas · renda residual ${fmt(s.residual||0)}/semana${s.buyout?` · oferta de compra ${fmt(s.buyoutValue)} <button class="ch" onclick="buyResidual('${s.pid}')">Vender direitos</button>`:""}</small></div></div>`).join(""):""}<h3>Jogo</h3><small>O progresso é salvo automaticamente neste aparelho.</small><div style="margin-top:8px"><button class="ch" onclick="saveNow()">Salvar agora</button><button class="ch" onclick="home()">Menu inicial</button></div></div>`}
-function openEdit(id){E=id;drawEdit();$("edit").hidden=false}
-function closeEdit(){$("edit").hidden=true;E=null;render()}
+function openEdit(id){E=id;drawEdit();const el=$("edit");el.className="event-pop avatar-editor-overlay";el.hidden=false;}
+function closeEdit(){const el=$("edit");el.hidden=true;el.className="end ed";E=null;render()}
 const tgt=()=>E=="ag"?S.agent:S.roster.find(x=>x.id===E);
 function setLook(k,v){tgt().look[k]=v;drawEdit()}
 function rename(v){const p=tgt();p.n=v.replace(/[<>"&]/g,"").trim().slice(0,24)||p.n;drawEdit()}
 function sw(k,arr,cur){return arr.map((c,i)=>`<button class="sw${i===cur?" on":""}" style="background:${c}" onclick="setLook('${k}',${i})" aria-label="Opção ${i+1}"></button>`).join("")}
 function drawEdit(){const p=tgt(),l=p.look,bg=E=="ag"?AGC[S.ag.c]:POS[p.pos],female=E==="ag"?(S.agent.gender==="female"):GAME_GENDER==="female";if(female)l.b=0;
- $("edit").innerHTML=`<div class="panel"><div class="event-kicker">PERSONALIZAÇÃO</div><h2 style="font-size:21px;margin:3px 0 10px">Avatar do agente</h2><div class="big-pic" style="background:${bg}">${avatar(l)}</div>
+ $("edit").innerHTML=`<div class="event-card avatar-editor-card"><div class="event-kicker">PERSONALIZAÇÃO</div><h2>Aparência do agente</h2><div class="big-pic" style="background:${bg}">${avatar(l)}</div>
 <h3>Nome</h3><input value="${p.n}" maxlength="24" onchange="rename(this.value)" aria-label="Nome do jogador">
 <h3>Tom de pele</h3>${sw("s",SKIN,l.s)}
 <h3>Cabelo</h3>${HS.map((n,i)=>`<button class="ch${i===l.h?" on":""}" onclick="setLook('h',${i})">${n}</button>`).join("")}
@@ -519,46 +532,14 @@ function openFicha(id){
  box.insertAdjacentHTML("beforeend",'<h3>Carreira e finanças</h3>'+chart("Fortuna estimada",fmt(wealth),Math.max(1,wealth*1.4))+chart("Fãs / seguidores",fans.toLocaleString("pt-BR"),1000000)+'<div class="stg"><div class="stc"><b>'+happiness+'%</b><small>Felicidade no clube</small></div><div class="stc"><b>'+stats.g+'</b><small>Gols na carreira</small></div><div class="stc"><b>'+(p.pos==="GOL"?"Defesas": "Assistências")+'</b><small>'+ (p.pos==="GOL"?(stats.cs||0):stats.a)+'</small></div></div><h3>Evolução</h3><p class="sub">Overall atual: '+p.ovr+' · Valor de mercado: '+fmt(val(p))+'</p><div class="offer">O gráfico de evolução registra os marcos de valor, gols e assistências ao longo das temporadas.</div>');
 }
 function agencyTab(){
- const sold=S.sold||[],ex=S.ex||[];
- return '<div class="card" style="grid-template-columns:1fr"><h3>Mural de transferências ('+sold.length+')</h3>'+
- (sold.length?sold.map(x=>'<div class="ach ok"><span>💰</span><div><b>'+x.n+'</b><br><small>'+x.club+' · '+fmt(x.fee)+' · '+(x.a||0)+' conquistas</small></div></div>').join(""):'<small>Nenhuma venda ainda.</small>')+
- (ex.length?'<h3>Ex-clientes ('+ex.length+')</h3>'+ex.map(x=>'<div class="ach ok"><span>👋</span><div><b>'+x.n+'</b><br><small>'+x.club+' · '+(x.a||0)+' conquistas</small></div></div>').join(""):'')+
- '<h3>Jogo</h3><small>O progresso é salvo automaticamente neste aparelho.</small><div style="margin-top:8px"><button class="ch" onclick="saveNow()">Salvar agora</button><button class="ch" onclick="home()">Menu inicial</button></div></div>';
+ let html=__oldAgencyTab();
+ const mural=html.indexOf('<h3>Mural de transferências');
+ if(mural>=0)html=html.slice(mural);
+ const extras='<h3>Equipe da agência</h3><p class="sub">Agentes contratados: '+(S.staff||1)+'</p><button class="ch" onclick="hireAgent()">Contratar agente · R$ 120 mil</button><h3>Estrutura e patrimônio</h3>'+facilityCard("office","Escritório","🏢")+facilityCard("home","Casa do agente","🏠")+facilityCard("car","Carro","🚘")+facilityCard("family","Família","👨‍👩‍👧");
+ html=html.replace('<h3>Jogo</h3>',extras+'<h3>Jogo</h3>');
+ if(S.shareOffer){html=html.replace('<h3>Participações em clubes</h3>','<h3>Oportunidade de investimento</h3><div class="offer"><p>O '+S.shareOffer.club+' oferece '+S.shareOffer.pct+'% de participação por '+fmt(S.shareOffer.cost)+'. Rendimento estimado: '+fmt(S.shareOffer.income)+' por temporada.</p><div class="row"><button class="b3" onclick="buyShare()">Comprar participação</button><button class="b2" onclick="passShare()">Recusar</button></div></div><h3>Participações em clubes</h3>');}
+ return html;
 }
-const FACILITY_REP=[0,15,35,60,85],FACILITY_DESC={office:[["Sala compartilhada","Uma estação em espaço compartilhado."],["Escritório simples","Sala pequena com duas estações."],["Escritório profissional","Espaço próprio com recepção e reuniões."],["Sede moderna","Andar comercial com salas para a equipe."],["Sede de elite","Sede ampla para operações internacionais."]],home:[["Quarto alugado","Quarto simples em imóvel compartilhado."],["Apartamento simples","Apartamento de um quarto, compacto e funcional."],["Apartamento confortável","Apartamento de dois quartos com espaço de trabalho."],["Casa sobrado","Sobrado com dois quartos e uma vaga de garagem."],["Casa de alto padrão","Casa ampla, garagem para dois carros e lazer."]],car:[["Transporte por aplicativo","Deslocamentos por aplicativo e transporte público."],["Carro usado","Carro compacto para compromissos."],["Sedã confortável","Sedã próprio para viagens e reuniões."],["SUV premium","SUV confortável para viagens e eventos."],["Carro de luxo","Veículo de alto padrão."]],family:[["Vida independente","Rotina simples e independente."],["Conforto básico","Mais tranquilidade no dia a dia."],["Família estruturada","Mais espaço e estabilidade."],["Casa familiar","Rotina familiar confortável."],["Patrimônio consolidado","Estrutura familiar e patrimonial de alto padrão."]]};
-function facilityCard(k,n,emoji){const v=(S.facilities||{})[k]||0,d=FACILITY_DESC[k][v],need=FACILITY_REP[Math.min(v+1,4)],ok=(S.rep||0)>=need,cost=[.15,.4,.9,1.8][Math.min(3,v)],icons={office:["🏚️","🏢","🏬","🏙️","🏦"],home:["🛏️","🏠","🏡","🏘️","🏰"],car:["🚲","🚗","🚙","🏎️","🚘"],family:["👤","👥","👨‍👩‍👧","👨‍👩‍👧‍👦","🏡"]};return '<div class="ach ok"><span style="font-size:30px">'+icons[k][v]+'</span><div style="flex:1"><b>'+n+' · nível '+v+'/4</b><br><b>'+d[0]+'</b><br><small>'+d[1]+'</small><br>'+(v<4?'<small>'+(ok?'Disponível para evoluir.':'🔒 Reputação necessária: '+need+'/100 · atual '+Math.round(S.rep||0))+'</small><br><button class="ch" '+(ok?'':'disabled')+' onclick="upgradeFacility(\''+k+'\')">Melhorar · '+fmt(cost)+'</button>':'<small>Nível máximo alcançado.</small>')+'</div></div>'}
-function upgradeFacility(k){const v=(S.facilities||{})[k]||0,need=FACILITY_REP[Math.min(v+1,4)],cost=[.15,.4,.9,1.8][Math.min(3,v)];if(v>=4||((S.rep||0)<need)){S.log="Reputação necessária para a próxima melhoria: "+need+".";render();return;}if(S.money<cost){S.log="Caixa insuficiente.";render();return;}S.money-=cost;S.facilities=S.facilities||{};S.facilities[k]=v+1;S.log="Melhoria concluída: "+FACILITY_DESC[k][v+1][0]+".";render();}
-
-function hireAgent(){if(S.money<.12){S.log="Caixa insuficiente para contratar outro agente.";render();return;}S.money-=.12;S.staff=(S.staff||1)+1;S.rep=Math.min(100,S.rep+1);S.log="Você contratou mais um agente. A capacidade operacional da agência aumentou.";render();}
-function upgradeFacility(k){const v=(S.facilities||{})[k]||0,c=[.15,.4,.9,1.8][Math.min(3,v)];if(S.money<c){S.log="Caixa insuficiente para essa melhoria.";render();return;}S.money-=c;S.facilities[k]=v+1;S.log="Sua estrutura melhorou: "+k+" agora está no nível "+(v+1)+".";render();}
-
-
-/* Sistemas complementares de carreira */
-const __oldInjure=baseInjure, __oldEndC=baseEndC, __oldNextForEconomy=__oldNextWeek;
-const INJURIES=[["Distensão muscular",2,4],["Entorse no tornozelo",3,6],["Lesão na coxa",3,7],["Problema no joelho",5,12],["Fratura no pé",8,18],["Lesão ligamentar",10,24],["Contusão",1,3],["Pubalgia",4,9]];
-function injure(p,msg,w,when){const kind=P(INJURIES);p.injType=kind[0];const duration=Math.max(w, R(kind[1],kind[2]));__oldInjure(p,msg,duration,when);if(msg.length)msg[msg.length-1]=p.n+" sofreu "+kind[0].toLowerCase()+" "+when+" e ficará "+duration+" semanas fora.";}
-function playerStatsInit(p){p.wealth=p.wealth||Math.max(.03,val(p)*.06);p.fans=p.fans||Math.round(800+p.ovr*230);p.happy=p.happy==null?72:p.happy;p.valueHistory=p.valueHistory||[{week:S.week,value:val(p)}];p.goalHistory=p.goalHistory||[{week:S.week,value:(p.st&&p.st.g)||0}];p.assistHistory=p.assistHistory||[{week:S.week,value:(p.st&&p.st.a)||0}];}
-function play(p,msg){if(!p.club)return;playerStatsInit(p);const before=p.st&&p.st.g||0,abefore=p.st&&p.st.a||0;__oldPlay(p,msg);const g=(p.st&&p.st.g||0)-before,a=(p.st&&p.st.a||0)-abefore;p.wealth+=Math.max(.0002,val(p)*.0005);p.fans=Math.max(0,p.fans+g*R(180,850)+a*R(80,420)+(Math.random()<.12?R(-100,220):0));p.happy=Math.max(0,Math.min(100,p.happy+(p.inj?-2:0)+(p.ct<8?-1:0)+(g?2:0)));p.valueHistory.push({week:S.week,value:val(p)});p.goalHistory.push({week:S.week,value:p.st.g});p.assistHistory.push({week:S.week,value:p.st.a});if(p.valueHistory.length>40)p.valueHistory.shift();if(p.goalHistory.length>40)p.goalHistory.shift();if(p.assistHistory.length>40)p.assistHistory.shift();
- if(!p.inj&&p.nat&&Math.random()<.003+Math.max(0,p.ovr-65)*.0005){p.caps=(p.caps||0)+1;p.happy=Math.min(100,p.happy+5);msg.push("🇧🇷 Convocação! "+p.n+" foi chamado para a seleção de "+p.nat+".");}
- if(p.age>=30&&!p.wantsRetire&&Math.random()<.0008+(p.st.les||0)*.0005){p.wantsRetire=true;msg.push("⚠️ "+p.n+" começou a considerar a aposentadoria após a sequência de lesões e desgaste.");}
-}
-function talkPlayer(id){const p=S.roster.find(x=>x.id===id);if(!p)return;const wishes=["gostaria de jogar em um clube maior","quer mais minutos em campo","tem o sonho de defender a seleção nacional","quer voltar ao clube de sua cidade natal","pretende conquistar um título importante","quer melhorar o salário e a estrutura de treinamento"];const wish=P(wishes);p.wish=wish;S.log="Conversa com "+p.n+": ele contou que "+wish+". Use essa informação nas próximas negociações.";p.happy=Math.min(100,(p.happy==null?70:p.happy)+3);render();}
-function offerAtClub(id){const p=S.roster.find(x=>x.id===id);if(!p)return;const clubs=LGS.flatMap(l=>l.cl).filter(c=>c!==p.club&&p.ovr>=38+lgOf(c).b*2);if(!clubs.length){S.log="Ainda não há clubes adequados para apresentar "+p.n+".";render();return;}const club=P(clubs);const offer={pid:p.id,club,fee:val(p)*(.9+Math.random()*.45)*lgOf(club).m,source:"Sua prospecção"};S.offers.push(offer);S.log="Você visitou "+club+" e apresentou "+p.n+". O clube abriu uma negociação.";render();}
-function boostBeyondCap(id){const p=S.roster.find(x=>x.id===id);if(!p)return;const cost=Math.max(.12,val(p)*.08);if(S.money<cost){S.log="Caixa insuficiente para investir na evolução especial.";render();return;}if(p.ovr>=99){S.log=p.n+" já alcançou o limite absoluto.";render();return;}S.money-=cost;p.pot=Math.min(99,Math.max(p.pot,p.ovr)+1);p.ovr=Math.min(p.pot,p.ovr+1);S.log="Investimento especial concluído: "+p.n+" ganhou uma nova margem de evolução.";render();}
-function __drawMiniChart(arr,label){const a=(arr||[]).slice(-12);if(!a.length)return "";const max=Math.max(1,...a.map(x=>x.value));return '<div style="margin:10px 0"><b>'+label+'</b><div style="display:flex;align-items:end;gap:4px;height:56px;padding:4px 0;border-bottom:1px solid #ccd5e4">'+a.map(x=>'<i title="'+x.value+'" style="display:block;flex:1;min-width:3px;height:'+Math.max(4,x.value/max*48)+'px;background:#3b82f6;border-radius:3px 3px 0 0"></i>').join("")+'</div></div>';}
-function openFicha(id){
- __oldFicha(id);const p=S.roster.find(x=>x.id===id);if(!p)return;playerStatsInit(p);
- const box=$("fic").querySelector(".panel");if(!box)return;
- const old=box.querySelector(".career-extra");if(old)old.remove();
- const actions='<div class="row"><button class="ch" onclick="talkPlayer(\''+id+'\')">Conversar com jogador</button><button class="ch" onclick="offerAtClub(\''+id+'\')">Oferecer a um clube</button></div><div class="row"><button class="ch" onclick="boostBeyondCap(\''+id+'\')">Investir em evolução · '+fmt(Math.max(.12,val(p)*.08))+'</button></div>';
- box.insertAdjacentHTML("beforeend",'<div class="career-extra"><h3>Carreira e patrimônio</h3><div class="stg"><div class="stc"><b>'+fmt(p.wealth)+'</b><small>Fortuna estimada</small></div><div class="stc"><b>'+p.fans.toLocaleString("pt-BR")+'</b><small>Fãs / seguidores</small></div><div class="stc"><b>'+p.happy+'%</b><small>Felicidade</small></div></div><div class="tag">'+(p.club?"Vínculo ativo com "+p.club:"Sem clube · pode treinar, mas não disputa partidas nem conquista títulos")+'</div><div class="tag">'+(p.injType?"Lesão atual: "+p.injType:"Sem lesão atual")+'</div><div class="tag">'+(p.caps||0)+' convocação(ões) pela seleção '+(p.nat||"")+'</div><div class="tag">'+(p.wish?"Objetivo pessoal: "+p.wish:"Converse com o jogador para descobrir seus objetivos.")+'</div><h3>Evolução do valor de mercado</h3>'+__drawMiniChart(p.valueHistory,"Valor de mercado (histórico)")+'<h3>Produção em campo</h3>'+__drawMiniChart(p.goalHistory,"Gols acumulados")+(p.pos==="GOL"?"":__drawMiniChart(p.assistHistory,"Assistências acumuladas"))+actions+(p.wantsRetire?'<div class="offer life"><b>Pedido de aposentadoria</b><p>O jogador está pensando em encerrar a carreira. Converse com ele para tentar convencê-lo a continuar.</p><button class="ch" onclick="p.wantsRetire=false;p.happy=Math.min(100,p.happy+5);S.log=\'Você conversou com o jogador e ele decidiu adiar a aposentadoria.\';render();openFicha(\''+id+'\')">Tentar convencê-lo</button></div>':"")+'</div>');
-}
-function endC(id){const p=S.roster.find(x=>x.id===id);const before=S.ex.length;__oldEndC(id);if(S.ex.length>before){const ex=S.ex[S.ex.length-1];ex.pid=p.id;ex.wealth=p.wealth||0;ex.club=p.club||"sem clube";ex.residual=Math.max(.002,val(p)*.008);ex.retired=false;ex.years=0;}}
-function processWeek(){WEEK_CONFIRM=false;__oldNextForEconomy();if(S&&!S.over){(S.ex||[]).forEach(ex=>{if(!ex.retired){const payment=ex.residual||.002;S.money+=payment;ex.years=(ex.years||0)+1;if(Math.random()<.002){ex.buyout=true;ex.buyoutValue=payment*R(8,20);}}});if(S.money>0&&S.rep>=55&&Math.random()<.025){const club=P(LGS.flatMap(l=>l.cl));const pct=P([2,5,8,10]);S.shareOffer={club,pct,cost:.4+pct*.08,income:.025+pct*.006};}save();}showPending();}
-function buyShare(){const o=S.shareOffer;if(!o)return;if(S.money<o.cost){S.log="Caixa insuficiente para comprar essa participação.";render();return;}S.money-=o.cost;S.shares=S.shares||[];S.shares.push({club:o.club,pct:o.pct,income:o.income});S.shareOffer=null;S.log="Você comprou "+o.pct+"% de participação no "+o.club+". O rendimento será pago a cada temporada.";render();}
-function passShare(){S.shareOffer=null;S.log="Você decidiu não comprar a participação oferecida.";render();}
-function agencyTab(){let html=__oldAgencyTab();html=html.replace("<h3>Jogo</h3>","<h3>Equipe da agência</h3><p class=\"sub\">Agentes contratados: "+(S.staff||1)+"</p><button class=\"ch\" onclick=\"hireAgent()\">Contratar agente · R$ 120 mil</button><h3>Identidade da agência</h3><p class=\"sub\">Escolha um símbolo minimalista</p>"+["◈","◆","✦","⬡","◉","△"].map((x,i)=>"<button class=\"ch "+((S.logo||0)===i?"on":"")+"\" onclick=\"S.logo="+i+";render()\">"+x+"</button>").join("")+"<h3>Estrutura e patrimônio</h3>"+facilityCard("office","Escritório","🏢")+facilityCard("home","Casa do agente","🏠")+facilityCard("car","Carro","🚘")+facilityCard("family","Família","👨‍👩‍👧")+"<h3>Jogo</h3>");html=html.replace("</div>`","</div>`");if(S.shareOffer){html=html.replace('<h3>Participações em clubes</h3>','<h3>Oportunidade de investimento</h3><div class="offer"><p>O '+S.shareOffer.club+' oferece '+S.shareOffer.pct+'% de participação por '+fmt(S.shareOffer.cost)+'. Rendimento estimado: '+fmt(S.shareOffer.income)+' por temporada.</p><div class="row"><button class="b3" onclick="buyShare()">Comprar participação</button><button class="b2" onclick="passShare()">Recusar</button></div></div><h3>Participações em clubes</h3>');}return html;}
-
 
 const FEMALE_NAMES=[["🇧🇷","Brasil","Ana Beatriz Camila Clara Helena Júlia Laura Luiza Mariana Manuela Rafaela Sofia Vitória Alice Gabriela Isabela","Silva Santos Oliveira Souza Lima Costa Ferreira Alves Rocha Barros Moreira Dias"],["🇺🇸","Estados Unidos","Emma Olivia Ava Sophia Mia Isabella Amelia Harper Evelyn Abigail Ella Grace","Smith Johnson Brown Davis Miller Wilson Moore Taylor Anderson Thomas"],["🇪🇸","Espanha","Lucía Martina Sofía María Paula Daniela Valeria Alba Carla Sara Vega","García Martínez López Sánchez Romero Torres Navarro Ruiz"],["🇫🇷","França","Jade Louise Emma Alice Chloé Lina Léa Manon Camille Inès","Martin Bernard Dubois Moreau Laurent Simon Girard Roux"],["🇬🇧","Inglaterra","Charlotte Amelia Isla Ava Lily Emily Grace Ella Poppy Freya Ruby","Smith Taylor Walker Hughes Bennett Carter Brooks Hayes"],["🇯🇵","Japão","Yui Aoi Hina Sakura Mei Rin Akari Yuna Mio Haruka","Sato Suzuki Takahashi Tanaka Watanabe Ito Yamamoto Kobayashi"]];
 function nm(){const t=GAME_GENDER==="female"?P(FEMALE_NAMES):P(NATS);return{n:P(t[2].split(" "))+" "+P(t[3].split(" ")),fl:t[0],nat:t[1]};}
@@ -2877,59 +2858,6 @@ home();
  document.addEventListener("click",function(ev){const b=ev.target&&ev.target.closest?ev.target.closest("#start-new-career,#nj,button"):null;if(!b)return;const label=(b.textContent||"").trim().toLowerCase();if(b.id!=="start-new-career"&&b.id!=="nj"&&label!=="novo jogo")return;ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();window.newGameSetupClick();},true);
 })();
 </script>
-<script>
-/* Inicialização independente do Novo jogo: não depende do módulo antigo de setup. */
-(function(){
- const modalId="agency-setup-pop";
- function showSetup(){
-  let pop=document.getElementById(modalId);
-  if(!pop){pop=document.createElement("div");pop.id=modalId;document.body.appendChild(pop);}
-  pop.className="event-pop";pop.hidden=false;pop.setAttribute("role","dialog");pop.setAttribute("aria-modal","true");
-  pop.style.cssText="display:flex!important;position:fixed!important;inset:0!important;z-index:2147483647!important;align-items:center!important;justify-content:center!important;padding:14px!important;background:rgba(5,17,33,.82)!important;backdrop-filter:blur(4px)";
-  const g=S&&S.ag?S.ag:{name:"Minha agência",c:1,e:0},a=S&&S.agent?S.agent:{n:"Você",gender:GAME_AGENT_GENDER,look:{s:1,h:0,c:1,k:6,b:0}};
-  pop.innerHTML='<div class="event-card agency-setup-card" style="width:min(100%,390px);max-height:86dvh;overflow:auto;padding:18px;border-radius:16px"><div class="event-kicker">THE AGENT · NOVA CARREIRA</div><h2 style="font-size:22px;margin:5px 0 8px">Configure sua agência</h2><p class="event-note">Escolha a identidade da sua agência antes de começar.</p><label class="agency-setup-label" for="agency-setup-name">Nome da agência</label><input id="agency-setup-name" class="agency-setup-input" maxlength="22" value="'+String(g.name||"Minha agência").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")+'"><label class="agency-setup-label">Emblema</label><div class="agency-setup-emblems">'+EMB.map((e,i)=>'<button type="button" class="agency-setup-emblem'+(i===(g.e||0)?" selected":"")+'" onclick="window.pickSetupEmblem('+i+')">'+e+'</button>').join("")+'</div><label class="agency-setup-label">Avatar do agente</label><button type="button" class="agency-setup-agent agency-setup-agent-hit" aria-label="Personalizar avatar do agente" onclick="window.editSetupAgentAvatar()"><div class="agency-setup-avatar">'+avatar(a.look)+'</div><div><b>'+(a.n||"Você")+'</b><small>Personalize sua aparência.</small></div></button><button type="button" class="big" style="width:100%;margin-top:6px" onclick="window.confirmNewCareer()">Confirmar e começar</button></div>';
- }
- window.startNewCareerSetup=function(){
-  S={rep:10,agent:{n:"Você",gender:GAME_AGENT_GENDER,look:{s:1,h:GAME_AGENT_GENDER==="female"?3:0,c:1,k:6,b:0,e:0,m:1,a:0,p:0}},ag:{name:"Minha agência",c:1,e:0,setupDone:false}};
-  const h=document.getElementById("home");if(h)h.hidden=true;
-  const e=document.getElementById("end");if(e)e.hidden=true;
-  showSetup();
- };
- window.pickSetupEmblem=function(i){if(!S||!EMB[i])return;S.ag.e=i;showSetup();};
- window.editSetupAgentAvatar=function(){
-  const pop=document.getElementById(modalId);if(pop){pop.hidden=true;pop.style.setProperty("display","none","important");}
-  window.__returnToAgencySetup=true;
-  if(!window.__setupCloseWrapped){
-   const oldClose=closeEdit;
-   closeEdit=function(){oldClose();if(window.__returnToAgencySetup){window.__returnToAgencySetup=false;showSetup();}};
-   window.__setupCloseWrapped=true;
-  }
-  openEdit("ag");
- };
- window.confirmNewCareer=function(){
-  if(!S||!S.agent||!S.ag)return;
-  const input=document.getElementById("agency-setup-name"),name=(input&&input.value||"").replace(/[<>"&]/g,"").trim().slice(0,22);
-  if(name)S.ag.name=name;
-  S.ag.setupDone=true;S.gender=GAME_GENDER;S.agent.gender=GAME_AGENT_GENDER;
-  clearSave();__oldStart();
-  S.gender=GAME_GENDER;S.agent.gender=GAME_AGENT_GENDER;S.phase=1;S.staff=1;
-  S.facilities={office:0,home:0,car:0,family:0};S.logo=0;S.shares=[];S.history=[];S.ag.setupDone=true;T=0;
-  save();const pop=document.getElementById(modalId);if(pop)pop.remove();
-  const h=document.getElementById("home");if(h)h.hidden=true;render();
- };
- window.newGameSetupClick=function(){window.startNewCareerSetup();return false;};
- document.addEventListener("click",function(ev){
-  const b=ev.target&&ev.target.closest?ev.target.closest("#start-new-career,#nj,button"):null;if(!b)return;
-  const label=(b.textContent||"").trim().toLowerCase();
-  if(b.id!=="start-new-career"&&b.id!=="nj"&&label!=="novo jogo")return;
-  ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();
-  window.startNewCareerSetup();
- },true);
- const css=document.createElement("style");
- css.textContent=".agency-setup-agent-hit{width:100%;border:1px solid #dbe2ec;text-align:left;color:#14213a;cursor:pointer;background:#fff}.agency-setup-agent-hit:focus-visible{outline:2px solid #d49b16;outline-offset:2px}.agency-setup-card .agency-setup-label{display:block;margin:10px 0 5px;font-size:12px;font-weight:800;color:#24364b}.agency-setup-card .agency-setup-input{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px}.agency-setup-card .agency-setup-emblems{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.agency-setup-card .agency-setup-emblem{min-height:36px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:19px}.agency-setup-card .agency-setup-emblem.selected{border:2px solid #d49b16;background:#fff2c2}.agency-setup-card .agency-setup-agent{display:flex;align-items:center;gap:10px;padding:8px;background:#f4f6fa;border-radius:10px}.agency-setup-card .agency-setup-avatar{width:46px;height:46px;flex:0 0 46px;overflow:hidden;border-radius:9px}.agency-setup-card .agency-setup-avatar svg{width:100%;height:100%}.agency-setup-card .agency-setup-agent b,.agency-setup-card .agency-setup-agent small{display:block}.agency-setup-card .agency-setup-agent small{font-size:11px;color:#64748b}";
- css.textContent+=".brand-avatar-hit{border:0!important;background:transparent!important;padding:0!important;box-shadow:none!important}.brand-agent-pic{display:block!important;overflow:hidden!important;border-radius:50%!important}.brand-agent-pic svg{display:block!important;width:100%!important;height:100%!important;background:transparent!important}.brand-name-hit{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;color:inherit!important;font:inherit!important}.brand-name-hit .bn{font:700 18px/1.2 var(--hd)!important;display:block;white-space:normal}.brand-identity{min-width:0;flex:1}.ed{align-items:center!important;justify-content:center!important;padding:12px!important;overflow:auto!important}.ed .panel{width:min(100%,350px)!important;max-height:84dvh!important;overflow-y:auto!important;padding:14px!important;border-radius:16px!important;margin:auto!important}.ed .big-pic{width:92px!important;height:92px!important;border-radius:14px!important}.ed .panel h3{font-size:14px!important;margin:8px 0 4px!important}.ed .panel input{max-width:100%;box-sizing:border-box}.agency-setup-agent-hit{background:#fff!important;border-radius:12px!important;box-shadow:none!important}";
- document.head.appendChild(css);
-})();
-</script>
+
 </body>
 </html>
