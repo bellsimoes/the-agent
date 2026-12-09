@@ -156,7 +156,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .brand-name-hit{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;color:inherit!important}
 .brand-name-hit .bn{font-size:19px!important;line-height:1.2!important;font-weight:800!important}
 .brand-identity>small{display:block!important}
-.brand-identity .brand-level{color:var(--gold)!important;font-weight:700!important}</style>
+.brand-identity .brand-level{color:var(--gold)!important;font-weight:700!important}/* Tela inicial opaca: não deixar a interface do jogo transparecer. */
+#home{background:#0b1b34!important;opacity:1!important;z-index:2147483000!important;isolation:isolate!important}
+#phone:has(#home:not([hidden])) .dock{display:none!important}
+</style>
 </head>
 <body>
 <div id="phone">
