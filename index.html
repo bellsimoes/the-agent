@@ -2862,24 +2862,56 @@ home();
 })();
 </script>
 <script>
+/* Inicialização independente do Novo jogo: não depende do módulo antigo de setup. */
 (function(){
- window.newGameSetupClick=function(){
-  try{
-   if(typeof window.startNewCareerSetup==="function"){window.startNewCareerSetup();return false;}
-   const old=document.getElementById("new-game-error-pop");if(old)old.remove();
-   const pop=document.createElement("div");pop.id="new-game-error-pop";pop.className="event-pop";
-   pop.innerHTML='<div class="event-card" style="width:min(100%,360px);padding:18px;border-radius:18px"><div class="event-kicker">THE AGENT</div><h2 style="font-size:23px">Não foi possível abrir a configuração</h2><p class="event-note">A tela de configuração não foi carregada corretamente. Recarregue o jogo para tentar novamente.</p><button class="big" onclick="location.reload()">Recarregar jogo</button></div>';
-   document.body.appendChild(pop);
-  }catch(err){console.error("Falha ao iniciar novo jogo:",err);}
-  return false;
+ const modalId="agency-setup-pop";
+ function showSetup(){
+  let pop=document.getElementById(modalId);
+  if(!pop){pop=document.createElement("div");pop.id=modalId;document.body.appendChild(pop);}
+  pop.className="event-pop";pop.hidden=false;pop.setAttribute("role","dialog");pop.setAttribute("aria-modal","true");
+  pop.style.cssText="display:flex!important;position:fixed!important;inset:0!important;z-index:2147483647!important;align-items:center!important;justify-content:center!important;padding:14px!important;background:rgba(5,17,33,.82)!important;backdrop-filter:blur(4px)";
+  const g=S&&S.ag?S.ag:{name:"Minha agência",c:1,e:0},a=S&&S.agent?S.agent:{n:"Você",gender:GAME_AGENT_GENDER,look:{s:1,h:0,c:1,k:6,b:0}};
+  pop.innerHTML='<div class="event-card agency-setup-card" style="width:min(100%,390px);max-height:86dvh;overflow:auto;padding:18px;border-radius:16px"><div class="event-kicker">THE AGENT · NOVA CARREIRA</div><h2 style="font-size:22px;margin:5px 0 8px">Configure sua agência</h2><p class="event-note">Escolha a identidade da sua agência antes de começar.</p><label class="agency-setup-label" for="agency-setup-name">Nome da agência</label><input id="agency-setup-name" class="agency-setup-input" maxlength="22" value="'+String(g.name||"Minha agência").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")+'"><label class="agency-setup-label">Emblema</label><div class="agency-setup-emblems">'+EMB.map((e,i)=>'<button type="button" class="agency-setup-emblem'+(i===(g.e||0)?" selected":"")+'" onclick="window.pickSetupEmblem('+i+')">'+e+'</button>').join("")+'</div><label class="agency-setup-label">Avatar do agente</label><div class="agency-setup-agent"><div class="agency-setup-avatar">'+avatar(a.look)+'</div><div><b>'+(a.n||"Você")+'</b><small>Personalize sua aparência.</small></div></div><button type="button" class="game-action secondary" style="width:100%;margin:9px 0" onclick="window.editSetupAgentAvatar()">Personalizar avatar</button><button type="button" class="big" style="width:100%;margin-top:6px" onclick="window.confirmNewCareer()">Confirmar e começar</button></div>';
+ }
+ window.startNewCareerSetup=function(){
+  S={rep:10,agent:{n:"Você",gender:GAME_AGENT_GENDER,look:{s:1,h:GAME_AGENT_GENDER==="female"?3:0,c:1,k:6,b:0,e:0,m:1,a:0,p:0}},ag:{name:"Minha agência",c:1,e:0,setupDone:false}};
+  const h=document.getElementById("home");if(h)h.hidden=true;
+  const e=document.getElementById("end");if(e)e.hidden=true;
+  showSetup();
  };
+ window.pickSetupEmblem=function(i){if(!S||!EMB[i])return;S.ag.e=i;showSetup();};
+ window.editSetupAgentAvatar=function(){
+  const pop=document.getElementById(modalId);if(pop)pop.hidden=true;
+  window.__returnToAgencySetup=true;
+  if(!window.__setupCloseWrapped){
+   const oldClose=closeEdit;
+   closeEdit=function(){oldClose();if(window.__returnToAgencySetup){window.__returnToAgencySetup=false;showSetup();}};
+   window.__setupCloseWrapped=true;
+  }
+  openEdit("ag");
+ };
+ window.confirmNewCareer=function(){
+  if(!S||!S.agent||!S.ag)return;
+  const input=document.getElementById("agency-setup-name"),name=(input&&input.value||"").replace(/[<>"&]/g,"").trim().slice(0,22);
+  if(name)S.ag.name=name;
+  S.ag.setupDone=true;S.gender=GAME_GENDER;S.agent.gender=GAME_AGENT_GENDER;
+  clearSave();__oldStart();
+  S.gender=GAME_GENDER;S.agent.gender=GAME_AGENT_GENDER;S.phase=1;S.staff=1;
+  S.facilities={office:0,home:0,car:0,family:0};S.logo=0;S.shares=[];S.history=[];S.ag.setupDone=true;T=0;
+  save();const pop=document.getElementById(modalId);if(pop)pop.remove();
+  const h=document.getElementById("home");if(h)h.hidden=true;render();
+ };
+ window.newGameSetupClick=function(){window.startNewCareerSetup();return false;};
  document.addEventListener("click",function(ev){
   const b=ev.target&&ev.target.closest?ev.target.closest("#start-new-career,#nj,button"):null;if(!b)return;
   const label=(b.textContent||"").trim().toLowerCase();
   if(b.id!=="start-new-career"&&b.id!=="nj"&&label!=="novo jogo")return;
   ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();
-  window.newGameSetupClick();
+  window.startNewCareerSetup();
  },true);
+ const css=document.createElement("style");
+ css.textContent=".agency-setup-card .agency-setup-label{display:block;margin:10px 0 5px;font-size:12px;font-weight:800;color:#24364b}.agency-setup-card .agency-setup-input{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px}.agency-setup-card .agency-setup-emblems{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.agency-setup-card .agency-setup-emblem{min-height:36px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:19px}.agency-setup-card .agency-setup-emblem.selected{border:2px solid #d49b16;background:#fff2c2}.agency-setup-card .agency-setup-agent{display:flex;align-items:center;gap:10px;padding:8px;background:#f4f6fa;border-radius:10px}.agency-setup-card .agency-setup-avatar{width:46px;height:46px;flex:0 0 46px;overflow:hidden;border-radius:9px}.agency-setup-card .agency-setup-avatar svg{width:100%;height:100%}.agency-setup-card .agency-setup-agent b,.agency-setup-card .agency-setup-agent small{display:block}.agency-setup-card .agency-setup-agent small{font-size:11px;color:#64748b}";
+ document.head.appendChild(css);
 })();
 </script>
 </body>
