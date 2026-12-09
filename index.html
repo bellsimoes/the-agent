@@ -156,7 +156,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .brand-name-hit{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;color:inherit!important}
 .brand-name-hit .bn{font-size:19px!important;line-height:1.2!important;font-weight:800!important}
 .brand-identity>small{display:block!important}
-.brand-identity .brand-level{color:var(--gold)!important;font-weight:700!important}/* Tela inicial opaca: não deixar a interface do jogo transparecer. */
+.brand-identity .brand-level{display:inline-block!important;width:max-content!important;margin-top:3px!important;padding:3px 8px!important;border-radius:999px!important;background:#e4f2ff!important;color:#1768a6!important;font-size:10px!important;letter-spacing:.45px!important;font-weight:800!important}/* Tela inicial opaca: não deixar a interface do jogo transparecer. */
 #home{background:#0b1b34!important;opacity:1!important;z-index:2147483000!important;isolation:isolate!important}
 #phone:has(#home:not([hidden])) .dock{display:none!important}
 </style>
@@ -208,7 +208,7 @@ function haggle(pid){const o=S.offers.find(x=>x.pid===pid),p=S.roster.find(x=>x.
  else{S.offers=S.offers.filter(x=>x!==o);S.log="O "+o.club+" desistiu da contratação de "+p.n+" durante a negociação."}render()}
 function refuse(pid){S.offers=S.offers.filter(x=>x.pid!==pid);S.log="Você recusou a proposta. O jogador continua com você.";render()}
 function nextWeek(){
- S.week++;const weeklyOverhead=.03+.01*lvl();S.money-=weeklyOverhead;S.offers=[];S.spo=[];S.ren=S.ren||[];S.dil=S.dil||[];let msg=["Despesa operacional semanal da agência: "+fmt(weeklyOverhead)+"."];
+ S.week++;if(!Number.isFinite(S.overheadLvl))S.overheadLvl=lvl();if(S.week>1&&(S.week-1)%26===0)S.overheadLvl=lvl();const weeklyOverhead=.03+.01*S.overheadLvl;S.money-=weeklyOverhead;S.offers=[];S.spo=[];S.ren=S.ren||[];S.dil=S.dil||[];let msg=["Despesa operacional semanal da agência: "+fmt(weeklyOverhead)+"."];
  S.roster.forEach(p=>{if(p.cd>0)p.cd--;contract(p,msg);if(p.ovr<p.pot&&p.age<27&&Math.random()<.12)p.ovr++;else if(p.age>31&&Math.random()<.03)p.ovr--;
   if(!p.inj&&!p.cd&&Math.random()<.2+S.rep/400){S.offers.push(mkOffer(p));p.offs=(p.offs||0)+1;if(p.offs>=3)award(p,"disp")}
   if(p.sp){S.money+=p.sp.pay;if(--p.sp.wk<=0){msg.push("O contrato de "+p.n+" com "+p.sp.b+" terminou.");p.sp=null}}
@@ -486,7 +486,7 @@ function render(){
  const brand=$("brand");if(brand){
   const look=S.agent&&S.agent.look?S.agent.look:{s:1,h:0,c:1,k:6,b:0};
   brand.innerHTML='<button type="button" class="brand-avatar-hit" aria-label="Alterar avatar do agente" onclick="openEdit(&quot;ag&quot;)"><span class="pic brand-agent-pic" style="width:48px;height:48px;border-radius:50%;background:'+(AGC[S.ag.c]||AGC[0])+'">'+avatar(look)+'</span></button>'+
-   '<div class="brand-identity"><button type="button" class="brand-name-hit" onclick="window.editAgencyIdentity()" aria-label="Alterar nome da agência"><span class="bn">'+(EMB[S.ag.e]||EMB[0])+' '+S.ag.name+'</span></button><small>'+(S.agent.n||"Você")+' · Ano '+yr()+'</small><small class="brand-level">'+LV[lvl()]+'</small></div><button class="ch home-shortcut" onclick="returnHome()" aria-label="Início" title="Início">🏠</button><small class="mode-label">'+(S.gender==="female"?"Futebol feminino":"Futebol masculino")+'</small>';
+   '<div class="brand-identity"><button type="button" class="brand-name-hit" onclick="window.editAgencyIdentity()" aria-label="Alterar nome da agência"><span class="bn">'+(EMB[S.ag.e]||EMB[0])+' '+S.ag.name+'</span></button><small>'+(S.agent.n||"Você")+' · Ano '+yr()+'</small><small class="brand-level">'+'NÍVEL '+(lvl()+1)+' · '+LV[lvl()]+'</small></div><button class="ch home-shortcut" onclick="returnHome()" aria-label="Início" title="Início">🏠</button><small class="mode-label">'+(S.gender==="female"?"Futebol feminino":"Futebol masculino")+'</small>';
  }
  const next=$("next");if(next){next.textContent="Próxima semana";next.onclick=()=>confirmWeek();}
 }
