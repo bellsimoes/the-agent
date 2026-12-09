@@ -1513,6 +1513,55 @@ openFicha=function(id){
  document.head.appendChild(css);
 })();
 
+
+/* Correção: botão de histórico nos dois tipos de talento */
+(function(){
+ const cardBeforeTalentHistory=card;
+ function ensureTalentCareer(p){
+  if(!p)return [];
+  p.pastClubs=Array.isArray(p.pastClubs)?p.pastClubs:[];
+  if(!p.pastClubs.length){
+   if(p.age<18){
+    const academy=p.revealedBy||P(CLUBS);
+    p.revealedBy=academy;
+    p.pastClubs.push({club:"Categorias de base — "+academy,academy,games:R(12,42),goals:p.pos==="ATA"?R(1,12):R(0,5),assists:R(0,8),rating:+(6.5+Math.random()*1.3).toFixed(1),season:yr()-R(0,1)});
+   }else{
+    const used=[];
+    const count=R(1,Math.min(3,Math.max(1,Math.floor((p.age-15)/3))));
+    for(let i=0;i<count;i++){
+     const pool=CLUBS.filter(c=>!used.includes(c));if(!pool.length)break;
+     const club=P(pool);used.push(club);
+     const games=R(10,Math.min(90,Math.max(18,(p.age-15)*10)));
+     p.pastClubs.push({club,games,goals:p.pos==="ATA"?R(0,Math.ceil(games*.35)):p.pos==="MEI"?R(0,Math.ceil(games*.18)):0,assists:p.pos==="ATA"||p.pos==="MEI"?R(0,Math.ceil(games*.22)):R(0,Math.ceil(games*.06)),rating:+(6.2+Math.random()*1.3).toFixed(1),season:yr()-R(1,Math.max(1,p.age-16))});
+    }
+   }
+  }
+  p.pastClubs.forEach(x=>{x.games=Number(x.games)||0;x.goals=Number(x.goals)||0;x.assists=Number(x.assists)||0;x.rating=Number.isFinite(Number(x.rating))?Number(x.rating):6.5;x.season=Number(x.season)||yr();});
+  return p.pastClubs;
+ }
+ card=function(p,mode){
+  let html=cardBeforeTalentHistory(p,mode);
+  const isTalent=mode==="p"&&p&&S&&Array.isArray(S.pros)&&S.pros.some(x=>String(x.id)===String(p.id));
+  if(!isTalent)return html;
+  ensureTalentCareer(p);
+  if(!html.includes("talent-history-action")){
+   const action='<div class="row talent-history-action"><button class="b2" onclick="showTalentHistory(\''+p.id+'\')">📊 Histórico em clubes</button></div>';
+   const re=/<div class="row"><button class="b1" onclick="(?:window\.)?sign\('/;
+   if(re.test(html))html=html.replace(re,action+'<div class="row"><button class="b1" onclick="window.sign(');
+   else html=html.replace(/(<button[^>]+onclick="(?:window\.)?sign\()/,action+'$1');
+  }
+  return html;
+ };
+ window.showTalentHistory=function(id){
+  const p=(S.pros||[]).find(x=>String(x.id)===String(id));if(!p)return;
+  const rows=ensureTalentCareer(p);
+  const list=rows.length?rows.slice().reverse().map(x=>'<div class="talent-club-row"><div class="talent-club-head"><b>'+x.club+'</b><span>'+x.season+'</span></div><div class="talent-club-stats"><span><b>'+x.games+'</b><small>Jogos</small></span><span><b>'+x.goals+'</b><small>Gols</small></span><span><b>'+x.assists+'</b><small>Assistências</small></span><span><b>'+x.rating.toFixed(1)+'</b><small>Nota média</small></span></div></div>').join(""):'<p class="sub">Ainda não há experiências registradas.</p>';
+  const d=document.createElement("div");d.id="talent-history";d.className="end ed";
+  d.innerHTML='<div class="panel talent-history-panel"><div class="talent-history-top"><div class="pic">'+avatar(p.look)+'</div><div><small>HISTÓRICO DO TALENTO</small><h2>'+p.n+'</h2><div class="sub">'+p.age+' anos · '+p.pos+' · '+p.ovr+' OVR</div></div></div><h3>'+(p.age<18?"Formação nas categorias de base":"Experiências anteriores por clube")+'</h3>'+list+(p.revealedBy?'<p class="sub">Clube formador: <b>'+p.revealedBy+'</b>. Se assinar o primeiro contrato profissional com esse clube, haverá bônus para o atleta e para a agência.</p>':"")+'<button class="big" onclick="document.getElementById(\'talent-history\').remove()">Voltar aos talentos</button></div>';
+  $("phone").appendChild(d);
+ };
+})();
+
 home();
 </script>
 </body>
