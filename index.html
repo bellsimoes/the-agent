@@ -2065,6 +2065,133 @@ home();
  style.textContent='.national-performance .event-details,.career-choice .event-details{display:grid;grid-template-columns:1fr 1fr;gap:8px}.national-performance .event-details span,.career-choice .event-details span{padding:8px;border-radius:9px;background:#f1f5fa;color:#18324f;font-size:12px}.national-performance .event-player,.career-choice .event-player{text-align:left}';
  document.head.appendChild(style);
 })();
+
+/* Liga Continental: torneio anual de campeoes, com grupos e mata-mata */
+(function(){
+ const domestic=()=>LGS.filter(l=>l.n!=="Liga Continental");
+ function standings(group){
+  return group.teams.slice().sort((a,b)=>b.pts-a.pts||((b.gf-b.ga)-(a.gf-a.ga))||b.gf-a.gf||str(b.club)-str(a.club));
+ }
+ function makeGroup(clubs,name){
+  return {name,teams:clubs.map(club=>({club,pts:0,j:0,v:0,e:0,d:0,gf:0,ga:0}))};
+ }
+ function initTournament(){
+  const entries=[];
+  domestic().forEach(l=>{
+   l.cl.slice().sort(cmp).slice(0,4).forEach((club,i)=>entries.push({club,seed:i+1,league:l.n}));
+  });
+  const shuffled=entries.slice().sort(()=>Math.random()-.5);
+  S.continental={season:yr(),phase:"groups",round:0,groups:[
+   makeGroup(shuffled.slice(0,4),"Grupo A"),
+   makeGroup(shuffled.slice(4,8),"Grupo B")
+  ],semis:[],final:null};
+ }
+ function groupFixtures(group,round){
+  const t=group.teams;
+  const rounds=[[[0,3],[1,2]],[[0,2],[3,1]],[[0,1],[2,3]]];
+  return rounds[round].map(pair=>[t[pair[0]],t[pair[1]]]);
+ }
+ function result(a,b,knockout){
+  let sa=R(0,2),sb=R(0,2),diff=Math.max(-1,Math.min(1,Math.round((str(a.club)-str(b.club))/24)));
+  if(diff>0)sa++;else if(diff<0)sb++;
+  if(knockout&&sa===sb){if(str(a.club)>=str(b.club))sa++;else sb++;}
+  a.j++;b.j++;a.gf+=sa;a.ga+=sb;b.gf+=sb;b.ga+=sa;
+  if(sa>sb){a.v++;a.pts+=3;b.d++;}else if(sb>sa){b.v++;b.pts+=3;a.d++;}else{a.e++;b.e++;a.pts++;b.pts++;}
+  return {a:a.club,b:b.club,sa,sb,winner:sa===sb?null:(sa>sb?a.club:b.club)};
+ }
+ function teamRecord(group,club){return group.teams.find(x=>x.club===club);}
+ function advanceTournament(msg){
+  const t=S.continental;if(!t)return;
+  if(t.phase==="groups"){
+   t.groups.forEach(g=>groupFixtures(g,t.round).forEach(([a,b])=>result(a,b,false)));
+   t.round++;
+   if(t.round>=3){
+    const A=standings(t.groups[0]),B=standings(t.groups[1]);
+    t.semis=[{a:A[0].club,b:B[1].club},{a:B[0].club,b:A[1].club}];
+    t.phase="semifinals";
+   }
+  }else if(t.phase==="semifinals"){
+   t.semis=t.semis.map(m=>{
+    const a=teamRecord(t.groups.find(g=>g.teams.some(x=>x.club===m.a)),m.a)||{club:m.a};
+    const b=teamRecord(t.groups.find(g=>g.teams.some(x=>x.club===m.b)),m.b)||{club:m.b};
+    const r=result(a,b,true);return {...m,score:r.sa+" x "+r.sb,winner:r.winner};
+   });
+   t.final={a:t.semis[0].winner,b:t.semis[1].winner};
+   t.phase="final";
+  }else if(t.phase==="final"){
+   const a=teamRecord(t.groups.find(g=>g.teams.some(x=>x.club===t.final.a)),t.final.a)||{club:t.final.a};
+   const b=teamRecord(t.groups.find(g=>g.teams.some(x=>x.club===t.final.b)),t.final.b)||{club:t.final.b};
+   const r=result(a,b,true),champion=r.winner;
+   const mine=(S.roster||[]).filter(p=>p.club===champion);
+   S.continentalHistory=S.continentalHistory||[];
+   S.continentalHistory.push({season:t.season,champion,runnerUp:champion===r.a?r.b:r.a,score:r.sa+" x "+r.sb,groups:t.groups.map(g=>({name:g.name,teams:standings(g)}))});
+   if(mine.length){
+    (S.titles=S.titles||[]).push({c:champion,l:"Liga Continental",y:t.season});
+    mine.forEach(p=>award(p,"camp"));
+    S.rep=Math.min(100,(S.rep||0)+2);
+    S.continentalChampionQueue=S.continentalChampionQueue||[];
+    S.continentalChampionQueue.push({club:champion,players:mine.map(p=>p.n),season:t.season,score:r.sa+" x "+r.sb,runnerUp:champion===r.a?r.b:r.a});
+    msg.push("🏆 "+champion+" conquistou a Liga Continental!");
+   }
+   S.continental=null;
+  }
+ }
+ leagueWeek=function(msg){
+  ensureLg();S.lgG=(S.lgG||0)+1;
+  domestic().forEach(l=>{
+   const cs=l.cl.slice().sort(()=>Math.random()-.5);
+   for(let i=0;i<cs.length;i+=2){
+    const A=S.lg[cs[i]],B=S.lg[cs[i+1]],pw=Math.max(.1,Math.min(.75,.38+(str(cs[i])-str(cs[i+1]))/60)),r=Math.random();A.j++;B.j++;
+    if(r<pw){A.v++;A.p+=3;B.d++;}else if(r<pw+.24){A.e++;B.e++;A.p++;B.p++;}else{B.v++;B.p+=3;A.d++;}
+   }
+  });
+  if(S.lgG>=26){
+   domestic().forEach(l=>{
+    const c=l.cl.slice().sort(cmp)[0],mine=S.roster.filter(p=>p.club===c);
+    if(mine.length){(S.titles=S.titles||[]).push({c,l:l.n,y:yr()});mine.forEach(p=>award(p,"camp"));S.rep=Math.min(100,S.rep+3);msg.push("🏆 "+c+" é campeão ("+l.n+") com "+mine.map(p=>p.n.split(" ")[0]).join(", ")+"!");}
+   });
+   if(!S.continental)initTournament();
+   S.roster.forEach(p=>{if(p.st){p.st.sg=0;p.st.sa=0;}});
+   S.lg=lgInit();S.lgG=0;
+  }
+  advanceTournament(msg);
+ };
+ ligasTab=function(){
+  ensureLg();
+  const domesticHtml=domestic().map(l=>{
+   const t=l.cl.slice().sort(cmp);
+   return '<div class="card" style="grid-template-columns:1fr"><h2>'+l.n+'</h2><div class="sub">'+(S.lgG||0)+' de 26 rodadas</div><table class="lt"><tr><th>#</th><th>Clube</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Pts</th></tr>'+t.map((c,i)=>{const x=S.lg[c],m=S.roster.filter(p=>p.club===c).length;return '<tr class="'+(m?"me":"")+'"><td>'+(i+1)+'</td><td>'+c+(m?" 👤"+m:"")+'</td><td>'+x.j+'</td><td>'+x.v+'</td><td>'+x.e+'</td><td>'+x.d+'</td><td>'+x.p+'</td></tr>';}).join("")+'</table></div>';
+  }).join("");
+  const t=S.continental,last=(S.continentalHistory||[]).slice(-1)[0];
+  let competition='<div class="card" style="grid-template-columns:1fr"><h2>🏆 Liga Continental</h2><p class="sub">Competição entre os quatro melhores clubes de cada liga nacional. Fase de grupos, semifinais e final em jogo único.</p>';
+  if(t){
+   competition+='<div class="tag"><b>Temporada '+t.season+'</b> · '+(t.phase==="groups"?"Fase de grupos · rodada "+(t.round+1)+"/3":t.phase==="semifinals"?"Semifinais": "Final")+'</div>';
+   if(t.groups)t.groups.forEach(g=>{
+    competition+='<h3>'+g.name+'</h3><table class="lt"><tr><th>#</th><th>Clube</th><th>J</th><th>Pts</th></tr>'+standings(g).map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x.club+'</td><td>'+x.j+'</td><td>'+x.pts+'</td></tr>').join("")+'</table>';
+   });
+   if(t.semis&&t.semis.length)competition+='<h3>Semifinais</h3>'+t.semis.map(m=>'<div class="tag">'+m.a+' × '+m.b+(m.score?" · "+m.score:"")+'</div>').join("");
+   if(t.final)competition+='<h3>Final</h3><div class="tag">'+t.final.a+' × '+t.final.b+'</div>';
+  }else competition+='<div class="tag">Aguardando o encerramento das ligas nacionais para classificar os oito participantes.</div>';
+  if(last)competition+='<div class="offer">Último campeão: <b>'+last.champion+'</b> · '+last.season+'</div>';
+  competition+='</div>';
+  return domesticHtml+competition+'<div class="sub" style="color:#a9bad6">👤 = quantos clientes seus jogam no clube</div>';
+ };
+ const oldShowPending=showPending;
+ showPending=function(){
+  oldShowPending();
+  if(!S||!S.continentalChampionQueue||!S.continentalChampionQueue.length||document.getElementById("continental-champion-pop"))return;
+  const event=S.continentalChampionQueue[0],d=document.createElement("div");
+  d.id="continental-champion-pop";d.className="end";d.style.zIndex="80";
+  d.innerHTML='<div class="panel" style="max-width:370px;text-align:center;color:#14213a"><div style="font-size:54px">🏆</div><small style="letter-spacing:2px;color:#54708f">CONQUISTA INTERNACIONAL</small><h1 style="font-size:30px;color:#102b50">CAMPEÃO CONTINENTAL!</h1><p><b>'+event.club+'</b> venceu a Liga Continental na temporada '+event.season+' ('+event.score+').</p><p> '+event.players.map(n=>'<b>'+n+'</b>').join(", ")+' '+(event.players.length===1?"foi":"foram")+' campeão(ões) com o clube!</p><div class="offer">Vice-campeão: '+event.runnerUp+'</div><button class="big" onclick="window.__closeContinentalChampion()">Celebrar conquista</button></div>';
+  $("phone").appendChild(d);
+ };
+ window.__closeContinentalChampion=function(){
+  if(S&&S.continentalChampionQueue){S.continentalChampionQueue.shift();save();}
+  const d=document.getElementById("continental-champion-pop");if(d)d.remove();
+  showPending();
+ };
+})();
+
 </script>
 </body>
 </html>
