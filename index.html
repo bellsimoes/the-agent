@@ -1448,44 +1448,30 @@ openFicha=function(id){
   };
 })();
 
-/* Atualização do aplicativo instalado (PWA) */
+/* Atualização automática e silenciosa do aplicativo instalado (PWA). */
 (function(){
  if(!("serviceWorker" in navigator))return;
- const showUpdate=()=>{
-  if(document.getElementById("ta-update-banner"))return;
-  const b=document.createElement("div");
-  b.id="ta-update-banner";
-  b.innerHTML='<span>⚽ Uma nova versão do <b>The Agent</b> está disponível.</span><button type="button" id="ta-update-now">ATUALIZAR AGORA</button>';
-  Object.assign(b.style,{position:"fixed",left:"12px",right:"12px",bottom:"max(14px,env(safe-area-inset-bottom))",zIndex:"999999",display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",padding:"13px 15px",background:"#102a50",color:"#fff",border:"1px solid #4779bd",borderRadius:"14px",boxShadow:"0 8px 30px #07162b66",font:"600 14px Barlow,Arial,sans-serif"});
-  const btn=b.querySelector("button");
-  Object.assign(btn.style,{flexShrink:"0",border:"0",borderRadius:"9px",padding:"10px 12px",background:"#ffd23f",color:"#10213b",font:"800 12px Barlow,Arial,sans-serif",cursor:"pointer"});
-  btn.addEventListener("click",()=>{
-   btn.disabled=true;btn.textContent="ATUALIZANDO…";
-   navigator.serviceWorker.getRegistration().then(reg=>{
-    if(reg&&reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"});
-   });
-  });
-  document.body.appendChild(b);
- };
  navigator.serviceWorker.addEventListener("controllerchange",()=>{
   if(!window.__taReloading){window.__taReloading=true;window.location.reload();}
  });
  window.addEventListener("load",async()=>{
   try{
    const reg=await navigator.serviceWorker.register("./sw.js");
-   if(reg.waiting&&navigator.serviceWorker.controller)showUpdate();
+   // Se já houver uma versão aguardando, ativa sem pedir confirmação.
+   if(reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"});
    reg.addEventListener("updatefound",()=>{
     const worker=reg.installing;
     if(!worker)return;
     worker.addEventListener("statechange",()=>{
-     if(worker.state==="installed"&&navigator.serviceWorker.controller)showUpdate();
+     if(worker.state==="installed"&&navigator.serviceWorker.controller){
+      worker.postMessage({type:"SKIP_WAITING"});
+     }
     });
    });
    reg.update().catch(()=>{});
-  }catch(e){console.warn("Não foi possível registrar as atualizações do The Agent:",e);}
+  }catch(e){console.warn("Não foi possível verificar atualizações do The Agent:",e);}
  });
 })();
-
 
 /* Classificação semanal e fechamento financeiro mensal */
 (function(){
@@ -2750,9 +2736,29 @@ home();
   const input=document.getElementById("agency-setup-name");
   const name=(input&&input.value||"").replace(/[<>"&]/g,"").trim().slice(0,22);
   if(name)S.ag.name=name;
-  S.ag.setupDone=true;save();
-  const pop=document.getElementById("agency-setup-pop");if(pop)pop.remove();
-  render();
+  S.ag.setupDone=true;
+  try{
+   // Só cria elenco e estado completo depois que a identidade da agência foi confirmada.
+   S.gender=GAME_GENDER;
+   S.agent.gender=GAME_AGENT_GENDER;
+   S.agent.look=S.agent.look||{s:1,h:0,c:1,k:6,b:0};
+   S.agent.look.h=GAME_AGENT_GENDER==="female"?3:0;
+   S.agent.look.b=0;
+   __oldStart();
+   S.gender=GAME_GENDER;
+   S.agent.gender=GAME_AGENT_GENDER;
+   S.phase=1;S.staff=1;
+   S.facilities={office:0,home:0,car:0,family:0};
+   S.logo=0;S.shares=[];S.history=[];S.ag.setupDone=true;T=0;
+   save();
+   const pop=document.getElementById("agency-setup-pop");if(pop)pop.remove();
+   const h=document.getElementById("home");if(h)h.hidden=true;
+   render();
+  }catch(err){
+   console.error("Erro ao concluir configuração da agência:",err);
+   const pop=document.getElementById("agency-setup-pop");
+   if(pop)pop.innerHTML='<div class="event-card" style="max-width:420px"><h2>Não foi possível iniciar a carreira</h2><p>Suas escolhas foram mantidas. Tente confirmar novamente.</p><button class="big" onclick="finishAgencySetup()">Tentar novamente</button></div>';
+  }
  };
  const oldCloseEditForSetup=closeEdit;
  closeEdit=function(){
@@ -2764,26 +2770,22 @@ home();
   }
  };
  window.startNewCareerSetup=function(){
-  // Abre a configuração primeiro; a interface da carreira só é renderizada após a confirmação.
+  // A primeira ação é exibir o formulário; nenhuma rotina de jogo pode bloqueá-lo.
   let pop=document.getElementById("agency-setup-pop");
   if(!pop){pop=document.createElement("div");pop.id="agency-setup-pop";document.body.appendChild(pop);}
-  pop.className="event-pop";pop.hidden=false;pop.setAttribute("role","dialog");pop.setAttribute("aria-modal","true");
+  if(pop.parentElement!==document.body)document.body.appendChild(pop);
+  pop.className="event-pop";pop.hidden=false;
+  pop.setAttribute("role","dialog");pop.setAttribute("aria-modal","true");
   pop.style.cssText="display:flex!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:2147483647!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;background:radial-gradient(circle at 50% 10%,#16435b,#071a2b 75%)!important;align-items:center!important;justify-content:center!important;padding:16px!important";
-  pop.innerHTML='<div style="width:min(100%,420px);padding:28px 22px;border-radius:18px;background:#fff9df;color:#102b3b;text-align:center;box-shadow:0 18px 50px #0008"><div style="font-size:12px;font-weight:800;letter-spacing:1px">THE AGENT</div><h2 style="margin:12px 0 6px">Vamos montar sua agência</h2><p style="margin:0;color:#526174">Preparando sua nova carreira…</p></div>';
   try{
-   clearSave();S=null;
-   S={week:1,money:.5,rep:10,roster:[],pros:[],offers:[],spo:[],q:[],sold:[],ex:[],ren:[],dil:[],lg:lgInit(),lgG:0,conf:null,agent:{n:"Você",look:{s:1,h:0,c:1,k:6,b:0}},ag:{name:"Minha agência",c:0,e:0},log:"Você abriu a sua agência."};
-   for(let i=0;i<3;i++)S.pros.push(mk());
-   S.gender=GAME_GENDER;S.agent.gender=GAME_AGENT_GENDER;
-   S.agent.look.h=GAME_AGENT_GENDER==="female"?3:0;S.agent.look.b=0;
-   S.phase=1;S.staff=1;S.facilities={office:0,home:0,car:0,family:0};S.logo=0;S.shares=[];S.history=[];S.ag.setupDone=false;T=0;
-   save();
+   clearSave();
+   S={rep:10,agent:{n:"Você",gender:GAME_AGENT_GENDER,look:{s:1,h:GAME_AGENT_GENDER==="female"?3:0,c:1,k:6,b:0,e:0,m:1,a:0,p:0}},ag:{name:"Minha agência",c:0,e:0,setupDone:false}};
    const h=document.getElementById("home");if(h)h.hidden=true;
    const e=document.getElementById("end");if(e)e.hidden=true;
    drawAgencySetup();
   }catch(err){
-   console.error("Erro ao preparar nova carreira:",err);
-   pop.innerHTML='<div style="background:#fff;color:#14213a;border-radius:16px;padding:22px;width:min(100%,420px)"><h2>Não foi possível preparar a carreira</h2><p>Recarregue o jogo e tente novamente.</p><button class="big" onclick="location.reload()">Recarregar</button></div>';
+   console.error("Erro ao abrir configuração da agência:",err);
+   pop.innerHTML='<div style="background:#fff;color:#14213a;border-radius:16px;padding:22px;width:min(100%,420px)"><h2>Erro ao abrir a configuração</h2><p>'+String(err&&err.message||err).replace(/[<>&]/g,"")+'</p><button class="big" onclick="location.reload()">Recarregar</button></div>';
   }
  }
  newG=function(){return window.startNewCareerSetup();};
