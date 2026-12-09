@@ -2786,7 +2786,7 @@ home();
    '<p class="event-note">Defina a identidade que vai representar você nas negociações do mundo do futebol.</p>'+
    '<div class="agency-setup-preview"><div class="agency-setup-mark" style="background:'+(AGC[g.c]||AGC[0])+'">'+(EMB[g.e]||EMB[0])+'</div><div><b>'+(g.name||"Sua agência")+'</b><small>AGÊNCIA DE FUTEBOL</small></div></div>'+
    '<label class="agency-setup-label" for="agency-setup-name">Nome da agência</label>'+
-   '<input id="agency-setup-name" class="agency-setup-input" maxlength="22" value="'+String(g.name||"Minha agência").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")+'" placeholder="Nome da sua agência">'+
+   '<input id="agency-setup-name" class="agency-setup-input" maxlength="22" value="" placeholder="Nome da sua agência">'+
    '<label class="agency-setup-label">Escolha o emblema</label>'+
    '<div class="agency-setup-emblems">'+EMB.map((e,i)=>'<button type="button" class="agency-setup-emblem'+(i===(g.e||0)?" selected":"")+'" onclick="chooseAgencySetupEmblem('+i+')" aria-label="Emblema '+(i+1)+'">'+e+'</button>').join("")+'</div>'+
    '<label class="agency-setup-label">Avatar do agente</label>'+
