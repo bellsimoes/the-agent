@@ -183,7 +183,7 @@ const GOAL=6,COM=0.10;
 const F=["Lucas","Mateus","Gabriel","Rafael","Thiago","Diego","Caio","Enzo","Vitor","João","Pedro","Bruno","Kaiky","Arthur","Davi","Murilo"];
 const L=["Silva","Santos","Oliveira","Souza","Lima","Costa","Ferreira","Alves","Rocha","Barros","Moreira","Dias","Nunes","Teixeira"];
 const POS={GOL:"#d99a00",ZAG:"#2563c9",LAT:"#2563c9",VOL:"#1f9d5b",MEI:"#1f9d5b",ATA:"#d63a3a"};
-const LGS=[{n:"Campeonato Regional",m:.7,b:-6,cl:["Vale Verde","Planalto SC","Unidos do Sul","Ferroviário Leste","Atlético Pampa","Rio Claro EC","Estrela do Norte","Operário Oeste"]},{n:"Série Nacional",m:1,b:0,cl:["Corinthians","Fluminense","Flamengo","São Paulo","Santos","Grêmio","Internacional","Atlético Mineiro"]},{n:"Liga Continental",m:1.4,b:6,cl:["Royal Ferro","Kaiser Lago","Borealis FC","Costa Azul","Sporting Aurora","Imperial Vento","Racing Dunas","Athletic Cinza"]}],CLUBS=LGS.flatMap(l=>l.cl);
+const LGS=[{n:"Série B Brasileira",m:.7,b:-6,cl:["Vale Verde","Planalto SC","Unidos do Sul","Ferroviário Leste","Atlético Pampa","Rio Claro EC","Estrela do Norte","Operário Oeste"]},{n:"Brasileirão",m:1,b:0,cl:["Corinthians","Fluminense","Flamengo","São Paulo","Santos","Grêmio","Internacional","Atlético Mineiro"]},{n:"Liga Continental",m:1.4,b:6,cl:["Royal Ferro","Kaiser Lago","Borealis FC","Costa Azul","Sporting Aurora","Imperial Vento","Racing Dunas","Athletic Cinza"]}],CLUBS=LGS.flatMap(l=>l.cl);
 const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,P=a=>a[R(0,a.length-1)],$=id=>document.getElementById(id);
 let S,T=0,E=null;
 function fmt(n){const s=n<0?"-":"",a=Math.abs(n);return s+"R$ "+(a<1?Math.round(a*1000)+" mil":a.toFixed(1).replace(".",",")+" mi")}
@@ -291,7 +291,7 @@ function lgInit(){const o={};LGS.forEach(l=>l.cl.forEach(c=>o[c]={p:0,j:0,v:0,e:
 function ensureLg(){
  if(!S.lg){S.lg=lgInit();S.lgG=0}
  const legacy=[
- ["Série Nacional",["Alvorada FC","Porto Verde","Inter Bairro","Norte United","Dragões de Ouro","Lume SC","Atlético Serra","Real Maré"]],
+ ["Brasileirão",["Alvorada FC","Porto Verde","Inter Bairro","Norte United","Dragões de Ouro","Lume SC","Atlético Serra","Real Maré"]],
  ["Premier Inglesa",["Northbridge FC","Ashford FC","Redcliffe FC","Kingsmead FC","Oakridge FC","Stonehaven FC","Westmoor FC","Harbour FC"]],
  ["Liga Espanhola",["Valdoro CF","Sierra Nova CF","Levante Real CF","Montaña CF","Aragón CF","Mar Azul CF","Toledo Norte CF","Costa Sur CF"]],
  ["Serie Italiana",["Lucania Calcio","Venezia Nova Calcio","Torrente Calcio","Monteverde Calcio","Aurelia Calcio","Sirena Calcio","Bellavista Calcio","Pietra Calcio"]],
@@ -2115,7 +2115,7 @@ home();
 /* Liga Continental: torneio anual de campeoes, com grupos e mata-mata */
 (function(){
  const domestic=()=>LGS.filter(l=>l.n!=="Liga Continental");
- const national=()=>domestic().filter(l=>l.n!=="Campeonato Regional"&&l.division!==2);
+ const national=()=>domestic().filter(l=>l.n!=="Série B Brasileira"&&l.division!==2);
  function standings(group){
   return group.teams.slice().sort((a,b)=>b.pts-a.pts||((b.gf-b.ga)-(a.gf-a.ga))||b.gf-a.gf||str(b.club)-str(a.club));
  }
@@ -2241,7 +2241,7 @@ home();
 /* Estrutura de duas divisões nacionais + contexto esportivo das transferências */
 (function(){
  const countryMeta={
-  "Série Nacional":["Brasil","🇧🇷"],"Premier Inglesa":["Inglaterra","🇬🇧"],"Liga Espanhola":["Espanha","🇪🇸"],
+  "Brasileirão":["Brasil","🇧🇷"],"Premier Inglesa":["Inglaterra","🇬🇧"],"Liga Espanhola":["Espanha","🇪🇸"],
   "Serie Italiana":["Itália","🇮🇹"],"Bundesliga Alemã":["Alemanha","🇩🇪"],"Ligue Française":["França","🇫🇷"],
   "Liga Argentina":["Argentina","🇦🇷"],"Liga Portuguesa":["Portugal","🇵🇹"],"Liga Japonesa":["Japão","🇯🇵"],"Liga Uruguaia":["Uruguai","🇺🇾"]
  };
@@ -2283,7 +2283,7 @@ home();
  };
  const previousOffer=mkOffer;
  mkOffer=function(p){
-  const eligible=LGS.filter(l=>l.n!=="Liga Continental"&&l.n!=="Campeonato Regional"&&Number(p.ovr)>=40+(l.b||0)*2.5);
+  const eligible=LGS.filter(l=>l.n!=="Liga Continental"&&l.n!=="Série B Brasileira"&&Number(p.ovr)>=40+(l.b||0)*2.5);
   const pool=eligible.flatMap(l=>l.cl).filter(c=>c!==p.club);
   const club=pool.length?P(pool):P(CLUBS.filter(c=>c!==p.club));
   const fee=val(p)*(.8+Math.random()*.5)*(info(club).multiplier||1);
@@ -2306,7 +2306,7 @@ home();
    save();
   }
  };
- const pairs=[["Série Nacional","Série B"],["Premier Inglesa","Championship"],["Liga Espanhola","Segunda División"],["Serie Italiana","Serie B"],["Bundesliga Alemã","2. Bundesliga"],["Ligue Française","Ligue 2"],["Liga Argentina","Primera Nacional"],["Liga Portuguesa","Liga Portugal 2"],["Liga Japonesa","J2 League"],["Liga Uruguaia","Segunda División Uruguaia"]];
+ const pairs=[["Brasileirão","Série B"],["Premier Inglesa","Championship"],["Liga Espanhola","Segunda División"],["Serie Italiana","Serie B"],["Bundesliga Alemã","2. Bundesliga"],["Ligue Française","Ligue 2"],["Liga Argentina","Primera Nacional"],["Liga Portuguesa","Liga Portugal 2"],["Liga Japonesa","J2 League"],["Liga Uruguaia","Segunda División Uruguaia"]];
  const previousLeagueWeek=leagueWeek;
  leagueWeek=function(msg){
   const end=Number(S.lgG||0)>=25;
@@ -2380,7 +2380,7 @@ home();
 (function(){
  const previousSellWithTransferPopup=sell;
  const countries={
-  "Série Nacional":["🇧🇷","Brasil"],"Campeonato Regional":["🇧🇷","Brasil"],
+  "Brasileirão":["🇧🇷","Brasil"],"Série B Brasileira":["🇧🇷","Brasil"],
   "Premier Inglesa":["🏴","Inglaterra"],"Liga Espanhola":["🇪🇸","Espanha"],
   "Serie Italiana":["🇮🇹","Itália"],"Bundesliga Alemã":["🇩🇪","Alemanha"],
   "Ligue Française":["🇫🇷","França"],"Liga Argentina":["🇦🇷","Argentina"],
@@ -3187,7 +3187,7 @@ home();
 
   /* Propostas acompanham estágio, potencial, desempenho e nível do clube atual. */
   mkOffer=function(p){
-    const active=LGS.filter(l=>l.n!=="Liga Continental"&&l.n!=="Campeonato Regional"&&l.cl&&l.cl.length);
+    const active=LGS.filter(l=>l.n!=="Liga Continental"&&l.n!=="Série B Brasileira"&&l.cl&&l.cl.length);
     const current=active.find(l=>l.cl.includes(p.club)),currentLevel=current?(Number(current.m)||1)-(Number(current.division)===2?.22:0):0;
     const matches=Number(p.st&&p.st.j)||0,avg=matches?(Number(p.st.t)||0)/matches:6.5;
     const rising=Number(p.pot)>Number(p.ovr)+2&&avg>=6.25,struggling=avg>0&&avg<6.2;
@@ -3251,6 +3251,95 @@ home();
   css.textContent='.league-division{margin-top:12px;padding-top:8px;border-top:1px solid #dbe3ee}.league-division h3{margin:4px 0}.proposal-division{margin:-4px 0 8px;color:#415a78!important;font-weight:800}.continental-country-button{grid-column:1/-1}#week-confirm-pop{z-index:2147483647!important}#week-confirm-pop .event-card{width:min(100%,380px)}#week-confirm-pop .row{display:flex;gap:8px;margin-top:14px}#week-confirm-pop .row button{flex:1}';
   document.head.appendChild(css);
   if(S&&S.roster){S.roster.forEach(normalizePastCareer);save();}
+})();
+
+
+/* Correção direta do botão de avatar inicial, ligas brasileiras e escala tipográfica. */
+(function(){
+  const byId=id=>document.getElementById(id);
+
+  /* O botão da configuração inicial é tratado em captura para evitar handlers antigos conflitantes. */
+  window.editSetupAvatar=function(){
+    const setup=byId("agency-setup-pop"),editor=byId("edit");
+    if(!setup||!editor||!S||!S.agent)return;
+    try{
+      E="ag";
+      openEdit("ag");
+      editor.className="event-pop avatar-editor-overlay";
+      editor.hidden=false;
+      editor.removeAttribute("hidden");
+      editor.style.cssText="display:flex!important;position:fixed!important;inset:0!important;z-index:2147483647!important;align-items:center!important;justify-content:center!important;pointer-events:auto!important;visibility:visible!important;opacity:1!important";
+      if(!editor.querySelector(".avatar-editor-card"))throw new Error("O conteúdo de personalização não foi criado.");
+      window.__setupAvatarOpen=true;
+      window.__agencyAvatarReturn=true;
+      setup.hidden=true;
+    }catch(err){
+      console.error("Falha ao abrir personalização inicial do agente:",err);
+      editor.hidden=true;
+      setup.hidden=false;
+    }
+  };
+  if(!window.__agencyAvatarClickCapture){
+    window.__agencyAvatarClickCapture=true;
+    document.addEventListener("click",function(ev){
+      const button=ev.target&&ev.target.closest?ev.target.closest("#agency-setup-pop .agency-setup-agent-hit"):null;
+      if(!button)return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      ev.stopImmediatePropagation();
+      window.editSetupAvatar();
+    },true);
+  }
+
+  /* Brasileirão e Série B: oito clubes reais por divisão, nenhum Palmeiras. */
+  const brazilFirst=["Corinthians","Fluminense","Flamengo","São Paulo","Santos","Grêmio","Internacional","Atlético Mineiro"];
+  const first=LGS.find(l=>l.f==="🇧🇷"&&Number(l.division||1)===1)||LGS[1];
+  const second=LGS.find(l=>l.f==="🇧🇷"&&Number(l.division)===2)||LGS[0];
+  if(first){
+    first.n="Brasileirão";first.f="🇧🇷";first.country="Brasil";first.division=1;first.m=1;first.cl=brazilFirst.slice();
+  }
+  if(second){
+    second.n="Série B Brasileira";second.f="🇧🇷";second.country="Brasil";second.division=2;
+  }
+  CLUBS.splice(0,CLUBS.length,...LGS.flatMap(l=>l.cl));
+  if(typeof ensureLg==="function")ensureLg();
+
+  /* Histórico de talentos: temporada é o ano da simulação; datas anteriores ao jogo ficam identificadas. */
+  window.showTalentHistory=function(id){
+    const p=(S.pros||[]).find(x=>String(x.id)===String(id));
+    if(!p)return;
+    const rows=Array.isArray(p.pastClubs)?p.pastClubs:[];
+    rows.sort((a,b)=>(Number(b.season)||0)-(Number(a.season)||0));
+    const label=x=>{
+      const season=Number(x.season);
+      return Number.isFinite(season)&&season>0?"Temporada "+Math.floor(season):"Antes do início do jogo";
+    };
+    const list=rows.length?rows.map(x=>'<div class="talent-club-row"><div class="talent-club-head"><b>'+x.club+'</b><span>'+label(x)+'</span></div><div class="talent-club-stats"><span><b>'+(Number(x.games)||0)+'</b><small>Jogos</small></span><span><b>'+(Number(x.goals)||0)+'</b><small>Gols</small></span><span><b>'+(Number(x.assists)||0)+'</b><small>Assistências</small></span><span><b>'+(Number(x.rating)||6.5).toFixed(1)+'</b><small>Nota média</small></span></div></div>').join(""):'<p class="sub">Ainda não há experiências registradas.</p>';
+    const d=byId("talent-history");if(d)d.remove();
+    const modal=document.createElement("div");modal.id="talent-history";modal.className="end ed";
+    modal.innerHTML='<div class="panel talent-history-panel"><div class="talent-history-top"><div class="pic">'+avatar(p.look)+'</div><div><small>HISTÓRICO DO TALENTO</small><h2>'+p.n+'</h2><div class="sub">'+p.age+' anos · '+p.pos+' · '+p.ovr+' OVR</div></div></div><h3>'+(p.age<18?"Formação nas categorias de base":"Experiências anteriores por clube")+'</h3>'+list+(p.revealedBy?'<p class="sub">Clube formador: <b>'+p.revealedBy+'</b>.</p>':"")+'<button class="big" onclick="document.getElementById(\'talent-history\').remove()">Voltar aos talentos</button></div>';
+    $("phone").appendChild(modal);
+  };
+
+  const style=document.createElement("style");
+  style.id="the-agent-compact-ui-v1";
+  style.textContent=
+    '#app{font-size:15px!important}'+
+    '#app .tabs button{font-size:14px!important;padding:8px 2px!important}'+
+    '#app .card h2{font-size:21px!important}'+
+    '#app .card h3,#app .panel h3{font-size:16px!important}'+
+    '#app .card input,#app .panel input{font-size:15px!important;padding:8px 9px!important}'+
+    '#app .row button,#app .big{font-size:14px!important;min-height:40px!important;padding:8px 10px!important}'+
+    '#app .ch{font-size:14px!important;min-height:36px!important;padding:7px 10px!important}'+
+    '#app .sw{width:34px!important;height:34px!important}'+
+    '#app .sub{font-size:13px!important}'+
+    '#app .tag{font-size:12px!important}'+
+    '#app .offer{font-size:14px!important;padding:9px!important}'+
+    '#app .hud b{font-size:22px!important}'+
+    '#app .stc b{font-size:20px!important}'+
+    '.dock .big{font-size:17px!important;min-height:46px!important;padding:9px 11px!important}'+
+    '#agency-setup-pop .agency-setup-agent-hit{pointer-events:auto!important;cursor:pointer!important;position:relative!important;z-index:5!important}';
+  const old=byId(style.id);if(old)old.remove();document.head.appendChild(style);
 })();
 
 </script>
