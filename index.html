@@ -307,7 +307,7 @@ function mkOffer(p){const club=P(CLUBS.filter(c=>c!==p.club));return{pid:p.id,cl
 function contract(p,msg){if(!p.club)return;if(p.ct==null){p.ct=R(20,60);p.sal=val(p)*.1}
  if(--p.ct<=0){const c=p.club;p.club=null;p.sal=0;p.ct=0;p.cd=0;p.nr=0;S.ren=S.ren.filter(r=>r.pid!==p.id);msg.push(p.n+" ficou sem clube: o contrato com o "+c+" acabou.");return}
  if(p.ct<=10&&!p.nr&&!S.ren.find(r=>r.pid===p.id)){S.ren.push({pid:p.id,sal:Math.max(p.sal*.9,val(p)*.1*lgOf(p.club).m)*(.95+Math.random()*.2),rais:0});msg.push("📝 "+p.club+" quer renovar com "+p.n+".")}}
-function renBanner(p,r){return`<div class="offer"><p><b>${p.club}</b> propõe renovar o contrato de ${p.n.split(" ")[0]} por 52 semanas: <b>${fmt(r.sal)}</b> por ano. Seu bônus: <b>${fmt(r.sal*.15)}</b>.</p><div class="row"><button class="b3" onclick="renew('${p.id}',0)">Renovar</button>${r.rais?"":`<button class="b4" onclick="renew('${p.id}',1)">Pedir aumento</button>`}<button class="b2" onclick="renew('${p.id}',2)">Recusar</button></div></div>`}
+function renBanner(p,r){return`<div class="offer"><p>${clubCell(p.club)} propõe renovar o contrato de ${p.n.split(" ")[0]} por 52 semanas: <b>${fmt(r.sal)}</b> por ano. Seu bônus: <b>${fmt(r.sal*.15)}</b>.</p><div class="row"><button class="b3" onclick="renew('${p.id}',0)">Renovar</button>${r.rais?"":`<button class="b4" onclick="renew('${p.id}',1)">Pedir aumento</button>`}<button class="b2" onclick="renew('${p.id}',2)">Recusar</button></div></div>`}
 function renew(pid,k){const r=S.ren.find(x=>x.pid===pid),p=S.roster.find(x=>x.id===pid);
  if(k==1){if(Math.random()<.55){r.sal*=1.2;r.rais=1;S.log="O "+p.club+" aceitou aumentar o salário de "+p.n+" para "+fmt(r.sal)+" por ano."}
   else{S.ren=S.ren.filter(x=>x!==r);p.nr=1;S.log="O "+p.club+" retirou a proposta de renovação de "+p.n+". Ele sai quando o contrato acabar."}render();return}
@@ -316,7 +316,7 @@ function renew(pid,k){const r=S.ren.find(x=>x.pid===pid),p=S.roster.find(x=>x.id
  else{p.ct=52;p.sal=r.sal;p.nr=0;const b=r.sal*.15;S.money+=b;S.rep=Math.min(100,S.rep+1);award(p,"ren");S.log="Contrato de "+p.n+" renovado com o "+p.club+": "+fmt(r.sal)+" por ano. Seu bônus: "+fmt(b)+"."}
  render()}
 function cinfo(p){if(!p.club)return"";if(p.ct==null){p.ct=R(20,60);p.sal=val(p)*.1}
- return`<div class="tag">📄 Contrato: ${p.ct} sem. · ${fmt(p.sal)}/ano</div><div class="tag">🏟️ ${lgOf(p.club).n}: ${pos(p.club)}º lugar</div>`}
+ return`<div class="tag">📄 Contrato: ${p.ct} sem. · ${fmt(p.sal)}/ano</div><div class="tag">🏟️ ${clubCell(p.club)} · ${lgOf(p.club).n}: ${pos(p.club)}º lugar</div>`}
 function ligasTab(){ensureLg();
  return LGS.map(l=>{const t=l.cl.slice().sort(cmp);
   return`<div class="card" style="grid-template-columns:1fr"><h2>${l.n}</h2><div class="sub">${S.lgG||0} de 26 rodadas</div><table class="lt"><tr><th>#</th><th>Clube</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Pts</th></tr>${t.map((c,i)=>{const x=S.lg[c],m=S.roster.filter(p=>p.club===c).length;return`<tr class="${m?"me":""}"><td>${i+1}</td><td>${clubCell(c)}${m?" 👤"+m:""}</td><td>${x.j}</td><td>${x.v}</td><td>${x.e}</td><td>${x.d}</td><td>${x.p}</td></tr>`}).join("")}</table></div>`}).join("")+`<div class="sub" style="color:#a9bad6">👤 = quantos clientes seus jogam no clube</div>`}
@@ -1125,7 +1125,7 @@ openFicha=function(id){
     actions=button("Aceitar transferência","transfer",p.id,0,"primary")+(item.o.hag?"":button("Pedir valor maior","transfer",p.id,1,"secondary"))+button("Recusar proposta","transfer",p.id,2,"secondary");
    }else if(item.type==="contract"){
     kicker="RENOVAÇÃO DE CONTRATO";title="DECISÃO DE CONTRATO";
-    body=player+'<div class="event-details"><span>🏟️ Clube: <b>'+p.club+'</b></span><span>💵 Salário proposto: <b>'+fmt(item.o.sal)+'/ano</b></span><span>📅 Duração: <b>52 semanas</b></span><span>🎁 Bônus: <b>'+fmt(item.o.sal*.15)+'</b></span></div>';
+    body=player+'<div class="event-details"><span>🏟️ Clube: '+clubCell(p.club)+'</span><span>💵 Salário proposto: <b>'+fmt(item.o.sal)+'/ano</b></span><span>📅 Duração: <b>52 semanas</b></span><span>🎁 Bônus: <b>'+fmt(item.o.sal*.15)+'</b></span></div>';
     actions=button("Renovar contrato","contract",p.id,0,"primary")+(item.o.rais?"":button("Pedir aumento","contract",p.id,1,"secondary"))+button("Recusar renovação","contract",p.id,2,"secondary");
    }else if(item.type==="basecall"){
     const nat=(NATS||[]).find(n=>n[1]===p.nat),flag=nat?nat[0]:(p.fl||"🌍");
@@ -1357,7 +1357,7 @@ openFicha=function(id){
     '<div><b>Comissão:</b><span>'+fmt(o.fee*COM)+'</span></div></div>';
   }else if(kicker.includes("RENOVAÇÃO")){
    const o=(S.ren||[]).find(x=>x.pid===p.id);if(!o)return;
-   block='<div class="deal-lines"><div><b>Clube:</b><span>'+p.club+'</span></div><div><b>Tempo de contrato:</b><span>1 ano</span></div><div><b>Salário atual:</b><span>'+fmt(p.sal||0)+' por ano</span></div><div><b>Salário proposto:</b><span>'+fmt(o.sal)+' por ano</span></div><div><b>Bônus:</b><span>'+fmt(o.sal*.15)+'</span></div></div>';
+   block='<div class="deal-lines"><div><b>Clube:</b><span>'+clubCell(p.club)+'</span></div><div><b>Tempo de contrato:</b><span>1 ano</span></div><div><b>Salário atual:</b><span>'+fmt(p.sal||0)+' por ano</span></div><div><b>Salário proposto:</b><span>'+fmt(o.sal)+' por ano</span></div><div><b>Bônus:</b><span>'+fmt(o.sal*.15)+'</span></div></div>';
   }
   if(block){
    const details=pop.querySelector(".event-details");if(details)details.outerHTML=block;
