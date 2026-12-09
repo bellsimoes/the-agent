@@ -3159,16 +3159,16 @@ home();
   render=function(){if(S){if(S.agent&&S.agent.look)S.agent.look.p=0;[...(S.roster||[]),...(S.pros||[])].forEach(p=>{if(p.look)p.look.p=0;});}previousRender();};
 
   /* Histórico de talentos: anos positivos e ordem recente para antiga. */
-  function normalizePastCareer(p){
+  function normalizePastCareer(p,newestFirst=true){
     if(!p||!Array.isArray(p.pastClubs))return [];
     p.pastClubs.forEach(x=>{const n=Number(x.season);x.season=Number.isFinite(n)&&n>0?Math.floor(n):1;x.games=Math.max(0,Number(x.games)||0);x.goals=Math.max(0,Number(x.goals)||0);x.assists=Math.max(0,Number(x.assists)||0);x.rating=Number.isFinite(Number(x.rating))?Number(x.rating):6.5;});
-    p.pastClubs.sort((a,b)=>(Number(b.season)||1)-(Number(a.season)||1));return p.pastClubs;
+    if(newestFirst)p.pastClubs.sort((a,b)=>(Number(b.season)||1)-(Number(a.season)||1));return p.pastClubs;
   }
   const oldTalentHistory=window.showTalentHistory;
   window.showTalentHistory=function(id){const p=(S.pros||[]).find(x=>x.id===id);if(p)normalizePastCareer(p);if(typeof oldTalentHistory==="function")oldTalentHistory(id);};
   const previousFicha=openFicha;
   openFicha=function(id){
-    const p=(S.roster||[]).find(x=>String(x.id)===String(id));if(p)normalizePastCareer(p);
+    const p=(S.roster||[]).find(x=>String(x.id)===String(id));if(p)normalizePastCareer(p,false);
     previousFicha(id);
     const box=$id("fic")&&$id("fic").querySelector(".panel");if(!box)return;
     box.querySelectorAll(".health-injury small").forEach(el=>{if(/^Local:\\s*no jogo$/i.test(el.textContent.trim()))el.remove();});
@@ -3232,6 +3232,13 @@ home();
     $id("phone").appendChild(pop);
   };
 
+  const oldStatusFinal=status;
+  status=function(p){
+    const s=st(p);if(p.inj>0)return '<div class="tag red">🩹 Lesionado · volta em '+p.inj+' semana(s)</div>';
+    let avg=s.j?(Number(s.t)||0)/s.j:null;
+    if(avg!=null&&(Number(s.g)||0)+(Number(s.a)||0)>0)avg=Math.max(6,avg);
+    return '<div class="tag">'+(s.j?dots(s.n)+" Nota "+avg.toFixed(1)+" · "+s.g+" gols · "+s.a+" assistências":"Ainda não entrou em campo")+'</div>';
+  };
   /* Gols e assistências garantem nota individual mínima de 7,0 na partida. */
   const previousPlay=play;
   play=function(p,msg){
