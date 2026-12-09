@@ -1913,6 +1913,58 @@ home();
  document.head.appendChild(css);
 })();
 
+
+/* Propostas: nacionalidade do atleta e rota de países entre clubes */
+(function(){
+ const previousTransferPopup=showPending;
+ function countryInfo(club,player,isDestination){
+  const league=typeof lgOf==="function"&&club?lgOf(club):null;
+  const raw=(league&&(league.country||league.nation||league.nat||league.countryName||league.f||league.flag||league.countryFlag))||
+   (player&&(isDestination?(player.offerCountry||player.destinationCountry||player.proposedCountry):(player.clubCountry||player.currentClubCountry||player.clubNat)))||"";
+  const byFlag=(NATS||[]).find(n=>n[0]===raw);
+  if(byFlag)return {flag:byFlag[0],name:byFlag[1]};
+  const byName=(NATS||[]).find(n=>String(n[1]).toLowerCase()===String(raw).toLowerCase());
+  if(byName)return {flag:byName[0],name:byName[1]};
+  if(league&&/regional|série nacional|nacional/i.test(String(league.n||"")))return {flag:"🇧🇷",name:"Brasil"};
+  if(league&&/continental/i.test(String(league.n||"")))return {flag:"🌍",name:"Internacional"};
+  return {flag:"🌍",name:"País não definido"};
+ }
+ showPending=function(){
+  previousTransferPopup();
+  const pop=$("task-pop");
+  if(!pop||!S)return;
+  const kicker=pop.querySelector(".event-kicker");
+  if(!kicker||!kicker.textContent.includes("PROPOSTA DE TRANSFERÊNCIA"))return;
+  const name=pop.querySelector(".event-player b")?.textContent;
+  const p=(S.roster||[]).find(x=>x.n===name);
+  if(!p)return;
+  const offer=(S.offers||[]).find(x=>x.pid===p.id);
+  if(!offer)return;
+  const nationality=(NATS||[]).find(n=>n[1]===p.nat);
+  const nationalityFlag=nationality?nationality[0]:(p.fl||"🌍");
+  const playerName=pop.querySelector(".event-player b");
+  if(playerName&&!playerName.querySelector(".player-nationality-flag")){
+   const flag=document.createElement("span");
+   flag.className="player-nationality-flag";
+   flag.textContent=" "+nationalityFlag;
+   flag.title="Nacionalidade: "+(p.nat||"Não informada");
+   playerName.appendChild(flag);
+  }
+  const current=countryInfo(p.club,p,false);
+  const destination=countryInfo(offer.club,p,true);
+  const route=document.createElement("div");
+  route.className="transfer-country-route";
+  route.innerHTML='<div class="transfer-country"><small>CLUBE ATUAL</small><b>'+current.flag+' '+current.name+'</b><span>'+ (p.club||"Sem clube") +'</span></div><div class="transfer-country-arrow" aria-label="para">›</div><div class="transfer-country"><small>CLUBE DE DESTINO</small><b>'+destination.flag+' '+destination.name+'</b><span>'+offer.club+'</span></div>';
+  const existing=pop.querySelector(".transfer-country-route");
+  if(existing)existing.remove();
+  const player=pop.querySelector(".event-player");
+  if(player)player.insertAdjacentElement("afterend",route);
+ };
+ const style=document.createElement("style");
+ style.textContent='#task-pop .player-nationality-flag{display:inline-block;margin-left:5px;font-size:17px;vertical-align:middle}#task-pop .transfer-country-route{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);align-items:center;gap:6px;margin:8px 0 10px;padding:9px 10px;border:1px solid #d9d0b4;border-radius:11px;background:#fff8e5;color:#14213a;text-align:center}#task-pop .transfer-country{min-width:0;display:flex;flex-direction:column;gap:3px}#task-pop .transfer-country small{font-size:8px;font-weight:900;letter-spacing:.07em;color:#718096}#task-pop .transfer-country b{font-size:12px;line-height:1.2;overflow-wrap:anywhere}#task-pop .transfer-country span{font-size:9px;color:#65758b;overflow-wrap:anywhere}#task-pop .transfer-country-arrow{font-size:24px;font-weight:900;color:#c08b14}';
+ document.head.appendChild(style);
+})();
+
 </script>
 </body>
 </html>
