@@ -3028,6 +3028,8 @@ home();
   window.finishSetupAvatar=function(){
     const editor=document.getElementById("edit");
     const setup=document.getElementById("agency-setup-pop");
+    /* Fora da configuração inicial, Pronto mantém o comportamento normal do editor em jogo. */
+    if(!setup){closeEdit();return;}
     if(editor){editor.hidden=true;editor.className="end ed";editor.removeAttribute("style");}
     E=null;
     window.__setupAvatarOpen=false;
