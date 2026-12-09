@@ -261,7 +261,7 @@ function save(){if(!S||S.over)return false;try{localStorage.setItem("agentefc1",
 function clearSave(){try{localStorage.removeItem("agentefc1")}catch(e){}}
 function saveNow(){const ok=save();S.log=ok?"Jogo salvo neste aparelho.":"Não foi possível salvar neste navegador.";render()}
 function home(){const sv=load(),h=$("home");
- h.innerHTML=`<div><h1>The Agent</h1><p>Descubra talentos, negocie com os clubes e faça sua agência crescer ano após ano.</p>${sv?`<button class="big" onclick="cont()">Continuar · semana ${sv.week}, ${fmt(sv.money)}</button><button class="big" id="nj" style="margin-top:10px;background:#dfe6f2;color:#14213a" onclick="newG(1)">Novo jogo</button>`:`<button class="big" onclick="newG()">Novo jogo</button>`}</div>`;h.hidden=false}
+ h.innerHTML=`<div><h1>The Agent</h1><p>Descubra talentos, negocie com os clubes e faça sua agência crescer ano após ano.</p>${sv?`<button class="big" onclick="cont()">Continuar · semana ${sv.week}, ${fmt(sv.money)}</button><button class="big" id="nj" style="margin-top:10px;background:#dfe6f2;color:#14213a" onclick="startNewCareerSetup(1)">Novo jogo</button>`:`<button class="big" onclick="startNewCareerSetup()">Novo jogo</button>`}</div>`;h.hidden=false}
 function cont(){S=load();ensureLg();$("home").hidden=true;$("end").hidden=true;T=0;render()}
 function newG(c){if(c){$("nj").textContent="Apagar o jogo salvo e começar de novo?";$("nj").setAttribute("onclick","newG()");return}
  S=load();clearSave();start();$("home").hidden=true}
@@ -453,7 +453,7 @@ function home(){
  <h2 style="margin:18px 0 8px">Quem será o agente?</h2>
  <div class="row"><button class="big" style="background:${GAME_AGENT_GENDER==="male"?"var(--gold)":"#dfe6f2"};color:#14213a" onclick="GAME_AGENT_GENDER='male';home()">👨🏽 agente homem</button>
  <button class="big" style="background:${GAME_AGENT_GENDER==="female"?"var(--gold)":"#dfe6f2"};color:#14213a" onclick="GAME_AGENT_GENDER='female';home()">👩🏽 agente mulher</button></div>
- <button class="big" style="margin-top:12px" onclick="newG()">novo jogo</button>
+ <button class="big" style="margin-top:12px" onclick="startNewCareerSetup()">novo jogo</button>
  ${sv&&!sv.over?`<button class="big" style="margin-top:10px;background:#dfe6f2;color:#14213a" onclick="cont()">continuar · semana ${sv.week}</button>`: ""}
  <button class="big" style="margin-top:10px;background:#ffffff18;color:#fff;border:1px solid #ffffff44" onclick="tutorial()">tutorial · como jogar</button>
  <p class="sub" style="margin-top:18px">Sua carreira é salva automaticamente neste navegador. Use Continuar para retomar de onde parou.</p></div>`;
@@ -2763,7 +2763,7 @@ home();
    if(pop){pop.hidden=false;drawAgencySetup();}
   }
  };
- newG=function(){
+ window.startNewCareerSetup=function(){
   // A primeira ação visível é abrir a camada de configuração, antes de inicializar/renderizar a carreira.
   let firstCover=document.getElementById("agency-setup-pop");
   if(!firstCover){firstCover=document.createElement("div");firstCover.id="agency-setup-pop";}
@@ -2802,6 +2802,7 @@ home();
    pop.innerHTML='<div style="background:#fff;color:#14213a;border-radius:16px;padding:22px;width:min(100%,420px);max-height:90vh;overflow:auto"><h2>Configure sua agência</h2><label>Nome da agência</label><input id="agency-setup-name" value="Minha agência" maxlength="22" style="display:block;width:100%;padding:12px;margin:8px 0"><p>Escolha o emblema</p><div>'+EMB.map((e,i)=>'<button type="button" onclick="chooseAgencySetupEmblem('+i+')" style="font-size:24px;padding:8px">'+e+'</button>').join("")+'</div><p>Avatar do agente</p><button type="button" onclick="editSetupAvatar()">Personalizar avatar</button><button type="button" onclick="finishAgencySetup()" style="display:block;width:100%;margin-top:14px;padding:13px">Confirmar e começar</button></div>';
   }
  };
+ newG=function(){return window.startNewCareerSetup();};
  window.newG=newG;
  window.openAgencySetup=showAgencySetup;
  const css=document.createElement("style");
