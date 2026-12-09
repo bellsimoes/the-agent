@@ -3347,6 +3347,70 @@ home();
   const old=byId(style.id);if(old)old.remove();document.head.appendChild(style);
 })();
 
+
+/* Correções definitivas da configuração inicial e escala compacta global. */
+(function(){
+  const $=id=>document.getElementById(id);
+  const originalStart=window.startNewCareerSetup;
+  window.startNewCareerSetup=function(){
+    const result=originalStart.apply(this,arguments);
+    if(S&&S.ag)S.ag.name="";
+    window.__setupAgencyNameDraft="";
+    if(window.redrawAgencySetup)window.redrawAgencySetup();
+    const input=$("agency-setup-name");if(input)input.value="";
+    return result;
+  };
+  function redrawKeepingName(){
+    const input=$("agency-setup-name");
+    const draft=input?input.value:(window.__setupAgencyNameDraft||"");
+    window.__setupAgencyNameDraft=draft;
+    if(window.redrawAgencySetup)window.redrawAgencySetup();
+    const fresh=$("agency-setup-name");if(fresh)fresh.value=draft;
+  }
+  window.chooseAgencySetupEmblem=function(i){
+    if(!S||!S.ag||!EMB[i])return;
+    S.ag.e=i;redrawKeepingName();
+  };
+  window.editSetupAvatar=function(){
+    const setup=$("agency-setup-pop"),editor=$("edit");
+    if(!setup||!editor||!S||!S.agent)return;
+    try{
+      const input=$("agency-setup-name");
+      window.__setupAgencyNameDraft=input?input.value:"";
+      E="ag";openEdit("ag");
+      editor.className="event-pop avatar-editor-overlay";
+      editor.hidden=false;editor.removeAttribute("hidden");
+      editor.style.cssText="display:flex!important;position:fixed!important;inset:0!important;z-index:2147483647!important;align-items:center!important;justify-content:center!important;pointer-events:auto!important;visibility:visible!important;opacity:1!important";
+      const panel=editor.querySelector(".panel");
+      if(!panel)throw new Error("O painel de personalização não foi renderizado.");
+      const done=panel.querySelector("button.big");if(done)done.onclick=window.finishSetupAvatar;
+      setup.hidden=true;window.__setupAvatarOpen=true;
+    }catch(err){console.error("Falha ao abrir o avatar na configuração da agência:",err);editor.hidden=true;setup.hidden=false;}
+  };
+  window.finishSetupAvatar=function(){
+    const editor=$("edit"),setup=$("agency-setup-pop");
+    if(!setup){closeEdit();return;}
+    const input=$("agency-setup-name");if(input)window.__setupAgencyNameDraft=input.value;
+    if(editor){editor.hidden=true;editor.className="end ed";editor.removeAttribute("style");}
+    E=null;window.__setupAvatarOpen=false;
+    setup.hidden=false;setup.removeAttribute("hidden");
+    setup.style.setProperty("display","flex","important");
+    setup.style.setProperty("z-index","2147483647","important");
+    redrawKeepingName();
+  };
+  document.addEventListener("input",ev=>{
+    if(ev.target&&ev.target.id==="agency-setup-name")window.__setupAgencyNameDraft=ev.target.value;
+  },true);
+  const styleId="the-agent-compact-ui-v2",old=$(styleId);if(old)old.remove();
+  const style=document.createElement("style");style.id=styleId;
+  style.textContent="#app{zoom:.92!important}"+
+    ".dock .big{font-size:17px!important;min-height:46px!important;padding:8px 10px!important}"+
+    "#agency-setup-pop .agency-setup-label{font-size:12px!important}"+
+    "#agency-setup-pop .agency-setup-input{font-size:14px!important;padding:8px!important}"+
+    "#agency-setup-pop .agency-setup-emblem{min-width:34px!important;min-height:34px!important}"+
+    "#agency-setup-pop .agency-setup-agent{font-size:13px!important;padding:8px!important}";
+  document.head.appendChild(style);
+})();
 </script>
 </body>
 </html>
