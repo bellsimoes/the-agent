@@ -2721,9 +2721,24 @@ home();
  }
  function showAgencySetup(){
   let el=document.getElementById("agency-setup-pop");
-  if(!el){el=document.createElement("div");el.id="agency-setup-pop";el.className="event-pop";document.body.appendChild(el);}
-  el.hidden=false;el.style.display="flex";el.style.position="fixed";el.style.inset="0";el.style.zIndex="99999";
+  if(!el){el=document.createElement("div");el.id="agency-setup-pop";}
+  if(el.parentElement!==document.body)document.body.appendChild(el);
+  el.className="event-pop";
+  el.removeAttribute("hidden");
+  el.setAttribute("aria-modal","true");
+  el.setAttribute("role","dialog");
+  el.style.setProperty("display","flex","important");
+  el.style.setProperty("position","fixed","important");
+  el.style.setProperty("inset","0","important");
+  el.style.setProperty("width","100vw","important");
+  el.style.setProperty("height","100dvh","important");
+  el.style.setProperty("z-index","2147483647","important");
+  el.style.setProperty("visibility","visible","important");
+  el.style.setProperty("opacity","1","important");
+  el.style.setProperty("pointer-events","auto","important");
   drawAgencySetup();
+  // Reforça a abertura depois da renderização da carreira, que pode atualizar camadas da interface.
+  requestAnimationFrame(()=>{if(el.isConnected){el.removeAttribute("hidden");el.style.setProperty("display","flex","important");el.style.setProperty("z-index","2147483647","important");}});
  }
  window.chooseAgencySetupEmblem=function(i){if(!S||!EMB[i])return;S.ag.e=i;drawAgencySetup();};
  window.editSetupAvatar=function(){
