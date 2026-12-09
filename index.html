@@ -3271,13 +3271,18 @@ home();
       editor.style.cssText="display:flex!important;position:fixed!important;inset:0!important;z-index:2147483647!important;align-items:center!important;justify-content:center!important;pointer-events:auto!important;visibility:visible!important;opacity:1!important";
       if(!editor.querySelector(".avatar-editor-card"))throw new Error("O conteúdo de personalização não foi criado.");
       window.__setupAvatarOpen=true;
-      window.__agencyAvatarReturn=true;
+      window.__agencyAvatarReturn=false;
       setup.hidden=true;
     }catch(err){
       console.error("Falha ao abrir personalização inicial do agente:",err);
       editor.hidden=true;
       setup.hidden=false;
     }
+  };
+  const finishSetupAvatarBase=window.finishSetupAvatar;
+  window.finishSetupAvatar=function(){
+    window.__agencyAvatarReturn=false;
+    if(typeof finishSetupAvatarBase==="function")return finishSetupAvatarBase();
   };
   if(!window.__agencyAvatarClickCapture){
     window.__agencyAvatarClickCapture=true;
