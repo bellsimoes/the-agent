@@ -2703,8 +2703,7 @@ home();
    '<label class="agency-setup-label">Escolha o emblema</label>'+
    '<div class="agency-setup-emblems">'+EMB.map((e,i)=>'<button type="button" class="agency-setup-emblem'+(i===(g.e||0)?" selected":"")+'" onclick="chooseAgencySetupEmblem('+i+')" aria-label="Emblema '+(i+1)+'">'+e+'</button>').join("")+'</div>'+
    '<label class="agency-setup-label">Avatar do agente</label>'+
-   '<div class="agency-setup-agent"><div class="agency-setup-avatar" style="background:'+(AGC[g.c]||AGC[0])+'">'+avatar(a.look)+'</div><div><b>'+(a.n||"Você")+'</b><small>Personalize aparência, cabelo e estilo.</small></div></div>'+
-   '<button type="button" class="game-action secondary" style="width:100%;margin:8px 0" onclick="editSetupAvatar()">✏️ Personalizar meu avatar</button>'+
+   '<button type="button" class="agency-setup-agent agency-setup-agent-hit" aria-label="Personalizar avatar do agente" onclick="editSetupAvatar()"><div class="agency-setup-avatar" style="background:'+(AGC[g.c]||AGC[0])+'">'+avatar(a.look)+'</div><div><b>'+(a.n||"Você")+'</b><small>Personalize aparência, cabelo e estilo.</small></div></button>'+
    '<button type="button" class="big" style="margin-top:10px" onclick="finishAgencySetup()">Confirmar e começar</button>'+
   '</div>';
  }
