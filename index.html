@@ -483,7 +483,7 @@ function render(){
  const brand=$("brand");if(brand){
   const look=S.agent&&S.agent.look?S.agent.look:{s:1,h:0,c:1,k:6,b:0};
   brand.innerHTML='<button type="button" class="brand-avatar-hit" aria-label="Alterar avatar do agente" onclick="openEdit(&quot;ag&quot;)"><span class="pic brand-agent-pic" style="width:48px;height:48px;border-radius:50%;background:'+(AGC[S.ag.c]||AGC[0])+'">'+avatar(look)+'</span></button>'+
-   '<div class="brand-identity"><button type="button" class="brand-name-hit" onclick="window.editAgencyIdentity()" aria-label="Alterar nome da agência"><span class="bn">'+(EMB[S.ag.e]||EMB[0])+' '+S.ag.name+'</span></button><small>'+(S.agent.n||"Você")+' · Ano '+yr()+'</small><small class="brand-level">'+LV[lvl()]+'</small></div><button class="ch home-shortcut" onclick="returnHome()">⌂ início</button><small class="mode-label">'+(S.gender==="female"?"Futebol feminino":"Futebol masculino")+'</small>';
+   '<div class="brand-identity"><button type="button" class="brand-name-hit" onclick="window.editAgencyIdentity()" aria-label="Alterar nome da agência"><span class="bn">'+(EMB[S.ag.e]||EMB[0])+' '+S.ag.name+'</span></button><small>'+(S.agent.n||"Você")+' · Ano '+yr()+'</small><small class="brand-level">'+LV[lvl()]+'</small></div><button class="ch home-shortcut" onclick="returnHome()" aria-label="Início" title="Início">🏠</button><small class="mode-label">'+(S.gender==="female"?"Futebol feminino":"Futebol masculino")+'</small>';
  }
  const next=$("next");if(next){next.textContent="Próxima semana";next.onclick=()=>confirmWeek();}
 }
@@ -2791,6 +2791,7 @@ home();
    '<button type="button" class="big" style="margin-top:10px" onclick="finishAgencySetup()">Confirmar e começar</button>'+
   '</div>';
  }
+ window.redrawAgencySetup=function(){drawAgencySetup();};
  function showAgencySetup(){
   let el=document.getElementById("agency-setup-pop");
   if(!el){el=document.createElement("div");el.id="agency-setup-pop";}
@@ -2903,6 +2904,100 @@ home();
  css.textContent+=".brand{align-items:center;gap:9px;flex-wrap:wrap}.brand-avatar-hit{display:block;flex:0 0 48px;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}.brand-agent-pic{display:block;width:48px;height:48px;border-radius:50%;overflow:hidden;border:2px solid #ffd23f;box-shadow:0 2px 8px #0005}.brand-agent-pic svg{display:block;width:100%;height:100%}.brand-identity{min-width:0;flex:1}.brand-name-hit{display:block;text-align:left;border:0;padding:0;background:transparent;color:inherit;cursor:pointer}.brand-name-hit .bn{display:block;font:800 26px/1 var(--hd);overflow-wrap:anywhere}.brand-edit-hint{display:block;color:#ffd23f;font-size:10px;font-weight:700;margin-top:3px}.brand-identity>small{display:block;color:#a9bad6;font-size:11px}.brand .home-shortcut{flex:0 0 auto;margin-left:auto}.brand .mode-label{flex-basis:100%;margin:0 0 0 57px}#agency-identity-pop{z-index:2147483646}#agency-identity-pop .agency-identity-card{width:min(100%,360px);max-height:82dvh;overflow:auto;padding:16px;border-radius:18px}#agency-identity-pop .event-card h2{font-size:23px;margin-bottom:10px}#agency-identity-pop .agency-setup-label{margin:9px 0 5px}#agency-identity-pop .agency-setup-emblem{min-height:36px;font-size:20px}#agency-identity-pop .row{display:flex;gap:8px}#agency-identity-pop .row button{flex:1}";
  css.textContent+=".ed{padding:12px!important}.ed .panel{max-width:360px!important;padding:14px!important;border-radius:18px!important}.ed .big-pic{width:112px;height:112px;margin-bottom:4px}.ed .panel h3{font-size:15px;margin:9px 0 5px}.ed .panel .ch{padding:7px 9px;font-size:12px}.ed .panel .sw{width:30px;height:30px;margin:0 4px 5px 0}";
  document.head.appendChild(css);
+})();
+
+/* Correções de interface: avatar inicial, popup padronizada, mural e atalho Início. */
+(function(){
+  window.drawEdit=function(){
+    const p=tgt(),l=p.look||{},female=E==="ag"?(S.agent.gender==="female"):GAME_GENDER==="female";
+    if(!p.look)p.look=l;
+    const chips=(key,items,current)=>items.map((item,i)=>'<button type="button" class="ch avatar-choice '+(i===(current||0)?"on":"")+'" onclick="setLook(\''+key+'\','+i+')">'+item+'</button>').join("");
+    const swatches=(key,items,current)=>items.map((color,i)=>'<button type="button" class="sw avatar-swatch '+(i===current?"on":"")+'" style="background:'+color+'" onclick="setLook(\''+key+'\','+i+')" aria-label="Opção '+(i+1)+'"></button>').join("");
+    const bg=E==="ag"?(AGC[S.ag.c]||AGC[0]):(POS[p.pos]||"#1d4ed8");
+    $("edit").innerHTML=
+      '<div class="event-card avatar-editor-card"><div class="event-kicker">PERSONALIZAÇÃO</div><h2>Avatar do agente</h2>'+
+      '<div class="big-pic" style="background:'+bg+'">'+avatar(l)+'</div>'+
+      '<label class="avatar-field-label" for="avatar-agent-name">Nome</label>'+
+      '<input id="avatar-agent-name" class="avatar-name-input" value="'+String(p.n||"Você").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")+'" maxlength="24" onchange="rename(this.value)" aria-label="Nome do agente">'+
+      '<div class="avatar-option"><h3>Tom de pele</h3><div class="avatar-options">'+swatches("s",SKIN,l.s)+'</div></div>'+
+      '<div class="avatar-option"><h3>Cabelo</h3><div class="avatar-options">'+chips("h",HS2,l.h)+'</div></div>'+
+      '<div class="avatar-option"><h3>Cor do cabelo</h3><div class="avatar-options">'+swatches("c",HC,l.c)+'</div></div>'+
+      (female?"":'<div class="avatar-option"><h3>Barba</h3><div class="avatar-options">'+chips("b",BS,+l.b)+'</div></div>')+
+      '<div class="avatar-option"><h3>Olhos</h3><div class="avatar-options">'+swatches("e",EY,l.e||0)+'</div></div>'+
+      '<div class="avatar-option"><h3>Boca</h3><div class="avatar-options">'+chips("m",MS,l.m)+'</div></div>'+
+      '<div class="avatar-option"><h3>Acessório</h3><div class="avatar-options">'+chips("a",AC,l.a)+'</div></div>'+
+      '<div class="avatar-option"><h3>Camisa</h3><div class="avatar-options">'+swatches("k",KIT,l.k)+'</div></div>'+
+      '<div class="avatar-option"><h3>Estampa</h3><div class="avatar-options">'+chips("p",PS,l.p)+'</div></div>'+
+      '<div class="avatar-option"><h3>Número da camisa</h3><input class="avatar-name-input avatar-number-input" type="number" min="1" max="99" value="'+(l.n||"")+'" onchange="setLook(\'n\',Math.max(1,Math.min(99,+this.value||1)))"></div>'+
+      '<button type="button" class="big avatar-done" onclick="closeEdit()">Pronto</button></div>';
+  };
+
+  window.editSetupAvatar=function(){
+    const setup=document.getElementById("agency-setup-pop");
+    try{
+      E="ag";
+      drawEdit();
+      const editor=document.getElementById("edit");
+      editor.className="event-pop avatar-editor-overlay";
+      editor.hidden=false;
+      editor.style.setProperty("display","flex","important");
+      editor.style.setProperty("z-index","2147483647","important");
+      if(!editor.querySelector(".avatar-editor-card"))throw new Error("O editor não foi renderizado.");
+      setupAvatarReturn=true;
+      if(setup)setup.hidden=true;
+    }catch(err){
+      console.error("Falha ao abrir o editor do agente:",err);
+      if(setup)setup.hidden=false;
+    }
+  };
+
+  const closeEditBase=closeEdit;
+  closeEdit=function(){
+    if(setupAvatarReturn){
+      const editor=document.getElementById("edit");
+      if(editor){editor.hidden=true;editor.className="end ed";}
+      E=null;
+      setupAvatarReturn=false;
+      const setup=document.getElementById("agency-setup-pop");
+      if(setup){setup.hidden=false;setup.removeAttribute("aria-hidden");}
+      if(window.redrawAgencySetup)window.redrawAgencySetup();
+      return;
+    }
+    closeEditBase();
+  };
+
+  const agencyTabBase=agencyTab;
+  agencyTab=function(){
+    const html=agencyTabBase();
+    const marker='<h3>Mural de transferências';
+    const index=html.indexOf(marker);
+    if(index<0){
+      const sold=S.sold||[],ex=S.ex||[];
+      return '<div class="card agency-mural-start" style="grid-template-columns:1fr"><h3>Mural de transferências ('+sold.length+')</h3>'+
+        (sold.length?sold.map(x=>'<div class="ach ok"><span>💰</span><div><b>'+x.n+'</b><br><small>'+x.club+' · '+fmt(x.fee)+' · '+(x.a||0)+' conquistas</small></div></div>').join(""):'<small>Nenhuma venda ainda.</small>')+
+        (ex.length?'<h3>Ex-clientes ('+ex.length+')</h3>'+ex.map(x=>'<div class="ach ok"><span>👋</span><div><b>'+x.n+'</b><br><small>'+x.club+' · '+(x.a||0)+' conquistas</small></div></div>').join(""):'')+'</div>';
+    }
+    return '<div class="card agency-mural-start" style="grid-template-columns:1fr">'+html.slice(index);
+  };
+
+  const css=document.createElement("style");
+  css.textContent='#edit.avatar-editor-overlay{position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:12px!important;overflow-y:auto!important;background:rgba(5,17,33,.82)!important;backdrop-filter:blur(4px)!important}'+
+    '#edit.avatar-editor-overlay .avatar-editor-card{box-sizing:border-box;width:min(100%,380px)!important;max-height:88dvh!important;overflow-y:auto!important;margin:auto!important;padding:16px!important;border-radius:16px!important;background:var(--card,#fff)!important;color:var(--text,#14213a)!important;font-family:var(--bd,Arial,sans-serif)!important;box-shadow:0 18px 50px #0005!important;text-align:left!important}'+
+    '#edit .avatar-editor-card .event-kicker{font-size:10px!important;letter-spacing:1.2px!important;font-weight:800!important;margin:0 0 4px!important}'+
+    '#edit .avatar-editor-card h2{font:800 21px/1.15 var(--hd,Arial,sans-serif)!important;margin:0 0 10px!important;color:var(--text,#14213a)!important}'+
+    '#edit .avatar-editor-card .big-pic{width:88px!important;height:88px!important;margin:0 auto 10px!important;border-radius:13px!important;overflow:hidden!important}'+
+    '#edit .avatar-editor-card .big-pic svg{width:100%!important;height:100%!important;display:block!important}'+
+    '#edit .avatar-field-label,#edit .avatar-option h3{display:block!important;font:800 12px/1.2 var(--bd,Arial,sans-serif)!important;color:#34445a!important;margin:9px 0 5px!important}'+
+    '#edit .avatar-options{display:flex!important;flex-wrap:wrap!important;gap:5px!important}'+
+    '#edit .avatar-choice{min-height:30px!important;padding:6px 9px!important;margin:0!important;border-radius:8px!important;font:600 11px/1.2 var(--bd,Arial,sans-serif)!important}'+
+    '#edit .avatar-swatch{width:27px!important;height:27px!important;min-width:27px!important;padding:0!important;margin:0!important;border-radius:8px!important}'+
+    '#edit .avatar-name-input{box-sizing:border-box!important;width:100%!important;min-height:34px!important;padding:7px 9px!important;border:1px solid #cbd5e1!important;border-radius:8px!important;background:#fff!important;color:#14213a!important;font:600 13px var(--bd,Arial,sans-serif)!important}'+
+    '#edit .avatar-number-input{max-width:100px!important}'+
+    '#edit .avatar-done{width:100%!important;min-height:39px!important;margin-top:13px!important;font:700 13px var(--bd,Arial,sans-serif)!important}'+
+    '#agency-setup-pop .agency-setup-agent-hit{width:100%!important;cursor:pointer!important;text-align:left!important;position:relative!important;z-index:1!important;pointer-events:auto!important}'+
+    '#brand .home-shortcut{display:grid!important;place-items:center!important;width:38px!important;height:38px!important;min-height:38px!important;padding:0!important;border:1px solid #ffffff55!important;border-radius:12px!important;background:linear-gradient(145deg,#fff,#e8eef8)!important;color:#17365c!important;font-size:19px!important;line-height:1!important;box-shadow:0 3px 10px #0003!important;cursor:pointer!important}'+
+    '#brand .home-shortcut:hover{transform:translateY(-1px);box-shadow:0 5px 13px #0004!important}.agency-mural-start{margin-top:0!important}';
+  document.head.appendChild(css);
 })();
 </script>
 </body>
