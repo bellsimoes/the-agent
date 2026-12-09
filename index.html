@@ -3090,6 +3090,161 @@ home();
     };
   }
 })();
+
+/* Ajustes finais de fluxo, ligas, carreira e propostas. */
+(function(){
+  const $id=id=>document.getElementById(id);
+  const cleanName=v=>String(v||"").replace(/[<>"&]/g,"").trim().slice(0,22);
+
+  window.startNewCareerSetup=function(){
+    let pop=$id("agency-setup-pop");
+    if(!pop){pop=document.createElement("div");pop.id="agency-setup-pop";document.body.appendChild(pop);}
+    S={rep:10,agent:{n:"Você",gender:GAME_AGENT_GENDER,look:{s:1,h:GAME_AGENT_GENDER==="female"?3:0,c:1,k:6,b:0,e:0,m:1,a:0,p:0,n:10}},ag:{name:"Minha agência",c:1,e:0,setupDone:false}};
+    E=null;window.__setupAvatarOpen=false;
+    const home=$id("home"),end=$id("end"),edit=$id("edit");
+    if(home)home.hidden=true;if(end)end.hidden=true;if(edit)edit.hidden=true;
+    pop.className="event-pop";pop.hidden=false;pop.removeAttribute("hidden");
+    pop.style.cssText="display:flex!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:2147483647!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;align-items:center!important;justify-content:center!important;padding:16px!important";
+    if(window.redrawAgencySetup)window.redrawAgencySetup();
+    if(!pop.querySelector(".agency-setup-card"))throw new Error("A configuração inicial da agência não foi renderizada.");
+    const avatarButton=pop.querySelector(".agency-setup-agent-hit"),startButton=pop.querySelector(".agency-setup-card > button.big");
+    if(avatarButton)avatarButton.onclick=window.editSetupAvatar;
+    if(startButton)startButton.onclick=window.finishAgencySetup;
+  };
+  window.editSetupAvatar=function(){
+    const setup=$id("agency-setup-pop"),editor=$id("edit");
+    if(!setup||!editor||!S||!S.agent)return;
+    try{E="ag";window.drawEdit();editor.className="event-pop avatar-editor-overlay";editor.hidden=false;editor.removeAttribute("hidden");editor.style.cssText="display:flex!important;position:fixed!important;inset:0!important;z-index:2147483647!important;align-items:center!important;justify-content:center!important;pointer-events:auto!important";if(!editor.querySelector(".avatar-editor-card"))throw new Error("O editor do avatar não foi carregado.");window.__setupAvatarOpen=true;setup.hidden=true;}
+    catch(err){console.error("Erro ao abrir avatar inicial:",err);editor.hidden=true;setup.hidden=false;}
+  };
+  window.finishSetupAvatar=function(){
+    const setup=$id("agency-setup-pop"),editor=$id("edit");
+    if(!setup){if(typeof closeEdit==="function")closeEdit();return;}
+    if(editor){editor.hidden=true;editor.className="end ed";editor.removeAttribute("style");}
+    E=null;window.__setupAvatarOpen=false;setup.hidden=false;setup.removeAttribute("aria-hidden");
+    setup.style.setProperty("display","flex","important");setup.style.setProperty("z-index","2147483647","important");
+    if(window.redrawAgencySetup)window.redrawAgencySetup();
+    const a=setup.querySelector(".agency-setup-agent-hit"),b=setup.querySelector(".agency-setup-card > button.big");
+    if(a)a.onclick=window.editSetupAvatar;if(b)b.onclick=window.finishAgencySetup;
+  };
+  window.finishAgencySetup=function(){
+    const setup=$id("agency-setup-pop"),editor=$id("edit");
+    if(!S||!S.agent||!S.ag||!setup)return;
+    const input=$id("agency-setup-name"),name=cleanName(input&&input.value);if(name)S.ag.name=name;
+    const agent=JSON.parse(JSON.stringify(S.agent)),agency=JSON.parse(JSON.stringify(S.ag));
+    agent.gender=GAME_AGENT_GENDER;agent.look=agent.look||{s:1,h:0,c:1,k:6,b:0};agent.look.p=0;
+    if(GAME_AGENT_GENDER==="female"){agent.look.h=3;agent.look.b=0;}
+    try{
+      clearSave();S={rep:10,agent,ag:agency};__oldStart();
+      S.agent=agent;S.ag=agency;S.gender=GAME_GENDER;S.phase=1;S.staff=1;
+      S.facilities={office:0,home:0,car:0,family:0};S.logo=0;S.shares=[];S.history=[];S.ag.setupDone=true;T=0;
+      if(editor){editor.hidden=true;editor.className="end ed";editor.removeAttribute("style");}
+      E=null;window.__setupAvatarOpen=false;setup.remove();
+      const home=$id("home");if(home)home.hidden=true;save();render();
+    }catch(err){console.error("Falha ao iniciar carreira:",err);setup.hidden=false;setup.innerHTML='<div class="event-card" style="max-width:380px"><h2>Não foi possível iniciar a carreira</h2><p>Suas escolhas foram preservadas. Tente novamente.</p><button class="big" onclick="window.finishAgencySetup()">Tentar novamente</button></div>';}
+  };
+
+  /* Remove o seletor de estampa e neutraliza estampas antigas já salvas. */
+  const previousDrawEdit=window.drawEdit;
+  window.drawEdit=function(){
+    if(!S)return;
+    const target=E==="ag"?S.agent:(S.roster||[]).find(p=>p.id===E);if(target&&target.look)target.look.p=0;
+    previousDrawEdit();
+    const editor=$id("edit");
+    if(editor)editor.querySelectorAll(".avatar-option").forEach(node=>{if((node.querySelector("h3")?.textContent||"").trim().toLowerCase()==="estampa")node.remove();});
+    const done=editor&&editor.querySelector(".avatar-done");if(done)done.onclick=window.finishSetupAvatar;
+  };
+  const previousNewLook=newLook;newLook=function(n){const look=previousNewLook(n);look.p=0;return look;};
+  const previousRender=render;
+  render=function(){if(S){if(S.agent&&S.agent.look)S.agent.look.p=0;[...(S.roster||[]),...(S.pros||[])].forEach(p=>{if(p.look)p.look.p=0;});}previousRender();};
+
+  /* Histórico de talentos: anos positivos e ordem recente para antiga. */
+  function normalizePastCareer(p){
+    if(!p||!Array.isArray(p.pastClubs))return [];
+    p.pastClubs.forEach(x=>{const n=Number(x.season);x.season=Number.isFinite(n)&&n>0?Math.floor(n):1;x.games=Math.max(0,Number(x.games)||0);x.goals=Math.max(0,Number(x.goals)||0);x.assists=Math.max(0,Number(x.assists)||0);x.rating=Number.isFinite(Number(x.rating))?Number(x.rating):6.5;});
+    p.pastClubs.sort((a,b)=>(Number(b.season)||1)-(Number(a.season)||1));return p.pastClubs;
+  }
+  const oldTalentHistory=window.showTalentHistory;
+  window.showTalentHistory=function(id){const p=(S.pros||[]).find(x=>x.id===id);if(p)normalizePastCareer(p);if(typeof oldTalentHistory==="function")oldTalentHistory(id);};
+  const previousFicha=openFicha;
+  openFicha=function(id){
+    const p=(S.roster||[]).find(x=>String(x.id)===String(id));if(p)normalizePastCareer(p);
+    previousFicha(id);
+    const box=$id("fic")&&$id("fic").querySelector(".panel");if(!box)return;
+    box.querySelectorAll(".health-injury small").forEach(el=>{if(/^Local:\\s*no jogo$/i.test(el.textContent.trim()))el.remove();});
+    if(p&&(Number(p.st&&p.st.a)||Number(p.st&&p.st.g))){const avg=p.st&&p.st.j?(Number(p.st.t)||0)/p.st.j:0;const display=Math.max(6,avg);box.querySelectorAll(".stc").forEach(cell=>{if((cell.querySelector("small")?.textContent||"").trim()==="Nota média"){const value=cell.querySelector("b");if(value)value.textContent=display.toFixed(1);}});}
+  };
+
+  /* Divisão explícita nas propostas; percentual da agência nas ofertas de patrocínio. */
+  const oldCard=card;
+  card=function(p,mode){
+    let html=oldCard(p,mode);
+    if(mode==="r"&&S.spo){const sponsor=S.spo.find(x=>x.pid===p.id);if(sponsor){const total=(Number(sponsor.pay)||0)*(Number(sponsor.wk)||0),commission=total*.03;html=html.replace(/(por semana para a agência, durante [^<]+ semanas\\.)/,"$1 <br><b>Comissão da agência: 3% do contrato ("+fmt(commission)+")</b>");}}
+    if(mode==="r"&&S.offers){const offer=S.offers.find(x=>x.pid===p.id);if(offer){const division=window.divisionOfClub?window.divisionOfClub(offer.club):"Divisão não identificada";html=html.replace(offer.club+"</h3>",offer.club+"</h3><div class='sub proposal-division'>"+division+"</div>");}}
+    return html;
+  };
+
+  /* Propostas acompanham estágio, potencial, desempenho e nível do clube atual. */
+  mkOffer=function(p){
+    const active=LGS.filter(l=>l.n!=="Liga Continental"&&l.n!=="Campeonato Regional"&&l.cl&&l.cl.length);
+    const current=active.find(l=>l.cl.includes(p.club)),currentLevel=current?(Number(current.m)||1)-(Number(current.division)===2?.22:0):0;
+    const matches=Number(p.st&&p.st.j)||0,avg=matches?(Number(p.st.t)||0)/matches:6.5;
+    const rising=Number(p.pot)>Number(p.ovr)+2&&avg>=6.25,struggling=avg>0&&avg<6.2;
+    const prodigy=Number(p.age)<=21&&Number(p.pot)>=78&&Number(p.pot)-Number(p.ovr)>=10;
+    let pool=active.filter(l=>{const level=(Number(l.m)||1)-(Number(l.division)===2?.22:0);
+      if(Number(p.ovr)<59&&!prodigy)return Number(l.division)===2||level<=1.02;
+      if(prodigy)return level>=1.02;
+      if(current&&rising)return level>=currentLevel*.96;
+      if(current&&!struggling)return level>=currentLevel*.86;
+      if(struggling)return level<=Math.max(1.05,currentLevel*.95);
+      return level<=1.18;
+    });
+    if(!pool.length)pool=active.filter(l=>!current||l.m>=current.m*.8);if(!pool.length)pool=active;
+    const league=pool[Math.floor(Math.random()*pool.length)];
+    const candidates=league.cl.filter(c=>c!==p.club),club=candidates[Math.floor(Math.random()*candidates.length)]||active.flatMap(l=>l.cl).find(c=>c!==p.club);
+    return{pid:p.id,club,fee:val(p)*(.8+Math.random()*.5)*(Number(league.m)||1),fromLeague:current&&current.n,fromDivision:current&&current.division,toLeague:league.n,toDivision:league.division};
+  };
+
+  /* Ligas recolhidas: país abre as duas divisões; Liga Continental em botão próprio. */
+  const countries=[["🇧🇷","Brasil"],["🇬🇧","Inglaterra"],["🇪🇸","Espanha"],["🇮🇹","Itália"],["🇩🇪","Alemanha"],["🇫🇷","França"],["🇦🇷","Argentina"],["🇵🇹","Portugal"],["🇯🇵","Japão"],["🇺🇾","Uruguai"]];
+  window.__leagueCountry="";window.setLeagueCountry=function(flag){window.__leagueCountry=flag||"";render();};
+  ligasTab=function(){
+    ensureLg();const selected=window.__leagueCountry||"";
+    const buttons='<div class="country-grid">'+countries.map(([flag,name])=>'<button type="button" class="country-button" onclick="setLeagueCountry(\''+flag+'\')"><span>'+flag+'</span><b>'+name+'</b></button>').join("")+'<button type="button" class="country-button continental-country-button" onclick="setLeagueCountry(\'🌍\')"><span>🌍</span><b>Liga Continental</b></button></div>';
+    if(!selected)return '<div class="card leagues-country-card" style="grid-template-columns:1fr"><h2>🌍 Campeonatos</h2><p class="sub">Selecione um país para visualizar suas duas divisões.</p>'+buttons+'</div>';
+    if(selected==="🌍"){
+      const last=(S.continentalHistory||[]).slice(-1)[0],t=S.continental;let body='<p class="sub">Torneio com os campeões das 10 ligas nacionais. O Campeonato Regional não classifica. Dois grupos de cinco, com os dois melhores avançando às semifinais e depois à final.</p>';
+      if(t){body+='<div class="tag"><b>Temporada '+t.season+'</b> · '+(t.phase==="groups"?"Fase de grupos · rodada "+(t.round+1)+"/5":t.phase==="semifinals"?"Semifinais":"Final")+'</div>';(t.groups||[]).forEach(g=>{body+='<h3>'+g.name+'</h3><table class="lt"><tr><th>#</th><th>Clube</th><th>J</th><th>Pts</th></tr>'+standings(g).map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+clubCell(x.club)+'</td><td>'+x.j+'</td><td>'+x.pts+'</td></tr>').join("")+'</table>';});if(t.semis&&t.semis.length)body+='<h3>Semifinais</h3>'+t.semis.map(m=>'<div class="tag">'+clubCell(m.a)+' × '+clubCell(m.b)+(m.score?" · "+m.score:"")+'</div>').join("");if(t.final)body+='<h3>Final</h3><div class="tag">'+clubCell(t.final.a)+' × '+clubCell(t.final.b)+'</div>';}
+      else body+='<div class="tag">Aguardando o encerramento das ligas nacionais para classificar os 10 campeões nacionais.</div>';
+      if(last)body+='<div class="offer">Último campeão: '+clubCell(last.champion)+' · '+last.season+'</div>';
+      return '<div class="card leagues-country-card" style="grid-template-columns:1fr"><button class="country-back" onclick="setLeagueCountry(\'\')">← Todos os países</button><h2>🌍 Liga Continental</h2>'+body+'</div>';
+    }
+    const countryName=(countries.find(x=>x[0]===selected)||[])[1]||"País",leagues=LGS.filter(l=>l.f===selected&&Number(l.division||1)<=2).sort((a,b)=>(a.division||1)-(b.division||1));
+    const tableFor=l=>{if(!l)return '<div class="sub">Divisão ainda não disponível.</div>';const rows=l.cl.slice().sort(cmp);return '<section class="league-division"><h3>'+l.n+' · '+(l.division===2?"2ª divisão":"1ª divisão")+'</h3><div class="sub">'+(S.lgG||0)+' de 26 rodadas</div><table class="lt"><tr><th>#</th><th>Clube</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Pts</th></tr>'+rows.map((c,i)=>{const x=S.lg[c]||{j:0,v:0,e:0,d:0,p:0},n=(S.roster||[]).filter(p=>p.club===c).length;return '<tr class="'+(n?'me':'')+'"><td>'+(i+1)+'</td><td>'+clubCell(c)+(n?' 👤'+n:'')+'</td><td>'+x.j+'</td><td>'+x.v+'</td><td>'+x.e+'</td><td>'+x.d+'</td><td>'+x.p+'</td></tr>';}).join("")+'</table></section>';};
+    return '<div class="card leagues-country-card" style="grid-template-columns:1fr"><button class="country-back" onclick="setLeagueCountry(\'\')">← Todos os países</button><h2>'+selected+' '+countryName+'</h2>'+tableFor(leagues.find(l=>Number(l.division||1)===1))+tableFor(leagues.find(l=>Number(l.division)===2))+'<p class="sub">👤 = clientes da sua agência neste clube.</p></div>';
+  };
+
+  /* Confirmação semanal como popup de evento. */
+  window.confirmWeek=function(){
+    if(!S||S.over)return;const old=$id("week-confirm-pop");if(old)old.remove();
+    const pop=document.createElement("div");pop.id="week-confirm-pop";pop.className="event-pop";
+    pop.innerHTML='<div class="event-card"><div class="event-kicker">CALENDÁRIO DA TEMPORADA</div><h2>AVANÇAR PARA A PRÓXIMA SEMANA?</h2><p class="event-note">As partidas, contratos, propostas, lesões e acontecimentos da semana serão processados.</p><div class="row"><button class="game-action secondary" onclick="document.getElementById(\'week-confirm-pop\').remove()">Voltar</button><button class="game-action primary" onclick="document.getElementById(\'week-confirm-pop\').remove();processWeek()">Confirmar semana</button></div></div>';
+    $id("phone").appendChild(pop);
+  };
+
+  /* Gols e assistências garantem nota individual mínima de 7,0 na partida. */
+  const previousPlay=play;
+  play=function(p,msg){
+    const beforeG=Number(p&&p.st&&p.st.g)||0,beforeA=Number(p&&p.st&&p.st.a)||0;previousPlay(p,msg);
+    if(!p||!p.st||!p.st.n||!p.st.n.length)return;
+    if((Number(p.st.g)||0)>beforeG||(Number(p.st.a)||0)>beforeA){const i=p.st.n.length-1,old=Number(p.st.n[i])||0;if(old<7){p.st.n[i]=7;p.st.t=(Number(p.st.t)||0)+(7-old);}}
+  };
+  const css=document.createElement("style");
+  css.textContent='.league-division{margin-top:12px;padding-top:8px;border-top:1px solid #dbe3ee}.league-division h3{margin:4px 0}.proposal-division{margin:-4px 0 8px;color:#415a78!important;font-weight:800}.continental-country-button{grid-column:1/-1}#week-confirm-pop{z-index:2147483647!important}#week-confirm-pop .event-card{width:min(100%,380px)}#week-confirm-pop .row{display:flex;gap:8px;margin-top:14px}#week-confirm-pop .row button{flex:1}';
+  document.head.appendChild(css);
+  if(S&&S.roster){S.roster.forEach(normalizePastCareer);save();}
+})();
+
 </script>
 </body>
 </html>
