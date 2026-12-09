@@ -157,19 +157,6 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .brand-name-hit .bn{font-size:19px!important;line-height:1.2!important;font-weight:800!important}
 .brand-identity>small{display:block!important}
 .brand-identity .brand-level{color:var(--gold)!important;font-weight:700!important}</style>
-<style>
-/* Editor de avatar no mesmo sistema visual das popups de eventos. */
-#edit.avatar-editor-overlay{position:fixed!important;inset:0!important;z-index:2147483646!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:14px!important;overflow:hidden!important;text-align:left!important;background:radial-gradient(circle at 50% 10%,#16435b,#071a2b 75%)!important}
-#edit.avatar-editor-overlay:before{content:"";position:absolute;inset:10px;border:2px solid #35576b;pointer-events:none}
-#edit .avatar-editor-card{width:min(100%,440px)!important;max-height:86dvh!important;overflow-y:auto!important;padding:18px 18px 16px!important;border-radius:20px!important;background:linear-gradient(145deg,#fff9df,#f4edcf)!important;color:#102b3b!important;box-shadow:0 18px 50px #0008!important}
-#edit .avatar-editor-card h2{font-size:clamp(24px,6vw,30px)!important;line-height:1.05!important;color:#102b3b!important;margin:0 0 12px!important}
-#edit .avatar-editor-card h3{font-size:15px!important;margin:10px 0 5px!important;color:#102b3b!important}
-#edit .avatar-editor-card .big-pic{width:104px!important;height:104px!important;border-radius:16px!important;margin:0 auto 8px!important;overflow:hidden!important}
-#edit .avatar-editor-card input{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #d7cda9;border-radius:9px;background:#fff;color:#102b3b}
-#edit .avatar-editor-card .sw{width:29px!important;height:29px!important}
-#edit .avatar-editor-card .ch{font-size:12px!important;padding:7px 9px!important;margin:2px!important}
-#edit .avatar-editor-card .big{font-size:16px!important;min-height:42px!important;border-radius:10px!important}
-</style>
 </head>
 <body>
 <div id="phone">
@@ -380,7 +367,7 @@ function setLook(k,v){tgt().look[k]=v;drawEdit()}
 function rename(v){const p=tgt();p.n=v.replace(/[<>"&]/g,"").trim().slice(0,24)||p.n;drawEdit()}
 function sw(k,arr,cur){return arr.map((c,i)=>`<button class="sw${i===cur?" on":""}" style="background:${c}" onclick="setLook('${k}',${i})" aria-label="Opção ${i+1}"></button>`).join("")}
 function drawEdit(){const p=tgt(),l=p.look,bg=E=="ag"?AGC[S.ag.c]:POS[p.pos],female=E==="ag"?(S.agent.gender==="female"):GAME_GENDER==="female";if(female)l.b=0;
- $("edit").innerHTML=`<div class="event-card avatar-editor-card"><div class="event-kicker">PERSONALIZAÇÃO</div><h2>Aparência do agente</h2><div class="big-pic" style="background:${bg}">${avatar(l)}</div>
+ $("edit").innerHTML=`<div class="panel"><div class="event-kicker">PERSONALIZAÇÃO</div><h2 style="font-size:21px;margin:3px 0 10px">Avatar do agente</h2><div class="big-pic" style="background:${bg}">${avatar(l)}</div>
 <h3>Nome</h3><input value="${p.n}" maxlength="24" onchange="rename(this.value)" aria-label="Nome do jogador">
 <h3>Tom de pele</h3>${sw("s",SKIN,l.s)}
 <h3>Cabelo</h3>${HS.map((n,i)=>`<button class="ch${i===l.h?" on":""}" onclick="setLook('h',${i})">${n}</button>`).join("")}
@@ -425,7 +412,7 @@ function avatar(l,sp,inj){const sk=SKIN[l.s],hc=HC[l.c],h=l.h,kit=KIT[l.k],b=+l.
  return`<svg viewBox="0 0 80 80" role="img" aria-label="Jogador">${back}<path d="M6 82Q8 58 40 56Q72 58 74 82Z" fill="${kit}" stroke="#0002"/>${pat}${num}<path d="M31 57Q40 68 49 57Z" fill="#fff" stroke="#0003"/>${sp?`<rect x="26" y="69" width="20" height="5" rx="2.5" fill="#fff" opacity=".9"/><circle cx="36" cy="71.5" r="1.4" fill="#e5383b"/>`:""}<rect x="34" y="44" width="12" height="15" rx="4" fill="${sk}"/><rect x="34" y="52" width="12" height="5" fill="#0002"/><circle cx="24.5" cy="36" r="3.2" fill="${sk}"/><circle cx="55.5" cy="36" r="3.2" fill="${sk}"/><ellipse cx="40" cy="34" rx="16" ry="18" fill="${sk}"/>${front}${beard}<circle cx="34" cy="36" r="1.9" fill="${ey}"/><circle cx="46" cy="36" r="1.9" fill="${ey}"/><path d="M31 31Q34 29 37 31M43 31Q46 29 49 31" stroke="#1b1b1b" stroke-width="1.4" fill="none" stroke-linecap="round"/>${mouth}${acc}${inj?`<rect x="52" y="6" width="22" height="22" rx="7" fill="#fff"/><path d="M63 10v14M56 17h14" stroke="#e5383b" stroke-width="4" stroke-linecap="round"/>`:""}</svg>`}
 function drawEdit(){const p=tgt(),l=p.look,bg=E=="ag"?AGC[S.ag.c]:POS[p.pos],female=E==="ag"?(S.agent.gender==="female"):GAME_GENDER==="female";if(female)l.b=0;
  const ch=(k,arr,cur)=>arr.map((n,i)=>`<button class="ch${i===(cur||0)?" on":""}" onclick="setLook('${k}',${i})">${n}</button>`).join("");
- $("edit").innerHTML=`<div class="panel"><div class="big-pic" style="background:${bg}">${avatar(l)}</div><h3>Nome</h3><input value="${p.n}" maxlength="24" onchange="rename(this.value)" aria-label="Nome"><h3>Tom de pele</h3>${sw("s",SKIN,l.s)}<h3>Cabelo</h3>${ch("h",HS2,l.h)}<h3>Cor do cabelo</h3>${sw("c",HC,l.c)}${female?"":`<h3>Barba</h3>${ch("b",BS,+l.b)}`}<h3>Olhos</h3>${sw("e",EY,l.e||0)}<h3>Boca</h3>${ch("m",MS,l.m)}<h3>Acessório</h3>${ch("a",AC,l.a)}<h3>Camisa</h3>${sw("k",KIT,l.k)}<h3>Estampa</h3>${ch("p",PS,l.p)}<h3>Número</h3><input type="number" min="1" max="99" value="${l.n||""}" onchange="setLook('n',Math.max(1,Math.min(99,+this.value||1)))" aria-label="Número da camisa"><button class="big" style="margin-top:14px" onclick="closeEdit()">Pronto</button></div>`}
+ $("edit").innerHTML=`<div class="event-card avatar-editor-card"><div class="big-pic" style="background:${bg}">${avatar(l)}</div><h3>Nome</h3><input value="${p.n}" maxlength="24" onchange="rename(this.value)" aria-label="Nome"><h3>Tom de pele</h3>${sw("s",SKIN,l.s)}<h3>Cabelo</h3>${ch("h",HS2,l.h)}<h3>Cor do cabelo</h3>${sw("c",HC,l.c)}${female?"":`<h3>Barba</h3>${ch("b",BS,+l.b)}`}<h3>Olhos</h3>${sw("e",EY,l.e||0)}<h3>Boca</h3>${ch("m",MS,l.m)}<h3>Acessório</h3>${ch("a",AC,l.a)}<h3>Camisa</h3>${sw("k",KIT,l.k)}<h3>Estampa</h3>${ch("p",PS,l.p)}<h3>Número</h3><input type="number" min="1" max="99" value="${l.n||""}" onchange="setLook('n',Math.max(1,Math.min(99,+this.value||1)))" aria-label="Número da camisa"><button class="big" style="margin-top:14px" onclick="closeEdit()">Pronto</button></div>`}
 function ensureLg(){if(!S.lg){S.lg=lgInit();S.lgG=0}LGS.forEach(l=>l.cl.forEach(c=>{if(!S.lg[c])S.lg[c]={p:0,j:0,v:0,e:0,d:0,b:R(54,78)+l.b}}))}
 function mkOffer(p){const ls=LGS.filter(l=>p.ovr>=40+l.b*2.5),club=P(ls.flatMap(l=>l.cl).filter(c=>c!==p.club));return{pid:p.id,club,fee:val(p)*(.8+Math.random()*.5)*lgOf(club).m}}
 function ligasTab(){ensureLg();const i=S.ls!=null?S.ls:LGS.findIndex(l=>S.roster.some(p=>p.club&&lgOf(p.club)===l)),k=i<0?0:i,l=LGS[k],t=l.cl.slice().sort(cmp);
@@ -532,14 +519,46 @@ function openFicha(id){
  box.insertAdjacentHTML("beforeend",'<h3>Carreira e finanças</h3>'+chart("Fortuna estimada",fmt(wealth),Math.max(1,wealth*1.4))+chart("Fãs / seguidores",fans.toLocaleString("pt-BR"),1000000)+'<div class="stg"><div class="stc"><b>'+happiness+'%</b><small>Felicidade no clube</small></div><div class="stc"><b>'+stats.g+'</b><small>Gols na carreira</small></div><div class="stc"><b>'+(p.pos==="GOL"?"Defesas": "Assistências")+'</b><small>'+ (p.pos==="GOL"?(stats.cs||0):stats.a)+'</small></div></div><h3>Evolução</h3><p class="sub">Overall atual: '+p.ovr+' · Valor de mercado: '+fmt(val(p))+'</p><div class="offer">O gráfico de evolução registra os marcos de valor, gols e assistências ao longo das temporadas.</div>');
 }
 function agencyTab(){
- let html=__oldAgencyTab();
- const mural=html.indexOf('<h3>Mural de transferências');
- if(mural>=0)html=html.slice(mural);
- const extras='<h3>Equipe da agência</h3><p class="sub">Agentes contratados: '+(S.staff||1)+'</p><button class="ch" onclick="hireAgent()">Contratar agente · R$ 120 mil</button><h3>Estrutura e patrimônio</h3>'+facilityCard("office","Escritório","🏢")+facilityCard("home","Casa do agente","🏠")+facilityCard("car","Carro","🚘")+facilityCard("family","Família","👨‍👩‍👧");
- html=html.replace('<h3>Jogo</h3>',extras+'<h3>Jogo</h3>');
- if(S.shareOffer){html=html.replace('<h3>Participações em clubes</h3>','<h3>Oportunidade de investimento</h3><div class="offer"><p>O '+S.shareOffer.club+' oferece '+S.shareOffer.pct+'% de participação por '+fmt(S.shareOffer.cost)+'. Rendimento estimado: '+fmt(S.shareOffer.income)+' por temporada.</p><div class="row"><button class="b3" onclick="buyShare()">Comprar participação</button><button class="b2" onclick="passShare()">Recusar</button></div></div><h3>Participações em clubes</h3>');}
- return html;
+ const sold=S.sold||[],ex=S.ex||[];
+ return '<div class="card" style="grid-template-columns:1fr"><h3>Mural de transferências ('+sold.length+')</h3>'+
+ (sold.length?sold.map(x=>'<div class="ach ok"><span>💰</span><div><b>'+x.n+'</b><br><small>'+x.club+' · '+fmt(x.fee)+' · '+(x.a||0)+' conquistas</small></div></div>').join(""):'<small>Nenhuma venda ainda.</small>')+
+ (ex.length?'<h3>Ex-clientes ('+ex.length+')</h3>'+ex.map(x=>'<div class="ach ok"><span>👋</span><div><b>'+x.n+'</b><br><small>'+x.club+' · '+(x.a||0)+' conquistas</small></div></div>').join(""):'')+
+ '<h3>Jogo</h3><small>O progresso é salvo automaticamente neste aparelho.</small><div style="margin-top:8px"><button class="ch" onclick="saveNow()">Salvar agora</button><button class="ch" onclick="home()">Menu inicial</button></div></div>';
 }
+const FACILITY_REP=[0,15,35,60,85],FACILITY_DESC={office:[["Sala compartilhada","Uma estação em espaço compartilhado."],["Escritório simples","Sala pequena com duas estações."],["Escritório profissional","Espaço próprio com recepção e reuniões."],["Sede moderna","Andar comercial com salas para a equipe."],["Sede de elite","Sede ampla para operações internacionais."]],home:[["Quarto alugado","Quarto simples em imóvel compartilhado."],["Apartamento simples","Apartamento de um quarto, compacto e funcional."],["Apartamento confortável","Apartamento de dois quartos com espaço de trabalho."],["Casa sobrado","Sobrado com dois quartos e uma vaga de garagem."],["Casa de alto padrão","Casa ampla, garagem para dois carros e lazer."]],car:[["Transporte por aplicativo","Deslocamentos por aplicativo e transporte público."],["Carro usado","Carro compacto para compromissos."],["Sedã confortável","Sedã próprio para viagens e reuniões."],["SUV premium","SUV confortável para viagens e eventos."],["Carro de luxo","Veículo de alto padrão."]],family:[["Vida independente","Rotina simples e independente."],["Conforto básico","Mais tranquilidade no dia a dia."],["Família estruturada","Mais espaço e estabilidade."],["Casa familiar","Rotina familiar confortável."],["Patrimônio consolidado","Estrutura familiar e patrimonial de alto padrão."]]};
+function facilityCard(k,n,emoji){const v=(S.facilities||{})[k]||0,d=FACILITY_DESC[k][v],need=FACILITY_REP[Math.min(v+1,4)],ok=(S.rep||0)>=need,cost=[.15,.4,.9,1.8][Math.min(3,v)],icons={office:["🏚️","🏢","🏬","🏙️","🏦"],home:["🛏️","🏠","🏡","🏘️","🏰"],car:["🚲","🚗","🚙","🏎️","🚘"],family:["👤","👥","👨‍👩‍👧","👨‍👩‍👧‍👦","🏡"]};return '<div class="ach ok"><span style="font-size:30px">'+icons[k][v]+'</span><div style="flex:1"><b>'+n+' · nível '+v+'/4</b><br><b>'+d[0]+'</b><br><small>'+d[1]+'</small><br>'+(v<4?'<small>'+(ok?'Disponível para evoluir.':'🔒 Reputação necessária: '+need+'/100 · atual '+Math.round(S.rep||0))+'</small><br><button class="ch" '+(ok?'':'disabled')+' onclick="upgradeFacility(\''+k+'\')">Melhorar · '+fmt(cost)+'</button>':'<small>Nível máximo alcançado.</small>')+'</div></div>'}
+function upgradeFacility(k){const v=(S.facilities||{})[k]||0,need=FACILITY_REP[Math.min(v+1,4)],cost=[.15,.4,.9,1.8][Math.min(3,v)];if(v>=4||((S.rep||0)<need)){S.log="Reputação necessária para a próxima melhoria: "+need+".";render();return;}if(S.money<cost){S.log="Caixa insuficiente.";render();return;}S.money-=cost;S.facilities=S.facilities||{};S.facilities[k]=v+1;S.log="Melhoria concluída: "+FACILITY_DESC[k][v+1][0]+".";render();}
+
+function hireAgent(){if(S.money<.12){S.log="Caixa insuficiente para contratar outro agente.";render();return;}S.money-=.12;S.staff=(S.staff||1)+1;S.rep=Math.min(100,S.rep+1);S.log="Você contratou mais um agente. A capacidade operacional da agência aumentou.";render();}
+function upgradeFacility(k){const v=(S.facilities||{})[k]||0,c=[.15,.4,.9,1.8][Math.min(3,v)];if(S.money<c){S.log="Caixa insuficiente para essa melhoria.";render();return;}S.money-=c;S.facilities[k]=v+1;S.log="Sua estrutura melhorou: "+k+" agora está no nível "+(v+1)+".";render();}
+
+
+/* Sistemas complementares de carreira */
+const __oldInjure=baseInjure, __oldEndC=baseEndC, __oldNextForEconomy=__oldNextWeek;
+const INJURIES=[["Distensão muscular",2,4],["Entorse no tornozelo",3,6],["Lesão na coxa",3,7],["Problema no joelho",5,12],["Fratura no pé",8,18],["Lesão ligamentar",10,24],["Contusão",1,3],["Pubalgia",4,9]];
+function injure(p,msg,w,when){const kind=P(INJURIES);p.injType=kind[0];const duration=Math.max(w, R(kind[1],kind[2]));__oldInjure(p,msg,duration,when);if(msg.length)msg[msg.length-1]=p.n+" sofreu "+kind[0].toLowerCase()+" "+when+" e ficará "+duration+" semanas fora.";}
+function playerStatsInit(p){p.wealth=p.wealth||Math.max(.03,val(p)*.06);p.fans=p.fans||Math.round(800+p.ovr*230);p.happy=p.happy==null?72:p.happy;p.valueHistory=p.valueHistory||[{week:S.week,value:val(p)}];p.goalHistory=p.goalHistory||[{week:S.week,value:(p.st&&p.st.g)||0}];p.assistHistory=p.assistHistory||[{week:S.week,value:(p.st&&p.st.a)||0}];}
+function play(p,msg){if(!p.club)return;playerStatsInit(p);const before=p.st&&p.st.g||0,abefore=p.st&&p.st.a||0;__oldPlay(p,msg);const g=(p.st&&p.st.g||0)-before,a=(p.st&&p.st.a||0)-abefore;p.wealth+=Math.max(.0002,val(p)*.0005);p.fans=Math.max(0,p.fans+g*R(180,850)+a*R(80,420)+(Math.random()<.12?R(-100,220):0));p.happy=Math.max(0,Math.min(100,p.happy+(p.inj?-2:0)+(p.ct<8?-1:0)+(g?2:0)));p.valueHistory.push({week:S.week,value:val(p)});p.goalHistory.push({week:S.week,value:p.st.g});p.assistHistory.push({week:S.week,value:p.st.a});if(p.valueHistory.length>40)p.valueHistory.shift();if(p.goalHistory.length>40)p.goalHistory.shift();if(p.assistHistory.length>40)p.assistHistory.shift();
+ if(!p.inj&&p.nat&&Math.random()<.003+Math.max(0,p.ovr-65)*.0005){p.caps=(p.caps||0)+1;p.happy=Math.min(100,p.happy+5);msg.push("🇧🇷 Convocação! "+p.n+" foi chamado para a seleção de "+p.nat+".");}
+ if(p.age>=30&&!p.wantsRetire&&Math.random()<.0008+(p.st.les||0)*.0005){p.wantsRetire=true;msg.push("⚠️ "+p.n+" começou a considerar a aposentadoria após a sequência de lesões e desgaste.");}
+}
+function talkPlayer(id){const p=S.roster.find(x=>x.id===id);if(!p)return;const wishes=["gostaria de jogar em um clube maior","quer mais minutos em campo","tem o sonho de defender a seleção nacional","quer voltar ao clube de sua cidade natal","pretende conquistar um título importante","quer melhorar o salário e a estrutura de treinamento"];const wish=P(wishes);p.wish=wish;S.log="Conversa com "+p.n+": ele contou que "+wish+". Use essa informação nas próximas negociações.";p.happy=Math.min(100,(p.happy==null?70:p.happy)+3);render();}
+function offerAtClub(id){const p=S.roster.find(x=>x.id===id);if(!p)return;const clubs=LGS.flatMap(l=>l.cl).filter(c=>c!==p.club&&p.ovr>=38+lgOf(c).b*2);if(!clubs.length){S.log="Ainda não há clubes adequados para apresentar "+p.n+".";render();return;}const club=P(clubs);const offer={pid:p.id,club,fee:val(p)*(.9+Math.random()*.45)*lgOf(club).m,source:"Sua prospecção"};S.offers.push(offer);S.log="Você visitou "+club+" e apresentou "+p.n+". O clube abriu uma negociação.";render();}
+function boostBeyondCap(id){const p=S.roster.find(x=>x.id===id);if(!p)return;const cost=Math.max(.12,val(p)*.08);if(S.money<cost){S.log="Caixa insuficiente para investir na evolução especial.";render();return;}if(p.ovr>=99){S.log=p.n+" já alcançou o limite absoluto.";render();return;}S.money-=cost;p.pot=Math.min(99,Math.max(p.pot,p.ovr)+1);p.ovr=Math.min(p.pot,p.ovr+1);S.log="Investimento especial concluído: "+p.n+" ganhou uma nova margem de evolução.";render();}
+function __drawMiniChart(arr,label){const a=(arr||[]).slice(-12);if(!a.length)return "";const max=Math.max(1,...a.map(x=>x.value));return '<div style="margin:10px 0"><b>'+label+'</b><div style="display:flex;align-items:end;gap:4px;height:56px;padding:4px 0;border-bottom:1px solid #ccd5e4">'+a.map(x=>'<i title="'+x.value+'" style="display:block;flex:1;min-width:3px;height:'+Math.max(4,x.value/max*48)+'px;background:#3b82f6;border-radius:3px 3px 0 0"></i>').join("")+'</div></div>';}
+function openFicha(id){
+ __oldFicha(id);const p=S.roster.find(x=>x.id===id);if(!p)return;playerStatsInit(p);
+ const box=$("fic").querySelector(".panel");if(!box)return;
+ const old=box.querySelector(".career-extra");if(old)old.remove();
+ const actions='<div class="row"><button class="ch" onclick="talkPlayer(\''+id+'\')">Conversar com jogador</button><button class="ch" onclick="offerAtClub(\''+id+'\')">Oferecer a um clube</button></div><div class="row"><button class="ch" onclick="boostBeyondCap(\''+id+'\')">Investir em evolução · '+fmt(Math.max(.12,val(p)*.08))+'</button></div>';
+ box.insertAdjacentHTML("beforeend",'<div class="career-extra"><h3>Carreira e patrimônio</h3><div class="stg"><div class="stc"><b>'+fmt(p.wealth)+'</b><small>Fortuna estimada</small></div><div class="stc"><b>'+p.fans.toLocaleString("pt-BR")+'</b><small>Fãs / seguidores</small></div><div class="stc"><b>'+p.happy+'%</b><small>Felicidade</small></div></div><div class="tag">'+(p.club?"Vínculo ativo com "+p.club:"Sem clube · pode treinar, mas não disputa partidas nem conquista títulos")+'</div><div class="tag">'+(p.injType?"Lesão atual: "+p.injType:"Sem lesão atual")+'</div><div class="tag">'+(p.caps||0)+' convocação(ões) pela seleção '+(p.nat||"")+'</div><div class="tag">'+(p.wish?"Objetivo pessoal: "+p.wish:"Converse com o jogador para descobrir seus objetivos.")+'</div><h3>Evolução do valor de mercado</h3>'+__drawMiniChart(p.valueHistory,"Valor de mercado (histórico)")+'<h3>Produção em campo</h3>'+__drawMiniChart(p.goalHistory,"Gols acumulados")+(p.pos==="GOL"?"":__drawMiniChart(p.assistHistory,"Assistências acumuladas"))+actions+(p.wantsRetire?'<div class="offer life"><b>Pedido de aposentadoria</b><p>O jogador está pensando em encerrar a carreira. Converse com ele para tentar convencê-lo a continuar.</p><button class="ch" onclick="p.wantsRetire=false;p.happy=Math.min(100,p.happy+5);S.log=\'Você conversou com o jogador e ele decidiu adiar a aposentadoria.\';render();openFicha(\''+id+'\')">Tentar convencê-lo</button></div>':"")+'</div>');
+}
+function endC(id){const p=S.roster.find(x=>x.id===id);const before=S.ex.length;__oldEndC(id);if(S.ex.length>before){const ex=S.ex[S.ex.length-1];ex.pid=p.id;ex.wealth=p.wealth||0;ex.club=p.club||"sem clube";ex.residual=Math.max(.002,val(p)*.008);ex.retired=false;ex.years=0;}}
+function processWeek(){WEEK_CONFIRM=false;__oldNextForEconomy();if(S&&!S.over){(S.ex||[]).forEach(ex=>{if(!ex.retired){const payment=ex.residual||.002;S.money+=payment;ex.years=(ex.years||0)+1;if(Math.random()<.002){ex.buyout=true;ex.buyoutValue=payment*R(8,20);}}});if(S.money>0&&S.rep>=55&&Math.random()<.025){const club=P(LGS.flatMap(l=>l.cl));const pct=P([2,5,8,10]);S.shareOffer={club,pct,cost:.4+pct*.08,income:.025+pct*.006};}save();}showPending();}
+function buyShare(){const o=S.shareOffer;if(!o)return;if(S.money<o.cost){S.log="Caixa insuficiente para comprar essa participação.";render();return;}S.money-=o.cost;S.shares=S.shares||[];S.shares.push({club:o.club,pct:o.pct,income:o.income});S.shareOffer=null;S.log="Você comprou "+o.pct+"% de participação no "+o.club+". O rendimento será pago a cada temporada.";render();}
+function passShare(){S.shareOffer=null;S.log="Você decidiu não comprar a participação oferecida.";render();}
+function agencyTab(){let html=__oldAgencyTab();html=html.replace("<h3>Jogo</h3>","<h3>Equipe da agência</h3><p class=\"sub\">Agentes contratados: "+(S.staff||1)+"</p><button class=\"ch\" onclick=\"hireAgent()\">Contratar agente · R$ 120 mil</button><h3>Identidade da agência</h3><p class=\"sub\">Escolha um símbolo minimalista</p>"+["◈","◆","✦","⬡","◉","△"].map((x,i)=>"<button class=\"ch "+((S.logo||0)===i?"on":"")+"\" onclick=\"S.logo="+i+";render()\">"+x+"</button>").join("")+"<h3>Estrutura e patrimônio</h3>"+facilityCard("office","Escritório","🏢")+facilityCard("home","Casa do agente","🏠")+facilityCard("car","Carro","🚘")+facilityCard("family","Família","👨‍👩‍👧")+"<h3>Jogo</h3>");html=html.replace("</div>`","</div>`");if(S.shareOffer){html=html.replace('<h3>Participações em clubes</h3>','<h3>Oportunidade de investimento</h3><div class="offer"><p>O '+S.shareOffer.club+' oferece '+S.shareOffer.pct+'% de participação por '+fmt(S.shareOffer.cost)+'. Rendimento estimado: '+fmt(S.shareOffer.income)+' por temporada.</p><div class="row"><button class="b3" onclick="buyShare()">Comprar participação</button><button class="b2" onclick="passShare()">Recusar</button></div></div><h3>Participações em clubes</h3>');}return html;}
+
 
 const FEMALE_NAMES=[["🇧🇷","Brasil","Ana Beatriz Camila Clara Helena Júlia Laura Luiza Mariana Manuela Rafaela Sofia Vitória Alice Gabriela Isabela","Silva Santos Oliveira Souza Lima Costa Ferreira Alves Rocha Barros Moreira Dias"],["🇺🇸","Estados Unidos","Emma Olivia Ava Sophia Mia Isabella Amelia Harper Evelyn Abigail Ella Grace","Smith Johnson Brown Davis Miller Wilson Moore Taylor Anderson Thomas"],["🇪🇸","Espanha","Lucía Martina Sofía María Paula Daniela Valeria Alba Carla Sara Vega","García Martínez López Sánchez Romero Torres Navarro Ruiz"],["🇫🇷","França","Jade Louise Emma Alice Chloé Lina Léa Manon Camille Inès","Martin Bernard Dubois Moreau Laurent Simon Girard Roux"],["🇬🇧","Inglaterra","Charlotte Amelia Isla Ava Lily Emily Grace Ella Poppy Freya Ruby","Smith Taylor Walker Hughes Bennett Carter Brooks Hayes"],["🇯🇵","Japão","Yui Aoi Hina Sakura Mei Rin Akari Yuna Mio Haruka","Sato Suzuki Takahashi Tanaka Watanabe Ito Yamamoto Kobayashi"]];
 function nm(){const t=GAME_GENDER==="female"?P(FEMALE_NAMES):P(NATS);return{n:P(t[2].split(" "))+" "+P(t[3].split(" ")),fl:t[0],nat:t[1]};}
@@ -2857,7 +2876,35 @@ home();
  window.newGameSetupClick=function(){try{if(typeof window.startNewCareerSetup!=="function")throw new Error("A configuração inicial não foi carregada.");window.startNewCareerSetup();}catch(err){console.error("Falha ao abrir a configuração da agência:",err);}return false;};
  document.addEventListener("click",function(ev){const b=ev.target&&ev.target.closest?ev.target.closest("#start-new-career,#nj,button"):null;if(!b)return;const label=(b.textContent||"").trim().toLowerCase();if(b.id!=="start-new-career"&&b.id!=="nj"&&label!=="novo jogo")return;ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();window.newGameSetupClick();},true);
 })();
-</script>
 
+/* Correção consolidada: aba Agência limpa e popups de avatar padronizadas. */
+(function(){
+ const previousAgencyTab=agencyTab;
+ agencyTab=function(){
+  let html=previousAgencyTab();
+  const mural=html.indexOf('<h3>Mural de transferências');
+  if(mural>=0) html=html.slice(mural);
+  return html;
+ };
+ const style=document.createElement("style");
+ style.textContent=`
+ #agency-setup-pop[hidden]{display:none!important}
+ #edit.avatar-editor-overlay{position:fixed!important;inset:0!important;z-index:2147483646!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:12px!important;overflow:hidden!important;text-align:left!important;background:rgba(5,17,33,.82)!important;backdrop-filter:blur(4px)!important}
+ #edit.avatar-editor-overlay:before{content:"";position:absolute;inset:10px;border:2px solid #35576b;pointer-events:none}
+ #edit .avatar-editor-card{width:min(100%,370px)!important;max-height:82dvh!important;overflow-y:auto!important;padding:14px!important;border-radius:16px!important;background:var(--card)!important;color:var(--text)!important;box-shadow:0 18px 50px #0008!important}
+ #edit .avatar-editor-card h2{font-size:22px!important;line-height:1.05!important;color:var(--text)!important;margin:0 0 8px!important}
+ #edit .avatar-editor-card h3{font-size:14px!important;margin:8px 0 4px!important;color:var(--text)!important}
+ #edit .avatar-editor-card .big-pic{width:92px!important;height:92px!important;border-radius:14px!important;margin:0 auto 6px!important;overflow:hidden!important}
+ #edit .avatar-editor-card input{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #b8c4da;border-radius:9px;background:#fff;color:#14213a}
+ #edit .avatar-editor-card .sw{width:28px!important;height:28px!important;margin:0 4px 5px 0!important}
+ #edit .avatar-editor-card .ch{font-size:12px!important;padding:6px 8px!important;margin:2px!important;min-height:34px!important}
+ #edit .avatar-editor-card .big{font-size:15px!important;min-height:40px!important;border-radius:10px!important}
+ #agency-setup-pop{z-index:1200}
+ #agency-identity-pop{z-index:1300}
+ `;
+ document.head.appendChild(style);
+})();
+
+</script>
 </body>
 </html>
