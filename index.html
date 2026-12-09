@@ -1562,6 +1562,71 @@ openFicha=function(id){
  };
 })();
 
+
+/* Correção final: contratação de talentos por clique delegado + ranking só em semanas com jogos */
+(function(){
+ const previousTalentCard=card;
+ card=function(p,mode){
+  let html=previousTalentCard(p,mode);
+  if(mode==="p"&&p&&p.id){
+   html=html.replace(/<button class="b1" onclick="(?:window\.)?sign\('([^']+)'\)"([^>]*)>/,
+    '<button type="button" class="b1 talent-sign-btn" data-talent-sign="$1"$2>');
+  }
+  return html;
+ };
+ function talentNotice(title,lines,note){
+  const old=document.getElementById("event-pop");if(old)old.remove();
+  const d=document.createElement("div");d.id="event-pop";d.className="event-pop";
+  d.innerHTML='<div class="event-card"><div class="event-kicker">MERCADO DE TALENTOS</div><h2>'+title+'</h2><div class="event-details">'+lines.map(x=>'<span>'+x+'</span>').join("")+'</div><p class="event-note">'+note+'</p><button class="big" type="button" onclick="document.getElementById(\'event-pop\').remove()">Continuar</button></div>';
+  const host=$("phone");if(host)host.appendChild(d);
+ }
+ window.signTalent=function(id){
+  if(!S||!Array.isArray(S.pros)||!Array.isArray(S.roster))return false;
+  const p=S.pros.find(x=>String(x.id)===String(id));
+  if(!p){talentNotice("TALENTO INDISPONÍVEL",["Atualize a lista de talentos"],"Esse jogador não está mais disponível para contratação.");return false;}
+  const price=Number(cost(p));
+  if(S.roster.length>=MAXP){talentNotice("VAGAS ESGOTADAS",["Vagas ocupadas: "+S.roster.length+"/"+MAXP],"Sua agência precisa crescer para receber mais jogadores.");return false;}
+  if(!Number.isFinite(price)||Number(S.money)<price){talentNotice("SALDO INSUFICIENTE",["Custo: "+fmt(price),"Disponível: "+fmt(S.money)],"Você precisa de saldo suficiente para concluir a contratação.");return false;}
+  try{if(typeof marketHistory==="function")marketHistory(p);}catch(e){p.pastClubs=p.pastClubs||[];}
+  p.o0=p.ovr;p.y0=S.week;
+  S.money=Number(S.money)-price;
+  S.roster.push(p);
+  try{if(typeof award==="function")award(p,"estreia");}catch(e){console.warn("Não foi possível registrar a conquista de estreia:",e);}
+  S.pros=S.pros.filter(x=>String(x.id)!==String(id));
+  S.log=p.n+" assinou com você. Agora é hora de valorizar o passe.";
+  save();
+  try{render();}catch(e){console.error("Falha ao atualizar a tela após a contratação:",e);}
+  talentNotice("JOGADOR CONTRATADO!",["⭐ Overall: "+p.ovr,"📈 Potencial: "+p.pot,"💰 Custo: "+fmt(price),"👥 Vagas: "+S.roster.length+"/"+MAXP],"O talento agora faz parte do elenco da sua agência.");
+  return true;
+ };
+ window.sign=window.signTalent;
+ sign=window.signTalent;
+ if(!window.__talentSignClickBound){
+  document.addEventListener("click",function(e){
+   const b=e.target&&e.target.closest?e.target.closest("[data-talent-sign]"):null;
+   if(!b)return;
+   e.preventDefault();e.stopPropagation();
+   if(typeof e.stopImmediatePropagation==="function")e.stopImmediatePropagation();
+   window.signTalent(b.getAttribute("data-talent-sign"));
+  },true);
+  window.__talentSignClickBound=true;
+ }
+ const previousWeeklyRanking=window.showWeeklyRanking;
+ window.showWeeklyRanking=function(rows,week){
+  const hadMatch=Array.isArray(rows)&&rows.some(x=>x.status==="jogou");
+  if(hadMatch)return previousWeeklyRanking(rows,week);
+  if(S&&Array.isArray(S.weeklyRankings)){
+   const last=S.weeklyRankings[S.weeklyRankings.length-1];
+   if(last&&Number(last.week)===Number(week))S.weeklyRankings.pop();
+  }
+  if(S&&S.pendingMonthlyFinance){
+   const pending=S.pendingMonthlyFinance;S.pendingMonthlyFinance=null;
+   if(typeof window.showMonthlyFinance==="function")window.showMonthlyFinance(pending.data,pending.month);
+   save();
+  }
+ };
+})();
+
 home();
 </script>
 </body>
