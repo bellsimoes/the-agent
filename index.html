@@ -2749,13 +2749,25 @@ home();
   }
  };
  newG=function(){
-  originalNewGame();
-  if(!S)return;
+  // A inicialização do jogo e a abertura da configuração são etapas independentes:
+  // mesmo que algum render intermediário falhe, tentamos exibir a configuração.
+  try{originalNewGame();}catch(err){console.error("Falha ao inicializar novo jogo:",err);}
+  if(!S){
+   try{S=load();}catch(err){console.error("Falha ao recuperar estado do novo jogo:",err);}
+  }
+  if(!S){console.error("Não foi possível criar o estado da carreira.");return;}
   S.ag=S.ag||{name:"Minha agência",c:0,e:0};
   S.agent=S.agent||{n:"Você",look:{s:1,h:0,c:1,k:6,b:0}};
+  S.agent.look=S.agent.look||{s:1,h:0,c:1,k:6,b:0};
   S.ag.setupDone=false;
-  save();
-  showAgencySetup();
+  try{save();}catch(err){console.error("Falha ao salvar configuração inicial:",err);}
+  try{showAgencySetup();}catch(err){
+   console.error("Falha ao desenhar configuração da agência:",err);
+   let pop=document.getElementById("agency-setup-pop");
+   if(!pop){pop=document.createElement("div");pop.id="agency-setup-pop";document.body.appendChild(pop);}
+   pop.hidden=false;pop.style.cssText="display:flex;position:fixed;inset:0;z-index:2147483647;background:#101827dd;align-items:center;justify-content:center;padding:16px";
+   pop.innerHTML='<div style="background:#fff;color:#14213a;border-radius:16px;padding:22px;width:min(100%,420px);max-height:90vh;overflow:auto"><h2>Configure sua agência</h2><label>Nome da agência</label><input id="agency-setup-name" value="Minha agência" maxlength="22" style="display:block;width:100%;padding:12px;margin:8px 0"><p>Escolha o emblema</p><div>'+EMB.map((e,i)=>'<button type="button" onclick="chooseAgencySetupEmblem('+i+')" style="font-size:24px;padding:8px">'+e+'</button>').join("")+'</div><p>Avatar do agente</p><button type="button" onclick="editSetupAvatar()">Personalizar avatar</button><button type="button" onclick="finishAgencySetup()" style="display:block;width:100%;margin-top:14px;padding:13px">Confirmar e começar</button></div>';
+  }
  };
  window.newG=newG;
  window.openAgencySetup=showAgencySetup;
