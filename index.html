@@ -2702,6 +2702,73 @@ home();
 })();
 
 
+
+
+/* Navegação de ligas por país: as competições só aparecem após selecionar um país. */
+(function(){
+ const countries=[["🇧🇷","Brasil"],["🇬🇧","Inglaterra"],["🇪🇸","Espanha"],["🇮🇹","Itália"],["🇩🇪","Alemanha"],["🇫🇷","França"],["🇦🇷","Argentina"],["🇵🇹","Portugal"],["🇯🇵","Japão"],["🇺🇾","Uruguai"],["🌍","Liga Continental"]];
+ window.__leagueCountry="";
+ window.__leagueDivision=1;
+ window.setLeagueCountry=function(flag){window.__leagueCountry=flag;window.__leagueDivision=1;render();};
+ window.setLeagueDivision=function(div){window.__leagueDivision=Number(div)||1;render();};
+ ligasTab=function(){
+  ensureLg();
+  const selected=window.__leagueCountry||"";
+  const buttons='<div class="country-grid">'+countries.map(([flag,name])=>'<button type="button" class="country-button '+(selected===flag?'active':'')+'" onclick="setLeagueCountry(\''+flag+'\')"><span>'+flag+'</span><b>'+name+'</b></button>').join("")+'</div>';
+  if(!selected)return '<div class="card leagues-country-card" style="grid-template-columns:1fr"><h2>🌍 Campeonatos</h2><p class="sub">Selecione um país para visualizar suas ligas.</p>'+buttons+'</div>';
+  if(selected==="🌍"){
+   const l=LGS.find(x=>x.n==="Liga Continental");
+   const rows=l?l.cl.slice().sort(cmp):[];
+   const table='<table class="lt"><tr><th>#</th><th>Clube</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Pts</th></tr>'+rows.map((c,i)=>{const x=S.lg[c]||{j:0,v:0,e:0,d:0,p:0};return '<tr><td>'+(i+1)+'</td><td>'+clubCell(c)+'</td><td>'+x.j+'</td><td>'+x.v+'</td><td>'+x.e+'</td><td>'+x.d+'</td><td>'+x.p+'</td></tr>';}).join("")+'</table>';
+   return '<div class="card leagues-country-card" style="grid-template-columns:1fr"><button class="country-back" onclick="setLeagueCountry(\'\')">← Todos os países</button>'+buttons+'<h2>🏆 Liga Continental</h2><p class="sub">Campeonato continental com os campeões nacionais.</p>'+table+'</div>';
+  }
+  const flag=selected,division=window.__leagueDivision||1;
+  const league=LGS.find(l=>l.f===flag&&Number(l.division||1)===division);
+  const countryName=(countries.find(x=>x[0]===flag)||[])[1]||"País";
+  const divisions='<div class="division-switch"><button class="'+(division===1?'active':'')+'" onclick="setLeagueDivision(1)">1ª divisão</button><button class="'+(division===2?'active':'')+'" onclick="setLeagueDivision(2)">2ª divisão</button></div>';
+  if(!league)return '<div class="card leagues-country-card" style="grid-template-columns:1fr"><button class="country-back" onclick="setLeagueCountry(\'\')">← Todos os países</button>'+buttons+'<h2>'+countryName+'</h2>'+divisions+'<p class="sub">Esta divisão ainda não está disponível.</p></div>';
+  const rows=league.cl.slice().sort(cmp);
+  const table='<table class="lt"><tr><th>#</th><th>Clube</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Pts</th></tr>'+rows.map((c,i)=>{const x=S.lg[c]||{j:0,v:0,e:0,d:0,p:0},n=(S.roster||[]).filter(p=>p.club===c).length;return '<tr class="'+(n?'me':'')+'"><td>'+(i+1)+'</td><td>'+clubCell(c)+(n?' 👤'+n:'')+'</td><td>'+x.j+'</td><td>'+x.v+'</td><td>'+x.e+'</td><td>'+x.d+'</td><td>'+x.p+'</td></tr>';}).join("")+'</table>';
+  return '<div class="card leagues-country-card" style="grid-template-columns:1fr"><button class="country-back" onclick="setLeagueCountry(\'\')">← Todos os países</button>'+buttons+'<h2>'+flag+' '+countryName+' · '+league.n+'</h2>'+divisions+'<div class="sub">'+(division===1?'1ª divisão · campeonato principal':'2ª divisão · disputa por acesso')+' · '+(S.lgG||0)+' de 26 rodadas</div>'+table+'<p class="sub">👤 = clientes da sua agência neste clube.</p></div>';
+ };
+ const style=document.createElement("style");
+ style.textContent='.country-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.country-button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:54px;padding:8px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;color:#14213a;font:600 13px var(--bd);cursor:pointer}.country-button span{font-size:20px}.country-button.active,.division-switch button.active{border-color:#d49b16;background:#fff2c2;box-shadow:0 0 0 1px #d49b16}.country-back{justify-self:start;border:0;background:transparent;color:#245a86;font-weight:700;padding:4px 0;cursor:pointer}.division-switch{display:flex;gap:8px;margin:12px 0}.division-switch button{flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#14213a;font-weight:700;cursor:pointer}@media(max-width:480px){.country-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}';
+ document.head.appendChild(style);
+})();
+
+
+/* Entrada única: os botões Novo jogo chamam diretamente startNewCareerSetup(). */
+
+/* Correção consolidada: aba Agência limpa e popups de avatar padronizadas. */
+(function(){
+ const previousAgencyTab=agencyTab;
+ agencyTab=function(){
+  let html=previousAgencyTab();
+  const mural=html.indexOf('<h3>Mural de transferências');
+  if(mural>=0) html=html.slice(mural);
+  return html;
+ };
+ const style=document.createElement("style");
+ style.textContent=`
+ #agency-setup-pop[hidden]{display:none!important}
+ #edit.avatar-editor-overlay{position:fixed!important;inset:0!important;z-index:2147483646!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:12px!important;overflow:hidden!important;text-align:left!important;background:rgba(5,17,33,.82)!important;backdrop-filter:blur(4px)!important}
+ #edit.avatar-editor-overlay:before{content:"";position:absolute;inset:10px;border:2px solid #35576b;pointer-events:none}
+ #edit .avatar-editor-card{width:min(100%,370px)!important;max-height:82dvh!important;overflow-y:auto!important;padding:14px!important;border-radius:16px!important;background:var(--card)!important;color:var(--text)!important;box-shadow:0 18px 50px #0008!important}
+ #edit .avatar-editor-card h2{font-size:22px!important;line-height:1.05!important;color:var(--text)!important;margin:0 0 8px!important}
+ #edit .avatar-editor-card h3{font-size:14px!important;margin:8px 0 4px!important;color:var(--text)!important}
+ #edit .avatar-editor-card .big-pic{width:92px!important;height:92px!important;border-radius:14px!important;margin:0 auto 6px!important;overflow:hidden!important}
+ #edit .avatar-editor-card input{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #b8c4da;border-radius:9px;background:#fff;color:#14213a}
+ #edit .avatar-editor-card .sw{width:28px!important;height:28px!important;margin:0 4px 5px 0!important}
+ #edit .avatar-editor-card .ch{font-size:12px!important;padding:6px 8px!important;margin:2px!important;min-height:34px!important}
+ #edit .avatar-editor-card .big{font-size:15px!important;min-height:40px!important;border-radius:10px!important}
+ #agency-setup-pop{z-index:1200}
+ #agency-identity-pop{z-index:1300}
+ `;
+ document.head.appendChild(style);
+})();
+
+</script>
+<script>
 /* Configuração inicial da identidade da agência após criar uma carreira nova. */
 (function(){
  const originalNewGame=newG;
@@ -2837,70 +2904,6 @@ home();
  css.textContent+=".ed{padding:12px!important}.ed .panel{max-width:360px!important;padding:14px!important;border-radius:18px!important}.ed .big-pic{width:112px;height:112px;margin-bottom:4px}.ed .panel h3{font-size:15px;margin:9px 0 5px}.ed .panel .ch{padding:7px 9px;font-size:12px}.ed .panel .sw{width:30px;height:30px;margin:0 4px 5px 0}";
  document.head.appendChild(css);
 })();
-
-/* Navegação de ligas por país: as competições só aparecem após selecionar um país. */
-(function(){
- const countries=[["🇧🇷","Brasil"],["🇬🇧","Inglaterra"],["🇪🇸","Espanha"],["🇮🇹","Itália"],["🇩🇪","Alemanha"],["🇫🇷","França"],["🇦🇷","Argentina"],["🇵🇹","Portugal"],["🇯🇵","Japão"],["🇺🇾","Uruguai"],["🌍","Liga Continental"]];
- window.__leagueCountry="";
- window.__leagueDivision=1;
- window.setLeagueCountry=function(flag){window.__leagueCountry=flag;window.__leagueDivision=1;render();};
- window.setLeagueDivision=function(div){window.__leagueDivision=Number(div)||1;render();};
- ligasTab=function(){
-  ensureLg();
-  const selected=window.__leagueCountry||"";
-  const buttons='<div class="country-grid">'+countries.map(([flag,name])=>'<button type="button" class="country-button '+(selected===flag?'active':'')+'" onclick="setLeagueCountry(\''+flag+'\')"><span>'+flag+'</span><b>'+name+'</b></button>').join("")+'</div>';
-  if(!selected)return '<div class="card leagues-country-card" style="grid-template-columns:1fr"><h2>🌍 Campeonatos</h2><p class="sub">Selecione um país para visualizar suas ligas.</p>'+buttons+'</div>';
-  if(selected==="🌍"){
-   const l=LGS.find(x=>x.n==="Liga Continental");
-   const rows=l?l.cl.slice().sort(cmp):[];
-   const table='<table class="lt"><tr><th>#</th><th>Clube</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Pts</th></tr>'+rows.map((c,i)=>{const x=S.lg[c]||{j:0,v:0,e:0,d:0,p:0};return '<tr><td>'+(i+1)+'</td><td>'+clubCell(c)+'</td><td>'+x.j+'</td><td>'+x.v+'</td><td>'+x.e+'</td><td>'+x.d+'</td><td>'+x.p+'</td></tr>';}).join("")+'</table>';
-   return '<div class="card leagues-country-card" style="grid-template-columns:1fr"><button class="country-back" onclick="setLeagueCountry(\'\')">← Todos os países</button>'+buttons+'<h2>🏆 Liga Continental</h2><p class="sub">Campeonato continental com os campeões nacionais.</p>'+table+'</div>';
-  }
-  const flag=selected,division=window.__leagueDivision||1;
-  const league=LGS.find(l=>l.f===flag&&Number(l.division||1)===division);
-  const countryName=(countries.find(x=>x[0]===flag)||[])[1]||"País";
-  const divisions='<div class="division-switch"><button class="'+(division===1?'active':'')+'" onclick="setLeagueDivision(1)">1ª divisão</button><button class="'+(division===2?'active':'')+'" onclick="setLeagueDivision(2)">2ª divisão</button></div>';
-  if(!league)return '<div class="card leagues-country-card" style="grid-template-columns:1fr"><button class="country-back" onclick="setLeagueCountry(\'\')">← Todos os países</button>'+buttons+'<h2>'+countryName+'</h2>'+divisions+'<p class="sub">Esta divisão ainda não está disponível.</p></div>';
-  const rows=league.cl.slice().sort(cmp);
-  const table='<table class="lt"><tr><th>#</th><th>Clube</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Pts</th></tr>'+rows.map((c,i)=>{const x=S.lg[c]||{j:0,v:0,e:0,d:0,p:0},n=(S.roster||[]).filter(p=>p.club===c).length;return '<tr class="'+(n?'me':'')+'"><td>'+(i+1)+'</td><td>'+clubCell(c)+(n?' 👤'+n:'')+'</td><td>'+x.j+'</td><td>'+x.v+'</td><td>'+x.e+'</td><td>'+x.d+'</td><td>'+x.p+'</td></tr>';}).join("")+'</table>';
-  return '<div class="card leagues-country-card" style="grid-template-columns:1fr"><button class="country-back" onclick="setLeagueCountry(\'\')">← Todos os países</button>'+buttons+'<h2>'+flag+' '+countryName+' · '+league.n+'</h2>'+divisions+'<div class="sub">'+(division===1?'1ª divisão · campeonato principal':'2ª divisão · disputa por acesso')+' · '+(S.lgG||0)+' de 26 rodadas</div>'+table+'<p class="sub">👤 = clientes da sua agência neste clube.</p></div>';
- };
- const style=document.createElement("style");
- style.textContent='.country-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.country-button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:54px;padding:8px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;color:#14213a;font:600 13px var(--bd);cursor:pointer}.country-button span{font-size:20px}.country-button.active,.division-switch button.active{border-color:#d49b16;background:#fff2c2;box-shadow:0 0 0 1px #d49b16}.country-back{justify-self:start;border:0;background:transparent;color:#245a86;font-weight:700;padding:4px 0;cursor:pointer}.division-switch{display:flex;gap:8px;margin:12px 0}.division-switch button{flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#14213a;font-weight:700;cursor:pointer}@media(max-width:480px){.country-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}';
- document.head.appendChild(style);
-})();
-
-
-/* Entrada única: os botões Novo jogo chamam diretamente startNewCareerSetup(). */
-
-/* Correção consolidada: aba Agência limpa e popups de avatar padronizadas. */
-(function(){
- const previousAgencyTab=agencyTab;
- agencyTab=function(){
-  let html=previousAgencyTab();
-  const mural=html.indexOf('<h3>Mural de transferências');
-  if(mural>=0) html=html.slice(mural);
-  return html;
- };
- const style=document.createElement("style");
- style.textContent=`
- #agency-setup-pop[hidden]{display:none!important}
- #edit.avatar-editor-overlay{position:fixed!important;inset:0!important;z-index:2147483646!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:12px!important;overflow:hidden!important;text-align:left!important;background:rgba(5,17,33,.82)!important;backdrop-filter:blur(4px)!important}
- #edit.avatar-editor-overlay:before{content:"";position:absolute;inset:10px;border:2px solid #35576b;pointer-events:none}
- #edit .avatar-editor-card{width:min(100%,370px)!important;max-height:82dvh!important;overflow-y:auto!important;padding:14px!important;border-radius:16px!important;background:var(--card)!important;color:var(--text)!important;box-shadow:0 18px 50px #0008!important}
- #edit .avatar-editor-card h2{font-size:22px!important;line-height:1.05!important;color:var(--text)!important;margin:0 0 8px!important}
- #edit .avatar-editor-card h3{font-size:14px!important;margin:8px 0 4px!important;color:var(--text)!important}
- #edit .avatar-editor-card .big-pic{width:92px!important;height:92px!important;border-radius:14px!important;margin:0 auto 6px!important;overflow:hidden!important}
- #edit .avatar-editor-card input{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #b8c4da;border-radius:9px;background:#fff;color:#14213a}
- #edit .avatar-editor-card .sw{width:28px!important;height:28px!important;margin:0 4px 5px 0!important}
- #edit .avatar-editor-card .ch{font-size:12px!important;padding:6px 8px!important;margin:2px!important;min-height:34px!important}
- #edit .avatar-editor-card .big{font-size:15px!important;min-height:40px!important;border-radius:10px!important}
- #agency-setup-pop{z-index:1200}
- #agency-identity-pop{z-index:1300}
- `;
- document.head.appendChild(style);
-})();
-
 </script>
 </body>
 </html>
