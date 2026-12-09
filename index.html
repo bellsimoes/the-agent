@@ -486,7 +486,7 @@ function render(){
  const brand=$("brand");if(brand){
   const look=S.agent&&S.agent.look?S.agent.look:{s:1,h:0,c:1,k:6,b:0};
   brand.innerHTML='<button type="button" class="brand-avatar-hit" aria-label="Alterar avatar do agente" onclick="openEdit(&quot;ag&quot;)"><span class="pic brand-agent-pic" style="width:48px;height:48px;border-radius:50%;background:'+(AGC[S.ag.c]||AGC[0])+'">'+avatar(look)+'</span></button>'+
-   '<div class="brand-identity"><button type="button" class="brand-name-hit" onclick="window.editAgencyIdentity()" aria-label="Alterar nome da agência"><span class="bn">'+(EMB[S.ag.e]||EMB[0])+' '+S.ag.name+'</span></button><small>'+(S.agent.n||"Você")+' · Ano '+yr()+'</small><small class="brand-level">'+'NÍVEL '+(lvl()+1)+' · '+LV[lvl()]+'</small></div><button class="ch home-shortcut" onclick="returnHome()" aria-label="Início" title="Início">🏠</button><small class="mode-label">'+(S.gender==="female"?"Futebol feminino":"Futebol masculino")+'</small>';
+   '<div class="brand-identity"><button type="button" class="brand-name-hit" onclick="window.editAgencyIdentity()" aria-label="Alterar nome da agência"><span class="bn">'+(EMB[S.ag.e]||EMB[0])+' '+S.ag.name+'</span></button><small>'+(S.agent.n||"Você")+' · Ano '+yr()+'</small><small class="brand-level">'+'NÍVEL '+(lvl()+1)+' · '+LV[lvl()]+'</small></div><button class="ch home-shortcut" onclick="returnHome()" aria-label="Início" title="Início">🏠</button>';
  }
  const next=$("next");if(next){next.textContent="Próxima semana";next.onclick=()=>confirmWeek();}
 }
@@ -3397,7 +3397,7 @@ home();
  const styleId="the-agent-compact-ui-v4";$(styleId)?.remove();
  const style=document.createElement("style");style.id=styleId;
  style.textContent=
-  "#app{zoom:.84!important;font-size:13px!important}"+
+  "#app{zoom:.78!important;font-size:12px!important}"+
   "#app .hud b{font-size:19px!important}"+
   "#app .tabs button{font-size:12px!important;padding:6px 1px!important;min-height:32px!important}"+
   "#app .card{padding:9px!important;gap:8px!important;margin:0 0 8px!important;border-radius:12px!important}"+
@@ -3412,6 +3412,72 @@ home();
   "#phone>.dock .big{font-size:13px!important;min-height:38px!important;padding:6px 8px!important;border-radius:9px!important}";
  document.head.appendChild(style);
 })();
+
+/* Ajustes finais de escala geral e abertura confiável do editor de avatar inicial. */
+(function(){
+ const byId=id=>document.getElementById(id);
+ const setup=()=>byId("agency-setup-pop"),editor=()=>byId("edit");
+ window.editSetupAvatar=function(){
+  const pop=setup(),ed=editor();
+  if(!pop||!ed||!S||!S.agent)return;
+  const name=byId("agency-setup-name");
+  window.__setupAgencyNameDraft=name?name.value:(window.__setupAgencyNameDraft||"");
+  try{
+   pop.hidden=true;E="ag";drawEdit();
+   if(ed.parentElement!==document.body)document.body.appendChild(ed);
+   ed.className="event-pop avatar-editor-overlay";ed.hidden=false;ed.removeAttribute("hidden");
+   ed.style.cssText="display:flex!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:2147483647!important;align-items:center!important;justify-content:center!important;padding:12px!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important";
+   const panel=ed.querySelector(".panel");if(!panel)throw new Error("Painel de personalização não foi criado.");
+   const done=panel.querySelector("button.big");if(!done)throw new Error("Botão Pronto não foi encontrado.");
+   done.textContent="Pronto";done.onclick=function(ev){if(ev)ev.preventDefault();window.finishSetupAvatar();};
+   window.__setupAvatarOpen=true;
+  }catch(err){
+   console.error("Falha ao abrir avatar na configuração inicial:",err);
+   ed.hidden=true;if(byId("phone")&&ed.parentElement!==byId("phone"))byId("phone").appendChild(ed);
+   pop.hidden=false;window.__setupAvatarOpen=false;
+  }
+ };
+ window.finishSetupAvatar=function(){
+  const ed=editor(),pop=setup(),input=byId("agency-setup-name");
+  if(input)window.__setupAgencyNameDraft=input.value;
+  if(ed){ed.hidden=true;ed.className="end ed";ed.removeAttribute("style");if(byId("phone")&&ed.parentElement!==byId("phone"))byId("phone").appendChild(ed);}
+  E=null;window.__setupAvatarOpen=false;
+  if(pop){pop.hidden=false;pop.removeAttribute("hidden");pop.style.setProperty("display","flex","important");pop.style.setProperty("z-index","2147483647","important");}
+  if(typeof window.redrawAgencySetup==="function")window.redrawAgencySetup();
+  const restored=byId("agency-setup-name");if(restored)restored.value=window.__setupAgencyNameDraft||"";
+ };
+ document.addEventListener("click",function(ev){
+  const btn=ev.target&&ev.target.closest&&ev.target.closest("#agency-setup-pop .agency-setup-agent-hit");
+  if(!btn)return;
+  ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();window.editSetupAvatar();
+ },true);
+ const styleId="the-agent-global-compact-v5";byId(styleId)?.remove();
+ const style=document.createElement("style");style.id=styleId;
+ style.textContent=
+  "#app{zoom:.78!important;font-size:12px!important}"+
+  "#app .hud div{padding:6px 3px!important}#app .hud b{font-size:17px!important}"+
+  "#app .brand{gap:7px!important;margin-bottom:7px!important}"+
+  "#app .brand-agent-pic,#app .brand-avatar-hit{width:42px!important;height:42px!important;flex-basis:42px!important}"+
+  "#app .brand-name-hit .bn{font-size:16px!important}#app .brand-identity>small{font-size:9px!important}"+
+  "#app .brand-identity .brand-level{font-size:9px!important;padding:2px 6px!important}"+
+  "#app .meta{height:6px!important;margin:7px 0!important}#app .goal{font-size:10px!important;margin:5px 0!important}"+
+  "#app .news{font-size:11px!important;padding:7px!important;margin:6px 0!important}"+
+  "#app .tabs{gap:3px!important;margin:7px 0!important}#app .tabs button{font-size:11px!important;min-height:28px!important;padding:4px 1px!important}"+
+  "#app .card{padding:8px!important;gap:6px!important;margin-bottom:6px!important}"+
+  "#app .card h2{font-size:15px!important}#app .card h3,#app h3{font-size:12px!important}"+
+  "#app .card p,#app .card small,#app .sub{font-size:10px!important;line-height:1.25!important}"+
+  "#app button.big,#app .row button,#app button.ch{font-size:11px!important;min-height:27px!important;padding:4px 6px!important}"+
+  "#app input,#app select{font-size:11px!important;min-height:27px!important;padding:5px!important}"+
+  "#phone>.dock{zoom:.78!important;padding:5px 8px!important}#phone>.dock .big{font-size:12px!important;min-height:34px!important;padding:5px 7px!important}"+
+  ".mode-label{display:none!important}"+
+  "#agency-setup-pop .agency-setup-card,#agency-identity-pop .agency-identity-card{zoom:.88!important;max-height:82dvh!important;padding:13px!important}"+
+  "#edit .panel,#fic .panel,#end .panel,#task-pop .panel{zoom:.88!important;max-height:86dvh!important;padding:13px!important}"+
+  "#edit{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important}"+
+  "#edit .panel h2{font-size:18px!important}#edit .panel h3{font-size:12px!important;margin:6px 0 3px!important}"+
+  "#edit .panel .sw{width:26px!important;height:26px!important}#edit .panel .ch{font-size:11px!important;min-height:28px!important;padding:4px 6px!important}";
+ document.head.appendChild(style);
+})();
+
 </script>
 </body>
 </html>
