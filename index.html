@@ -143,6 +143,20 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media(max-height:620px){#home .tutorial-wrap{padding-top:12px}#home .tutorial-title{margin-bottom:12px}#home .tutorial-title h1{font-size:34px}#home .tutorial-title p{font-size:12px}#home .tutorial-steps{gap:7px}#home .tutorial-bubble{padding:9px 11px}#home .tutorial-bubble p{font-size:11px}#home .tutorial-foot{margin-top:10px}}
 .club-cell{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;vertical-align:middle}.club-crest{width:25px;height:25px;flex:0 0 25px;object-fit:contain;vertical-align:middle}.lt td .club-crest{width:24px;height:24px;flex-basis:24px}@media(max-width:520px){.club-cell{gap:5px}.club-crest,.lt td .club-crest{width:21px;height:21px;flex-basis:21px}}
 </style>
+<style>
+/* Padronização das popups e correção de camadas. */
+#agency-setup-pop[hidden]{display:none!important}
+#edit.end.ed{position:fixed!important;inset:0!important;z-index:2147483646!important;align-items:center!important;justify-content:center!important;padding:14px!important;overflow:auto!important;background:rgba(5,17,33,.82)!important;backdrop-filter:blur(4px)}
+#edit.end.ed .panel{width:min(100%,380px)!important;max-width:380px!important;max-height:86dvh!important;overflow-y:auto!important;margin:auto!important;padding:16px!important;border-radius:16px!important;background:var(--card)!important;color:var(--text)!important;box-shadow:0 18px 60px #0005!important}
+#edit .big-pic{width:100px!important;height:100px!important;border-radius:14px!important}
+#edit .panel h2{font-size:21px!important;margin:3px 0 10px!important}
+#edit .panel h3{font-size:14px!important;margin:9px 0 5px!important}
+#edit .panel .ch{padding:7px 9px!important;font-size:12px!important}
+#edit .panel .sw{width:29px!important;height:29px!important}
+.brand-name-hit{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;color:inherit!important}
+.brand-name-hit .bn{font-size:19px!important;line-height:1.2!important;font-weight:800!important}
+.brand-identity>small{display:block!important}
+.brand-identity .brand-level{color:var(--gold)!important;font-weight:700!important}</style>
 </head>
 <body>
 <div id="phone">
@@ -469,7 +483,7 @@ function render(){
  const brand=$("brand");if(brand){
   const look=S.agent&&S.agent.look?S.agent.look:{s:1,h:0,c:1,k:6,b:0};
   brand.innerHTML='<button type="button" class="brand-avatar-hit" aria-label="Alterar avatar do agente" onclick="openEdit(&quot;ag&quot;)"><span class="pic brand-agent-pic" style="width:48px;height:48px;border-radius:50%;background:'+(AGC[S.ag.c]||AGC[0])+'">'+avatar(look)+'</span></button>'+
-   '<div class="brand-identity"><button type="button" class="brand-name-hit" onclick="editAgencyIdentity()" aria-label="Alterar nome e emblema da agência"><span class="bn">'+(EMB[S.ag.e]||EMB[0])+' '+S.ag.name+'</span></button><small>'+(S.agent.n||"Agente")+' · '+(S.agent.gender==="female"?"agente mulher":"agente homem")+' · '+LV[lvl()]+' · Ano '+yr()+'</small></div><button class="ch home-shortcut" onclick="returnHome()">⌂ início</button><small class="mode-label">'+(S.gender==="female"?"Futebol feminino":"Futebol masculino")+'</small>';
+   '<div class="brand-identity"><button type="button" class="brand-name-hit" onclick="window.editAgencyIdentity()" aria-label="Alterar nome da agência"><span class="bn">'+(EMB[S.ag.e]||EMB[0])+' '+S.ag.name+'</span></button><small>'+(S.agent.n||"Você")+' · Ano '+yr()+'</small><small class="brand-level">'+LV[lvl()]+'</small></div><button class="ch home-shortcut" onclick="returnHome()">⌂ início</button><small class="mode-label">'+(S.gender==="female"?"Futebol feminino":"Futebol masculino")+'</small>';
  }
  const next=$("next");if(next){next.textContent="Próxima semana";next.onclick=()=>confirmWeek();}
 }
@@ -505,8 +519,11 @@ function openFicha(id){
  box.insertAdjacentHTML("beforeend",'<h3>Carreira e finanças</h3>'+chart("Fortuna estimada",fmt(wealth),Math.max(1,wealth*1.4))+chart("Fãs / seguidores",fans.toLocaleString("pt-BR"),1000000)+'<div class="stg"><div class="stc"><b>'+happiness+'%</b><small>Felicidade no clube</small></div><div class="stc"><b>'+stats.g+'</b><small>Gols na carreira</small></div><div class="stc"><b>'+(p.pos==="GOL"?"Defesas": "Assistências")+'</b><small>'+ (p.pos==="GOL"?(stats.cs||0):stats.a)+'</small></div></div><h3>Evolução</h3><p class="sub">Overall atual: '+p.ovr+' · Valor de mercado: '+fmt(val(p))+'</p><div class="offer">O gráfico de evolução registra os marcos de valor, gols e assistências ao longo das temporadas.</div>');
 }
 function agencyTab(){
- const old=__oldAgencyTab(),at=old.indexOf('<h3>Mural de transferências');
- return at>=0?old.slice(at):'<h3>Mural de transferências</h3><small>Nenhuma venda ainda.</small>';
+ const sold=S.sold||[],ex=S.ex||[];
+ return '<div class="card" style="grid-template-columns:1fr"><h3>Mural de transferências ('+sold.length+')</h3>'+
+ (sold.length?sold.map(x=>'<div class="ach ok"><span>💰</span><div><b>'+x.n+'</b><br><small>'+x.club+' · '+fmt(x.fee)+' · '+(x.a||0)+' conquistas</small></div></div>').join(""):'<small>Nenhuma venda ainda.</small>')+
+ (ex.length?'<h3>Ex-clientes ('+ex.length+')</h3>'+ex.map(x=>'<div class="ach ok"><span>👋</span><div><b>'+x.n+'</b><br><small>'+x.club+' · '+(x.a||0)+' conquistas</small></div></div>').join(""):'')+
+ '<h3>Jogo</h3><small>O progresso é salvo automaticamente neste aparelho.</small><div style="margin-top:8px"><button class="ch" onclick="saveNow()">Salvar agora</button><button class="ch" onclick="home()">Menu inicial</button></div></div>';
 }
 const FACILITY_REP=[0,15,35,60,85],FACILITY_DESC={office:[["Sala compartilhada","Uma estação em espaço compartilhado."],["Escritório simples","Sala pequena com duas estações."],["Escritório profissional","Espaço próprio com recepção e reuniões."],["Sede moderna","Andar comercial com salas para a equipe."],["Sede de elite","Sede ampla para operações internacionais."]],home:[["Quarto alugado","Quarto simples em imóvel compartilhado."],["Apartamento simples","Apartamento de um quarto, compacto e funcional."],["Apartamento confortável","Apartamento de dois quartos com espaço de trabalho."],["Casa sobrado","Sobrado com dois quartos e uma vaga de garagem."],["Casa de alto padrão","Casa ampla, garagem para dois carros e lazer."]],car:[["Transporte por aplicativo","Deslocamentos por aplicativo e transporte público."],["Carro usado","Carro compacto para compromissos."],["Sedã confortável","Sedã próprio para viagens e reuniões."],["SUV premium","SUV confortável para viagens e eventos."],["Carro de luxo","Veículo de alto padrão."]],family:[["Vida independente","Rotina simples e independente."],["Conforto básico","Mais tranquilidade no dia a dia."],["Família estruturada","Mais espaço e estabilidade."],["Casa familiar","Rotina familiar confortável."],["Patrimônio consolidado","Estrutura familiar e patrimonial de alto padrão."]]};
 function facilityCard(k,n,emoji){const v=(S.facilities||{})[k]||0,d=FACILITY_DESC[k][v],need=FACILITY_REP[Math.min(v+1,4)],ok=(S.rep||0)>=need,cost=[.15,.4,.9,1.8][Math.min(3,v)],icons={office:["🏚️","🏢","🏬","🏙️","🏦"],home:["🛏️","🏠","🏡","🏘️","🏰"],car:["🚲","🚗","🚙","🏎️","🚘"],family:["👤","👥","👨‍👩‍👧","👨‍👩‍👧‍👦","🏡"]};return '<div class="ach ok"><span style="font-size:30px">'+icons[k][v]+'</span><div style="flex:1"><b>'+n+' · nível '+v+'/4</b><br><b>'+d[0]+'</b><br><small>'+d[1]+'</small><br>'+(v<4?'<small>'+(ok?'Disponível para evoluir.':'🔒 Reputação necessária: '+need+'/100 · atual '+Math.round(S.rep||0))+'</small><br><button class="ch" '+(ok?'':'disabled')+' onclick="upgradeFacility(\''+k+'\')">Melhorar · '+fmt(cost)+'</button>':'<small>Nível máximo alcançado.</small>')+'</div></div>'}
@@ -2790,7 +2807,7 @@ home();
   if(!S)return;const old=document.getElementById("agency-identity-pop");if(old)old.remove();
   const pop=document.createElement("div");pop.id="agency-identity-pop";pop.className="event-pop";
   pop.innerHTML='<div class="event-card agency-identity-card"><div class="event-kicker">IDENTIDADE DA AGÊNCIA</div><h2>Nome e emblema</h2><label class="agency-setup-label" for="agency-identity-name">Nome da agência</label><input id="agency-identity-name" class="agency-setup-input" maxlength="22" value="'+String(S.ag.name||"Minha agência").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")+'"><label class="agency-setup-label">Emblema</label><div class="agency-setup-emblems">'+EMB.map((e,i)=>'<button type="button" class="agency-setup-emblem'+(i===S.ag.e?" selected":"")+'" onclick="chooseAgencyIdentityEmblem('+i+')" aria-label="Emblema '+(i+1)+'">'+e+'</button>').join("")+'</div><div class="row" style="margin-top:14px"><button class="game-action secondary" onclick="closeAgencyIdentity()">Cancelar</button><button class="game-action primary" onclick="saveAgencyIdentity()">Salvar</button></div></div>';
-  document.body.appendChild(pop);
+  document.body.appendChild(pop);pop.style.cssText="display:flex!important;position:fixed!important;inset:0!important;z-index:2147483647!important;align-items:center!important;justify-content:center!important;padding:14px!important;background:rgba(5,17,33,.82)!important;backdrop-filter:blur(4px)";
  };
  window.closeAgencyIdentity=function(){const p=document.getElementById("agency-identity-pop");if(p)p.remove();};
  window.chooseAgencyIdentityEmblem=function(i){if(!S||!EMB[i])return;S.ag.e=i;document.querySelectorAll("#agency-identity-pop .agency-setup-emblem").forEach((b,n)=>b.classList.toggle("selected",n===i));};
@@ -2880,7 +2897,7 @@ home();
  };
  window.pickSetupEmblem=function(i){if(!S||!EMB[i])return;S.ag.e=i;showSetup();};
  window.editSetupAgentAvatar=function(){
-  const pop=document.getElementById(modalId);if(pop)pop.hidden=true;
+  const pop=document.getElementById(modalId);if(pop){pop.hidden=true;pop.style.setProperty("display","none","important");}
   window.__returnToAgencySetup=true;
   if(!window.__setupCloseWrapped){
    const oldClose=closeEdit;
