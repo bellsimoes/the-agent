@@ -2845,6 +2845,41 @@ home();
  document.head.appendChild(style);
 })();
 
+
+/* Proteção do botão Novo jogo contra sobrescritas legadas de newG(). */
+(function(){
+ window.newGameSetupClick=function(){
+  if(typeof window.startNewCareerSetup!=="function"){
+   console.error("A configuração inicial da agência não foi carregada.");
+   alert("Não foi possível abrir a configuração. Recarregue a página e tente novamente.");
+   return false;
+  }
+  try{window.startNewCareerSetup();}catch(err){
+   console.error("Falha ao iniciar nova carreira:",err);
+   alert("Ocorreu um erro ao iniciar a carreira. Recarregue a página e tente novamente.");
+  }
+  return false;
+ };
+ // Captura o clique antes de qualquer handler antigo associado ao botão.
+ document.addEventListener("click",function(ev){
+  const button=ev.target&&ev.target.closest?ev.target.closest("#start-new-career"):null;
+  if(!button)return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();
+  window.newGameSetupClick();
+ },true);
+ // Também cobre a tela inicial antiga, que pode ser renderizada por outro fluxo.
+ const homeEl=document.getElementById("home");
+ if(homeEl)homeEl.addEventListener("click",function(ev){
+  const button=ev.target&&ev.target.closest?ev.target.closest("#nj"):null;
+  if(!button)return;
+  ev.preventDefault();ev.stopPropagation();
+  if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();
+  window.newGameSetupClick();
+ },true);
+})();
+
 </script>
 </body>
 </html>
