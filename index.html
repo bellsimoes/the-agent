@@ -1887,6 +1887,32 @@ openFicha=function(id){
  document.head.appendChild(style);
 })();
 home();
+
+/* Reforço visual definitivo: identificação de talentos formados na base */
+(function(){
+ const previousAcademySeedCard=card;
+ card=function(p,mode){
+  let html=previousAcademySeedCard(p,mode);
+  if(mode!=="p"||!p||!S||!Array.isArray(S.pros)||!S.pros.some(x=>String(x.id)===String(p.id)))return html;
+  const academyHistory=Array.isArray(p.pastClubs)&&p.pastClubs.some(x=>x&&(x.isAcademy===true||x.academy||/categorias de base|base do clube|formação/i.test(String(x.club||""))));
+  const academyOrigin=!!(p.revealedBy||p.academy||p.formedInAcademy||p.academyClub||p.youthClub||academyHistory);
+  const isAcademyDeveloped=Number(p.age)<18||academyOrigin;
+  if(!isAcademyDeveloped||html.includes("talent-academy-seed"))return html;
+  const seed='<span class="talent-academy-seed" role="img" aria-label="Jogador formado nas categorias de base" title="Jogador formado nas categorias de base">🌱</span>';
+  const heading=html.match(/<h2\b[^>]*>[\s\S]*?<\/h2>/i);
+  if(heading){
+   const decorated=heading[0].replace(/<\/h2>$/i," "+seed+"</h2>");
+   html=html.replace(heading[0],decorated);
+  }else if(html.includes(p.n)){
+   html=html.replace(p.n,p.n+" "+seed);
+  }
+  return html;
+ };
+ const css=document.createElement("style");
+ css.textContent='.talent-academy-seed{display:inline-flex!important;align-items:center!important;justify-content:center!important;margin-left:5px!important;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif!important;font-size:1em!important;line-height:1!important;vertical-align:middle!important;filter:none!important;opacity:1!important;visibility:visible!important;position:relative!important;z-index:3!important}';
+ document.head.appendChild(css);
+})();
+
 </script>
 </body>
 </html>
