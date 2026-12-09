@@ -2218,7 +2218,7 @@ home();
   if(!S||!S.continentalChampionQueue||!S.continentalChampionQueue.length||document.getElementById("continental-champion-pop"))return;
   const event=S.continentalChampionQueue[0],d=document.createElement("div");
   d.id="continental-champion-pop";d.className="end";d.style.zIndex="80";
-  d.innerHTML='<div class="panel" style="max-width:370px;text-align:center;color:#14213a"><div style="font-size:54px">🏆</div><small style="letter-spacing:2px;color:#54708f">CONQUISTA INTERNACIONAL</small><h1 style="font-size:30px;color:#102b50">CAMPEÃO CONTINENTAL!</h1><p><b>'+event.club+'</b> venceu a Liga Continental na temporada '+event.season+' ('+event.score+').</p><p> '+event.players.map(n=>'<b>'+n+'</b>').join(", ")+' '+(event.players.length===1?"foi":"foram")+' campeão(ões) com o clube!</p><div class="offer">Vice-campeão: '+event.runnerUp+'</div><button class="big" onclick="window.__closeContinentalChampion()">Celebrar conquista</button></div>';
+  d.innerHTML='<div class="panel" style="max-width:370px;text-align:center;color:#14213a"><div style="font-size:54px">🏆</div><small style="letter-spacing:2px;color:#54708f">CONQUISTA INTERNACIONAL</small><h1 style="font-size:30px;color:#102b50">CAMPEÃO CONTINENTAL!</h1><p>'+clubCell(event.club)+' venceu a Liga Continental na temporada '+event.season+' ('+event.score+').</p><p> '+event.players.map(n=>'<b>'+n+'</b>').join(", ")+' '+(event.players.length===1?"foi":"foram")+' campeão(ões) com o clube!</p><div class="offer">Vice-campeão: '+event.runnerUp+'</div><button class="big" onclick="window.__closeContinentalChampion()">Celebrar conquista</button></div>';
   $("phone").appendChild(d);
  };
  window.__closeContinentalChampion=function(){
