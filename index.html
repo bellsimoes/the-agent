@@ -2260,7 +2260,7 @@ home();
  ];
  second.forEach(d=>{if(!LGS.some(l=>l.n===d.n))LGS.push({n:d.n,country:d.country,countryFlag:d.f,division:2,f:d.f,m:d.m,b:d.b,cl:d.cl.slice()});});
  second.flatMap(d=>d.cl).forEach(c=>{if(!CLUBS.includes(c))CLUBS.push(c);});
- if(typeof ensureLg==="function")ensureLg();
+ if(typeof ensureLg==="function"&&typeof S!=="undefined"&&S)ensureLg();
  const info=club=>{const l=LGS.find(x=>x.cl.includes(club));if(!l)return{club:club||"Sem clube",league:"Sem clube",country:"",flag:"⚽",division:null,label:"Sem divisão registrada"};return{club,league:l.n,country:l.country||"",flag:l.countryFlag||l.f||"⚽",division:l.division||1,label:l.division===2?"2ª divisão":"1ª divisão",strength:l.b||0,multiplier:l.m||1};};
  const divLabel=club=>info(club).label;
  const roleAt=(p,club)=>{
@@ -2371,7 +2371,7 @@ home();
  }
  const css=document.createElement("style");
  css.textContent='.division-two-heading{font:800 25px var(--hd);color:#ffd23f;margin:18px 2px 10px}.division-two-card{border:2px solid #d7e2f0}.club-decision-summary,.club-move-analysis{background:#eaf0f8;color:#18324f;border:1px solid #d3dfed;border-radius:12px;padding:10px;margin:8px 0 12px}.club-current-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #d5dfeb;font-size:12px}.club-current-line>span{color:#60728a}.club-current-line>b{text-align:right}.club-role-card{display:flex;flex-direction:column;gap:2px;padding:8px;margin:8px 0;background:#fff;border-radius:9px}.club-role-card small,.club-move-grid small{font-size:9px;letter-spacing:.07em;font-weight:900;color:#667991}.club-role-card b{font:800 20px var(--hd);color:#12345a}.club-role-card span,.club-decision-summary .sub{font-size:10px;color:#61718a}.club-move-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.club-move-grid>div{display:flex;flex-direction:column;gap:4px;min-width:0;background:#fff;padding:8px;border-radius:9px}.club-move-grid b{font-size:12px;overflow-wrap:anywhere}.club-move-grid span{font-size:10px;color:#64758c}.club-move-grid strong{font-size:12px;color:#12345a;margin-top:3px}.club-move-analysis>p{font-size:10px;color:#64758c;margin:8px 0 0}.division-transfer-history{margin-top:14px}.division-transfer-history .career-transfer-row{display:flex;flex-direction:column;gap:4px;padding:8px;margin:6px 0;background:#fff;border-radius:9px}.division-transfer-history .career-transfer-row span{font-size:10px;color:#64758c}#task-pop .club-move-analysis .club-cell{white-space:normal;justify-content:center}';
- document.head.appendChild(style);
+ document.head.appendChild(css);
  try{if(typeof render==="function")render();}catch(e){console.warn("Atualização visual das divisões:",e);}
 })();
 
@@ -3307,7 +3307,7 @@ home();
     second.n="Série B Brasileira";second.f="🇧🇷";second.country="Brasil";second.division=2;
   }
   CLUBS.splice(0,CLUBS.length,...LGS.flatMap(l=>l.cl));
-  if(typeof ensureLg==="function")ensureLg();
+  if(typeof ensureLg==="function"&&typeof S!=="undefined"&&S)ensureLg();
 
   /* Histórico de talentos: temporada é o ano da simulação; datas anteriores ao jogo ficam identificadas. */
   window.showTalentHistory=function(id){
@@ -3565,10 +3565,6 @@ home();
  document.head.appendChild(css);
 })();
 
-</script>
-</body>
-</html>
-
 
 /* Correção verificada: o HTML real do editor usa .avatar-editor-card, não .panel. */
 (function(){
@@ -3607,13 +3603,13 @@ home();
    if(!done)throw new Error("O botão Pronto não foi renderizado.");
    done.textContent="Pronto";
    done.onclick=function(ev){if(ev)ev.preventDefault();window.finishSetupAvatar();};
-   pop.hidden=true;
+   pop.hidden=true;pop.style.setProperty("display","none","important");
    window.__setupAvatarOpen=true;
   }catch(err){
    console.error("Falha ao abrir personalização inicial do agente:",err);
    ed.hidden=true;ed.className="end ed";ed.removeAttribute("style");
    if($("phone")&&ed.parentElement!==$("phone"))$("phone").appendChild(ed);
-   E=null;pop.hidden=false;window.__setupAvatarOpen=false;
+   E=null;pop.hidden=false;pop.style.setProperty("display","flex","important");window.__setupAvatarOpen=false;
   }
  };
 
@@ -3646,24 +3642,25 @@ home();
  $(styleId)?.remove();
  const css=document.createElement("style");css.id=styleId;
  css.textContent=
-  "#app{zoom:.72!important;font-size:11px!important;width:138.89%!important;height:138.89%!important;max-width:none!important}"+
-  "#app .brand{gap:6px!important;margin-bottom:6px!important}"+
-  "#app .brand-agent-pic,#app .brand-avatar-hit{width:38px!important;height:38px!important;flex-basis:38px!important}"+
-  "#app .brand-name-hit .bn{font-size:14px!important}"+
-  "#app .hud{gap:5px!important}#app .hud div{padding:5px 3px!important;border-radius:9px!important}#app .hud b{font-size:16px!important}#app .hud small{font-size:9px!important}"+
-  "#app .meta{height:5px!important;margin:6px 0 3px!important}#app .goal{font-size:9px!important}"+
-  "#app .news{font-size:10px!important;padding:7px 8px!important;margin:7px 0!important;border-left-width:3px!important}"+
-  "#app .tabs{gap:3px!important;margin:5px 0 8px!important}#app .tabs button{font-size:10px!important;padding:5px 2px!important;min-height:27px!important;border-radius:7px!important}"+
-  "#app .card{padding:7px!important;margin:0 0 6px!important;gap:7px!important;border-radius:11px!important;grid-template-columns:64px minmax(0,1fr)!important}"+
-  "#app .pic{width:64px!important;height:64px!important;border-radius:10px!important}"+
-  "#app h2{font-size:15px!important;line-height:1.1!important}#app h3{font-size:11px!important;margin:4px 0!important}"+
-  "#app .card p,#app .card small,#app .sub{font-size:9px!important;line-height:1.22!important}"+
-  "#app button.big,#app .row button,#app button.ch{font-size:9px!important;min-height:24px!important;padding:3px 5px!important;border-radius:7px!important}"+
-  "#app input,#app select{font-size:10px!important;min-height:24px!important;padding:4px!important}"+
-  "#phone>.dock{zoom:.72!important;width:138.89%!important;padding:4px 7px!important}#phone>.dock .big{font-size:10px!important;min-height:29px!important;padding:4px 6px!important}"+
   "#agency-setup-pop .agency-setup-card,#agency-identity-pop .agency-identity-card{zoom:.84!important;max-height:82dvh!important;padding:11px!important}"+
   "#edit.avatar-editor-overlay{position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;overflow:auto!important;align-items:center!important;justify-content:center!important;padding:12px!important}"+
   "#edit.avatar-editor-overlay .avatar-editor-card{box-sizing:border-box;width:min(92vw,370px)!important;max-height:84dvh!important;overflow-y:auto!important;margin:auto!important;padding:13px!important;border-radius:16px!important}"+
   "#edit.avatar-editor-overlay .avatar-done{width:100%!important;min-height:34px!important;margin-top:10px!important}";
  document.head.appendChild(css);
+ /* v7 · compactação mobile (só o que é grande; sem zoom no #app, sem width em %) */
+ const v7Id="the-agent-mobile-compact-v7";
+ $(v7Id)?.remove();
+ const v7=document.createElement("style");v7.id=v7Id;
+ v7.textContent=
+  "#home>div{zoom:.9}"+
+  ".event-pop>.event-card,.event-pop>.panel{zoom:.88}"+
+  "#agency-setup-pop .agency-setup-card,#agency-identity-pop .agency-identity-card{zoom:.9!important}"+
+  "#agency-setup-pop .agency-setup-agent b{color:#14213a!important}"+
+  "#edit.avatar-editor-overlay .avatar-editor-card{zoom:.88!important}"+
+  "#app .num{font-size:26px!important}"+
+  "#app .stats b{font-size:15px!important}";
+ document.head.appendChild(v7);
 })();
+</script>
+</body>
+</html>
