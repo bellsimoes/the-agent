@@ -3161,8 +3161,9 @@ home();
   /* Histórico de talentos: anos positivos e ordem recente para antiga. */
   function normalizePastCareer(p,newestFirst=true){
     if(!p||!Array.isArray(p.pastClubs))return [];
+    if(newestFirst)p.pastClubs.sort((a,b)=>(Number(b.season)||0)-(Number(a.season)||0));
     p.pastClubs.forEach(x=>{const n=Number(x.season);x.season=Number.isFinite(n)&&n>0?Math.floor(n):1;x.games=Math.max(0,Number(x.games)||0);x.goals=Math.max(0,Number(x.goals)||0);x.assists=Math.max(0,Number(x.assists)||0);x.rating=Number.isFinite(Number(x.rating))?Number(x.rating):6.5;});
-    if(newestFirst)p.pastClubs.sort((a,b)=>(Number(b.season)||1)-(Number(a.season)||1));return p.pastClubs;
+    return p.pastClubs;
   }
   const oldTalentHistory=window.showTalentHistory;
   window.showTalentHistory=function(id){const p=(S.pros||[]).find(x=>x.id===id);if(p)normalizePastCareer(p);if(typeof oldTalentHistory==="function")oldTalentHistory(id);};
