@@ -1756,36 +1756,41 @@ openFicha=function(id){
 })();
 
 
-/* Mercado de talentos: OVR inicial mais baixo e espaço real para evolução */
+/* Mercado de talentos: evolução do OVR condicionada à reputação da agência */
 (function(){
  const previousMk=mk;
+ const maxOverallForRep=rep=>{
+  const reputation=Math.max(0,Math.min(100,Number(rep)||0));
+  if(reputation>=50)return 74;
+  if(reputation>=35)return 69;
+  if(reputation>=25)return 59;
+  return 49;
+ };
  function balanceProspect(p){
-  if(!p||p.marketBalanceVersion===1)return p;
-  const age=Number(p.age)||18;
-  let overall=Number(p.ovr)||40;
-  // Corrige apenas talentos que já chegam com overall excessivamente alto.
-  if(overall>74)overall=72;
-  p.ovr=Math.max(38,Math.min(74,overall));
+  if(!p)return p;
+  const ceiling=maxOverallForRep(S&&S.rep);
+  const overall=Math.max(38,Math.min(74,Number(p.ovr)||40));
+  if(overall>ceiling)p.ovr=ceiling;
+  else p.ovr=overall;
   const oldPotential=Number(p.pot)||p.ovr+12;
   p.pot=Math.max(p.ovr+8,Math.min(94,Math.max(oldPotential,p.ovr+10)));
-  p.marketBalanceVersion=1;
+  p.marketBalanceVersion=2;
   return p;
  }
  mk=function(){
   const p=previousMk();
   const age=Number(p.age)||18;
   const reputation=Math.max(0,Math.min(100,Number(S&&S.rep)||0));
-  const repBoost=Math.floor(reputation/20); // até +5 pontos com a reputação
+  const repBoost=Math.floor(reputation/20);
   let min,max;
   if(age<18){min=38+repBoost;max=53+repBoost;}
   else if(age<24){min=41+repBoost;max=61+repBoost;}
   else{min=45+repBoost;max=66+repBoost;}
   let overall=R(min,max);
-  // Uma promessa acima da média aparece ocasionalmente, nunca pronta no auge.
   if(Math.random()<.07)overall+=R(3,6);
-  p.ovr=Math.min(74,overall);
+  p.ovr=Math.max(38,Math.min(maxOverallForRep(reputation),74,overall));
   p.pot=Math.min(94,p.ovr+R(age<20?12:9,age<20?25:21));
-  p.marketBalanceVersion=1;
+  p.marketBalanceVersion=2;
   return p;
  };
  const previousRender=render;
@@ -1793,16 +1798,29 @@ openFicha=function(id){
   let changed=false;
   if(S&&Array.isArray(S.pros)){
    S.pros.forEach(p=>{
-    const before=p&&p.marketBalanceVersion;
+    const before=p&&p.ovr;
     balanceProspect(p);
-    if(p&&before!==1)changed=true;
+    if(p&&before!==p.ovr)changed=true;
    });
    if(changed&&typeof save==="function")save();
   }
-  return previousRender();
+  const result=previousRender();
+  if(S&&T===1){
+   const list=$("list");
+   if(list){
+    const rep=Math.round(Number(S.rep)||0);
+    const notice=document.createElement("div");
+    notice.className="market-reputation-gate";
+    notice.innerHTML='<b>🔒 Reputação libera novos patamares</b><div>OVR 50+ · reputação 25+ &nbsp;|&nbsp; OVR 60+ · reputação 35+ &nbsp;|&nbsp; OVR 70+ · reputação 50+</div><small>Sua reputação atual: '+rep+'. Talentos acima do seu limite ainda não aparecem no mercado.</small>';
+    list.prepend(notice);
+   }
+  }
+  return result;
  };
+ const style=document.createElement("style");
+ style.textContent=".market-reputation-gate{margin:0 0 12px;padding:11px 12px;border-radius:12px;background:#edf3fa;border:1px solid #d6e2f0;color:#173454;font-size:10px;line-height:1.5}.market-reputation-gate b{display:block;font-size:11px;margin-bottom:5px}.market-reputation-gate small{display:block;color:#65758c;margin-top:5px}";
+ document.head.appendChild(style);
 })();
-
 home();
 </script>
 </body>
