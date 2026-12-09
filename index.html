@@ -2932,7 +2932,7 @@ home();
       '<div class="avatar-option"><h3>Camisa</h3><div class="avatar-options">'+swatches("k",KIT,l.k)+'</div></div>'+
       '<div class="avatar-option"><h3>Estampa</h3><div class="avatar-options">'+chips("p",PS,l.p)+'</div></div>'+
       '<div class="avatar-option"><h3>Número da camisa</h3><input class="avatar-name-input avatar-number-input" type="number" min="1" max="99" value="'+(l.n||"")+'" onchange="setLook(\'n\',Math.max(1,Math.min(99,+this.value||1)))"></div>'+
-      '<button type="button" class="big avatar-done" onclick="closeEdit()">Pronto</button></div>';
+      '<button type="button" class="big avatar-done" onclick="window.finishSetupAvatar()">Pronto</button></div>';
   };
 
   window.editSetupAvatar=function(){
@@ -3001,6 +3001,92 @@ home();
     '#brand .home-shortcut{display:grid!important;place-items:center!important;width:38px!important;height:38px!important;min-height:38px!important;padding:0!important;border:1px solid #ffffff55!important;border-radius:12px!important;background:linear-gradient(145deg,#fff,#e8eef8)!important;color:#17365c!important;font-size:19px!important;line-height:1!important;box-shadow:0 3px 10px #0003!important;cursor:pointer!important}'+
     '#brand .home-shortcut:hover{transform:translateY(-1px);box-shadow:0 5px 13px #0004!important}.agency-mural-start{margin-top:0!important}';
   document.head.appendChild(css);
+})();
+
+/* Fluxo único e explícito da configuração inicial: agência > avatar > agência > jogo. */
+(function(){
+  window.__setupAvatarOpen=false;
+  window.editSetupAvatar=function(){
+    const setup=document.getElementById("agency-setup-pop");
+    const editor=document.getElementById("edit");
+    if(!setup||!editor||!S||!S.agent) return;
+    try{
+      E="ag";
+      window.drawEdit();
+      editor.className="event-pop avatar-editor-overlay";
+      editor.hidden=false;
+      editor.style.cssText="display:flex!important;position:fixed!important;inset:0!important;z-index:2147483647!important;align-items:center!important;justify-content:center!important;pointer-events:auto!important";
+      if(!editor.querySelector(".avatar-editor-card")) throw new Error("Editor de avatar não carregou.");
+      window.__setupAvatarOpen=true;
+      setup.hidden=true;
+    }catch(err){
+      console.error("Não foi possível abrir a personalização do agente:",err);
+      editor.hidden=true;
+      setup.hidden=false;
+    }
+  };
+  window.finishSetupAvatar=function(){
+    const editor=document.getElementById("edit");
+    const setup=document.getElementById("agency-setup-pop");
+    if(editor){editor.hidden=true;editor.className="end ed";editor.removeAttribute("style");}
+    E=null;
+    window.__setupAvatarOpen=false;
+    if(setup){
+      setup.hidden=false;
+      setup.removeAttribute("aria-hidden");
+      setup.style.setProperty("display","flex","important");
+      setup.style.setProperty("z-index","2147483647","important");
+    }
+    if(window.redrawAgencySetup) window.redrawAgencySetup();
+  };
+  window.finishAgencySetup=function(){
+    if(!S||!S.ag||!S.agent) return;
+    const setup=document.getElementById("agency-setup-pop");
+    const editor=document.getElementById("edit");
+    const input=document.getElementById("agency-setup-name");
+    const name=(input&&input.value||"").replace(/[<>"&]/g,"").trim().slice(0,22);
+    if(name) S.ag.name=name;
+    S.agent.gender=GAME_AGENT_GENDER;
+    S.gender=GAME_GENDER;
+    S.ag.setupDone=true;
+    window.__setupAvatarOpen=false;
+    E=null;
+    if(editor){editor.hidden=true;editor.className="end ed";editor.removeAttribute("style");}
+    try{
+      clearSave();
+      __oldStart();
+      S.gender=GAME_GENDER;
+      S.agent.gender=GAME_AGENT_GENDER;
+      S.agent.look=S.agent.look||{s:1,h:0,c:1,k:6,b:0,e:0,m:1,a:0,p:0};
+      S.phase=1;S.staff=1;
+      S.facilities={office:0,home:0,car:0,family:0};
+      S.logo=S.logo||0;S.shares=[];S.history=[];
+      S.ag.setupDone=true;T=0;
+      save();
+      if(setup) setup.remove();
+      const homeEl=document.getElementById("home");
+      if(homeEl) homeEl.hidden=true;
+      if(editor) editor.hidden=true;
+      render();
+    }catch(err){
+      console.error("Erro ao iniciar a carreira:",err);
+      if(setup){
+        setup.hidden=false;
+        setup.innerHTML='<div class="event-card" style="max-width:380px"><h2>Não foi possível iniciar a carreira</h2><p>Suas configurações foram mantidas. Tente novamente.</p><button class="big" onclick="window.finishAgencySetup()">Tentar novamente</button></div>';
+      }
+    }
+  };
+  const redraw=window.redrawAgencySetup;
+  if(typeof redraw==="function"){
+    window.redrawAgencySetup=function(){
+      redraw();
+      const setup=document.getElementById("agency-setup-pop");
+      const avatarButton=setup&&setup.querySelector(".agency-setup-agent-hit");
+      if(avatarButton) avatarButton.setAttribute("onclick","window.editSetupAvatar()");
+      const startButton=setup&&setup.querySelector(".agency-setup-card > button.big");
+      if(startButton) startButton.setAttribute("onclick","window.finishAgencySetup()");
+    };
+  }
 })();
 </script>
 </body>
