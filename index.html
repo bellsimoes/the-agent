@@ -2418,3 +2418,237 @@ home();
 </script>
 </body>
 </html>
+
+/* Atualização Agente UP — transferências, notas, saúde, patrocínios e divisões */
+(function(){
+ const countryNames={"🇧🇷":"Brasil","🇬🇧":"Inglaterra","🇪🇸":"Espanha","🇮🇹":"Itália","🇩🇪":"Alemanha","🇫🇷":"França","🇦🇷":"Argentina","🇵🇹":"Portugal","🇯🇵":"Japão","🇺🇾":"Uruguai","🌍":"Continental"};
+ const secondDivisions=[
+  ["🇬🇧","Championship Inglesa",1.05,1,["Leeds United","Burnley","Sheffield United","Sunderland","West Bromwich Albion","Middlesbrough","Norwich City","Coventry City"]],
+  ["🇪🇸","Segunda Divisão Espanhola",.95,0,["Deportivo La Coruña","Granada","Málaga","Cádiz","Almería","Racing Santander","Sporting Gijón","Real Zaragoza"]],
+  ["🇮🇹","Serie B Italiana",.9,-1,["Palermo","Sampdoria","Spezia","Bari","Modena","Cesena","Empoli","Sassuolo"]],
+  ["🇩🇪","2. Bundesliga",.95,0,["Hamburgo","Schalke 04","Hertha Berlim","Hannover 96","Kaiserslautern","Fortuna Düsseldorf","Nürnberg","Karlsruher SC"]],
+  ["🇫🇷","Ligue 2 Francesa",.8,-2,["Paris FC","Metz","Lorient","Troyes","Caen","Guingamp","Bastia","Amiens"]],
+  ["🇦🇷","Primera Nacional Argentina",.65,-3,["Colón","Gimnasia de Mendoza","San Martín Tucumán","Chacarita Juniors","Quilmes","Atlanta","Ferro Carril Oeste","Nueva Chicago"]],
+  ["🇵🇹","Liga Portugal 2",.7,-2,["Marítimo","Académico de Viseu","Tondela","Leixões","Feirense","Paços de Ferreira","Penafiel","Oliveirense"]],
+  ["🇯🇵","J2 League",.65,-3,["Shimizu S-Pulse","V-Varen Nagasaki","Júbilo Iwata","JEF United Chiba","Vegalta Sendai","Oita Trinita","Montedio Yamagata","Mito HollyHock"]],
+  ["🇺🇾","Segunda Divisão Uruguaia",.6,-3,["Central Español","Plaza Colonia","Rentistas","Miramar Misiones","Albion","Cerrito","Atenas","Uruguay Montevideo"]]
+ ];
+ const brazilB=["Paysandu","Remo","Chapecoense","Criciúma","Operário-PR","Botafogo-SP","Amazonas FC","Athletic Club"];
+ const legacyBrazil=(LGS[0].cl||[]).slice();
+ const brazilMap={};legacyBrazil.forEach((c,i)=>brazilMap[c]=brazilB[i]||brazilB[0]);
+ LGS[0].n="Série B Brasileira";LGS[0].cl=brazilB;LGS[0].m=.7;LGS[0].b=-6;LGS[0].f="🇧🇷";LGS[0].division=2;LGS[0].country="Brasil";
+ LGS.forEach(l=>{if(l.n!=="Liga Continental"){l.division=l===LGS[0]?2:1;l.country=countryNames[l.f]||"Brasil";}});
+ secondDivisions.forEach(d=>{
+  if(!LGS.some(l=>l.n===d[1])){const league={n:d[1],f:d[0],m:d[2],b:d[3],division:2,country:countryNames[d[0]],cl:d[4]};LGS.push(league);}
+ });
+ LGS[1].division=1;LGS[1].country="Brasil";
+ const allClubs=LGS.flatMap(l=>l.cl);
+ CLUBS.splice(0,CLUBS.length,...allClubs);
+ function migrateOldBrazil(){
+  if(!S)return;
+  const migrate=c=>brazilMap[c]||c;
+  (S.roster||[]).forEach(p=>{if(p.club)p.club=migrate(p.club);(p.hist||[]).forEach(h=>{if(h.club)h.club=migrate(h.club);});(p.pastClubs||[]).forEach(h=>{if(h.club)h.club=migrate(h.club);});});
+  ["sold","ex","offers","titles","seasonHistory"].forEach(k=>(S[k]||[]).forEach(x=>{["club","c","champion","runnerUp"].forEach(key=>{if(typeof x[key]==="string")x[key]=migrate(x[key]);});}));
+  if(S.lg)Object.keys(brazilMap).forEach(old=>{const neo=brazilMap[old];if(S.lg[old]&&!S.lg[neo])S.lg[neo]=S.lg[old];});
+ }
+ const oldEnsure=ensureLg;
+ ensureLg=function(){migrateOldBrazil();oldEnsure();LGS.forEach(l=>l.cl.forEach(c=>{if(!S.lg[c])S.lg[c]={p:0,j:0,v:0,e:0,d:0,b:R(48,72)+l.b};}));};
+ function leagueOf(club){return (LGS||[]).find(l=>l.cl.includes(club));}
+ function flagOf(club){const l=leagueOf(club);return l?l.f:"🌍";}
+ function countryOf(club){const l=leagueOf(club);return l?(l.country||countryNames[l.f]||""):"País não identificado";}
+ function divisionOf(club){const l=leagueOf(club);return l?(l.division===2?"2ª divisão":"1ª divisão"):"Divisão não identificada";}
+ function clubCountryLine(club){return club?club+" · "+countryOf(club):"Sem clube";}
+ window.countryOfClub=countryOf;
+ window.divisionOfClub=divisionOf;
+
+ /* Nota média: gols e assistências passam a pesar de forma consistente. */
+ function ensureRatingBonus(p){
+  const s=p&&p.st;if(!s||!s.j)return;
+  const goals=Number(s.g)||0,assists=Number(s.a)||0;
+  const applied=p.ratingBonusApplied||{g:0,a:0};
+  const dg=Math.max(0,goals-(applied.g||0)),da=Math.max(0,assists-(applied.a||0));
+  if(dg||da)s.t=(Number(s.t)||0)+dg*.55+da*.4;
+  p.ratingBonusApplied={g:goals,a:assists};
+ }
+ function ratingAverage(p){if(!p||!p.st||!p.st.j)return null;ensureRatingBonus(p);return (p.st.t||0)/p.st.j;}
+ const oldPlayForRating=play;
+ play=function(p,msg){
+  const beforeG=p&&p.st?Number(p.st.g)||0:0,beforeA=p&&p.st?Number(p.st.a)||0:0;
+  oldPlayForRating(p,msg);
+  if(!p||!p.st||!p.st.j)return;
+  ensureRatingBonus(p);
+  const dg=(Number(p.st.g)||0)-beforeG,da=(Number(p.st.a)||0)-beforeA;
+  if(dg||da){
+   const bonus=dg*.55+da*.4,last=p.st.n&&p.st.n.length?p.st.n.length-1:-1;
+   if(last>=0)p.st.n[last]=Math.min(10,+(p.st.n[last]+bonus).toFixed(1));
+  }
+ };
+ const oldStatusForRating=status;
+ status=function(p){
+  const s=st(p),avg=ratingAverage(p);
+  if(p.inj>0)return '<div class="tag red">🩹 Lesionado · volta em '+p.inj+' semana(s)</div>';
+  return '<div class="tag">'+(s.j?dots(s.n)+" Nota "+(avg||0).toFixed(1)+" · "+s.g+" gols · "+s.a+" assistências":"Ainda não entrou em campo")+'</div>';
+ };
+ const oldStatBlockForRating=statBlock;
+ statBlock=function(p){
+  const s=st(p),f=form(p),avg=ratingAverage(p),gk=p.pos==="GOL";
+  const c=(l,v)=>'<div class="stc"><b>'+v+'</b><small>'+l+'</small></div>';
+  return (p.inj>0?'<div class="tag red" style="justify-content:center">🩹 Lesionado · volta em '+p.inj+' semana(s)</div>':'<div class="tag" style="justify-content:center">'+(s.n.length?dots(s.n)+" últimos jogos":"Ainda não entrou em campo")+'</div>')+
+   '<div class="stg">'+c("Jogos",s.j)+c("Nota média",avg==null?"–":avg.toFixed(1))+c("Forma",f?f.toFixed(1):"–")+c("Gols",s.g)+c(gk?"Sem sofrer gol":"Assistências",gk?s.cs:s.a)+c("Lesões",s.les)+'</div>';
+ };
+ const oldSeasonPopupRating=seasonPopup;
+ seasonPopup=function(){
+  const ps=(S.roster||[]).filter(p=>p.club),best=fn=>ps.slice().sort((a,b)=>fn(b)-fn(a))[0];
+  ps.forEach(ensureRatingBonus);
+  const ratingWinner=best(p=>ratingAverage(p)||0);
+  if(ratingWinner)ratingWinner.__ratingWinner=true;
+  oldSeasonPopupRating();
+  if(ratingWinner)delete ratingWinner.__ratingWinner;
+ };
+
+ /* País e bandeira nos cartões de clientes com vínculo ativo. */
+ const oldCardForFlag=card;
+ card=function(p,mode){
+  let html=oldCardForFlag(p,mode);
+  if(mode==="r"&&p.club){
+   const old=p.club;
+   html=html.replace(old+" · "+(p.sp?p.sp.b:""),old+" "+flagOf(old)+" · "+countryOf(old)+(p.sp?" · "+p.sp.b:""));
+   if(!html.includes(flagOf(old)))html=html.replace(old,old+" "+flagOf(old));
+  }
+  return html;
+ };
+
+ /* Transferências: origem/destino, país, divisão e contrato remanescente. */
+ const oldSellForCountries=sell;
+ sell=function(pid){
+  const p=S.roster.find(x=>x.id===pid),o=(S.offers||[]).find(x=>x.pid===pid);
+  if(!p||!o)return oldSellForCountries(pid);
+  const fromClub=p.club||"Sem clube",fromCountry=p.club?countryOf(p.club):(p.nat||"País de origem não informado"),fromDivision=p.club?divisionOf(p.club):"—";
+  const toClub=o.club,toCountry=countryOf(toClub),toDivision=divisionOf(toClub),remaining=Number(p.ct)||0;
+  const before=(S.sold||[]).length;
+  oldSellForCountries(pid);
+  if((S.sold||[]).length>before){
+   const record=S.sold[S.sold.length-1];record.fromClub=fromClub;record.fromCountry=fromCountry;record.toCountry=toCountry;record.fromDivision=fromDivision;record.toDivision=toDivision;
+   const h=(p.hist||[]).slice().reverse().find(x=>x.club===toClub);if(h){h.country=toCountry;h.division=toDivision;h.fromCountry=fromCountry;h.fromClub=fromClub;}
+   const pop=$("event-pop"),details=pop&&pop.querySelector(".event-details");
+   if(details){
+    details.insertAdjacentHTML("afterbegin",'<span>🏟️ Clube atual: <b>'+fromClub+'</b><br><small>'+fromCountry+(fromDivision!=="—"?" · "+fromDivision:"")+'</small></span><span>🌍 Clube destino: <b>'+toClub+'</b><br><small>'+toCountry+' · '+toDivision+'</small></span>');
+    details.insertAdjacentHTML("beforeend",'<span>📄 Contrato restante no clube anterior: <b>'+remaining+' semanas</b></span>');
+   }
+   save();
+  }
+ };
+ const oldPendingForCountries=showPending;
+ showPending=function(){
+  oldPendingForCountries();
+  const pop=$("task-pop");if(!pop||!S)return;
+  const kicker=pop.querySelector(".event-kicker")?.textContent||"";
+  if(!kicker.includes("TRANSFERÊNCIA"))return;
+  const name=pop.querySelector(".event-player b")?.textContent,p=(S.roster||[]).find(x=>x.n===name);
+  const o=p&&(S.offers||[]).find(x=>x.pid===p.id);if(!p||!o)return;
+  const details=pop.querySelector(".deal-lines")||pop.querySelector(".event-details");
+  const block='<div class="deal-lines transfer-country-lines">'+
+   '<div><b>Clube atual</b><span>'+clubCountryLine(p.club||"")+'</span><small>'+(p.club?divisionOf(p.club):"Sem vínculo")+' · Contrato restante: '+(p.ct||0)+' semanas</small></div>'+
+   '<div><b>Clube destino</b><span>'+o.club+' · '+countryOf(o.club)+'</span><small>'+divisionOf(o.club)+'</small></div></div>';
+  if(details&&!pop.querySelector(".transfer-country-lines"))details.insertAdjacentHTML("beforebegin",block);
+ };
+
+ /* Saúde: evolução percentual semanal e recuperação acelerada paga. */
+ const oldInjureForPopup=injure;
+ injure=function(p,msg,w,when){
+  const was=Number(p.inj)||0;
+  oldInjureForPopup(p,msg,w,when);
+  if(!p||Number(p.inj)<=0)return;
+  p.injWeeksTotal=Number(p.inj);
+  p.injWeeksRemaining=Number(p.inj);
+  p.injRecoveryPct=0;
+  p.injuredAtClub=p.club||"Sem clube";
+  p.injuryHistory=p.injuryHistory||[];
+  const last=p.injuryHistory[p.injuryHistory.length-1];
+  if(last){last.club=p.injuredAtClub;last.country=p.club?countryOf(p.club):(p.nat||"");last.duration=Number(p.inj);last.type=p.injType||last.name;}
+  const existing=document.getElementById("event-pop");if(existing)existing.remove();
+  const d=document.createElement("div");d.id="event-pop";d.className="event-pop";
+  d.innerHTML='<div class="event-card"><div class="event-kicker">DEPARTAMENTO MÉDICO</div><h2>LESÃO CONFIRMADA</h2><div class="event-player"><div class="event-avatar">'+avatar(p.look,p.sp,true)+'</div><div><b>'+p.n+'</b><div>'+(p.club||"Sem clube")+' · '+(p.club?countryOf(p.club):(p.nat||""))+'</div></div></div><div class="event-details"><span>🩹 Lesão: <b>'+(p.injType||"Lesão não especificada")+'</b></span><span>⏱️ Recuperação estimada: <b>'+p.inj+' semanas</b></span><span>🏟️ Clube: <b>'+(p.club||"Sem clube")+'</b></span><span>🌍 País: <b>'+(p.club?countryOf(p.club):(p.nat||"Não informado"))+'</b></span></div><p class="event-note">O atleta ficará indisponível durante o período de recuperação. A evolução será atualizada na aba Saúde.</p><button class="big" onclick="document.getElementById(\\'event-pop\\').remove()">Continuar</button></div>';
+  $("phone").appendChild(d);save();
+ };
+ const oldPlayForRecovery=play;
+ play=function(p,msg){
+  const before=Number(p&&p.inj)||0;
+  oldPlayForRecovery(p,msg);
+  if(!p||before<=0)return;
+  const after=Number(p.inj)||0;
+  p.injWeeksTotal=Math.max(1,Number(p.injWeeksTotal)||before);
+  p.injWeeksRemaining=after;
+  p.injRecoveryPct=after<=0?100:Math.max(0,Math.min(99,Math.round((p.injWeeksTotal-after)/p.injWeeksTotal*100)));
+  if(after<=0){p.injRecoveryPct=100;p.injWeeksRemaining=0;p.injType=null;}
+ };
+ window.accelerateRecovery=function(pid){
+  const p=(S.roster||[]).find(x=>x.id===pid);if(!p||!(p.inj>0))return;
+  const price=Math.max(.25,val(p)*.12),weeks=Math.max(1,Math.ceil((Number(p.inj)||1)*.25));
+  if(S.money<price){S.log="Caixa insuficiente. A recuperação acelerada custa "+fmt(price)+".";save();openFicha(pid);return;}
+  S.money-=price;p.inj=Math.max(0,p.inj-weeks);
+  p.injWeeksRemaining=p.inj;p.injRecoveryPct=p.inj<=0?100:Math.round((p.injWeeksTotal-p.inj)/Math.max(1,p.injWeeksTotal)*100);
+  if(p.inj<=0){p.injType=null;S.log=p.n+" concluiu a recuperação antecipadamente após investimento médico de "+fmt(price)+".";}
+  else S.log="Tratamento intensivo de "+p.n+" adiantou "+weeks+" semana(s) de recuperação. Custo: "+fmt(price)+".";
+  save();render();openFicha(pid);
+ };
+ function healthSection(p){
+  const total=Math.max(1,Number(p.injWeeksTotal)||Number(p.inj)||1),remaining=Math.max(0,Number(p.inj)||0);
+  const pct=remaining>0?Math.max(Number(p.injRecoveryPct)||0,Math.round((total-remaining)/total*100)):100;
+  const history=(p.injuryHistory||[]).slice().reverse();
+  return '<h3>Saúde do atleta</h3>'+(remaining>0?
+   '<div class="tag red">🩹 '+(p.injType||"Lesionado")+' · '+remaining+' semana(s) restantes</div><div class="profile-chart"><div><b>Recuperação</b><span>'+pct+'%</span></div><div class="meta"><i style="width:'+pct+'%"></i></div></div><p class="sub">Progresso atualizado a cada semana avançada.</p><div class="deal-lines"><div><b>Tempo estimado inicial</b><span>'+total+' semanas</span></div><div><b>Tempo restante</b><span>'+remaining+' semanas</span></div></div><button class="game-action primary" onclick="accelerateRecovery(\\''+p.id+'\\')">⚡ Acelerar recuperação · '+fmt(Math.max(.25,val(p)*.12))+'</button>'
+   :'<div class="tag">🟢 Atleta disponível para jogar · recuperação 100%</div>')+
+   '<h3>Histórico de lesões</h3>'+(history.length?history.map(x=>'<div class="ach ok"><span>🩹</span><div><b>'+(x.type||x.name||"Lesão")+'</b><br><small>'+(x.club||"Clube não informado")+' · '+(x.country||"País não informado")+' · '+(x.duration||0)+' semanas · temporada '+(x.year||1)+'</small></div></div>').join(""):'<p class="sub">Nenhuma lesão registrada na carreira deste atleta.</p>');
+ }
+ const oldFichaForHealth=openFicha;
+ openFicha=function(id){
+  oldFichaForHealth(id);
+  const p=(S.roster||[]).find(x=>x.id===id),box=$("fic")&&$("fic").querySelector(".panel");
+  if(!p||!box)return;
+  const tabs=box.querySelector(".profile-tabs"),personal=box.querySelector('[data-section="personal"]');
+  if(!tabs)return;
+  let button=tabs.querySelector('[data-key="health"]');
+  if(!button){button=document.createElement("button");button.className="profile-tab";button.dataset.key="health";button.textContent="🩺 Saúde";button.onclick=()=>profileSection(button,"health");}
+  const personalButton=tabs.querySelector('[data-key="personal"]');
+  if(personalButton)tabs.insertBefore(button,personalButton);else tabs.appendChild(button);
+  let section=box.querySelector('[data-section="health"]');
+  if(!section){section=document.createElement("section");section.className="profile-section";section.dataset.section="health";if(personal)box.insertBefore(section,personal);else box.appendChild(section);}
+  section.innerHTML=healthSection(p);section.hidden=true;
+  const active=box.querySelector(".profile-tab.active");
+  if(!active&&box.querySelector('[data-section="production"]'))box.querySelector('[data-section="production"]').hidden=false;
+ };
+
+ /* 3% de comissão adicional sobre o valor total do patrocínio fechado. */
+ const oldSponsorForCommission=sponsor;
+ sponsor=function(pid){
+  const p=(S.roster||[]).find(x=>x.id===pid),o=(S.spo||[]).find(x=>x.pid===pid);
+  if(!p||!o)return oldSponsorForCommission(pid);
+  const total=(Number(o.pay)||0)*(Number(o.wk)||0),commission=total*.03;
+  oldSponsorForCommission(pid);
+  if(p.sp){S.money+=commission;p.sp.agencyCommission=commission;p.sp.totalContractValue=total;S.log=(S.log||"")+" Comissão de 3% sobre o patrocínio: "+fmt(commission)+".";save();render();}
+ };
+
+ /* Página de ligas: país e divisão escolhidos no mesmo menu. */
+ const countryOptions=[["🇧🇷","Brasil"],["🇬🇧","Inglaterra"],["🇪🇸","Espanha"],["🇮🇹","Itália"],["🇩🇪","Alemanha"],["🇫🇷","França"],["🇦🇷","Argentina"],["🇵🇹","Portugal"],["🇯🇵","Japão"],["🇺🇾","Uruguai"]];
+ window.__leagueCountry=window.__leagueCountry||"🇧🇷";
+ window.__leagueDivision=window.__leagueDivision||1;
+ window.setLeagueCountry=function(v){window.__leagueCountry=v;render();};
+ window.setLeagueDivision=function(v){window.__leagueDivision=Number(v)||1;render();};
+ ligasTab=function(){
+  ensureLg();
+  const flag=window.__leagueCountry||"🇧🇷",division=Number(window.__leagueDivision)||1;
+  const league=LGS.find(l=>l.f===flag&&Number(l.division||1)===division);
+  const countryMenu='<label style="display:block;color:#dbe6f5;font-weight:700;margin:4px 0">País</label><select class="ch" style="width:100%;background:#f6f8fc;color:#14213a" onchange="setLeagueCountry(this.value)">'+countryOptions.map(x=>'<option value="'+x[0]+'" '+(flag===x[0]?"selected":"")+'>'+x[0]+' '+x[1]+'</option>').join("")+'</select>';
+  const divisionMenu='<label style="display:block;color:#dbe6f5;font-weight:700;margin:8px 0 4px">Campeonato</label><select class="ch" style="width:100%;background:#f6f8fc;color:#14213a" onchange="setLeagueDivision(this.value)"><option value="1" '+(division===1?"selected":"")+'>1ª divisão · principal</option><option value="2" '+(division===2?"selected":"")+'>2ª divisão · acesso</option></select>';
+  if(!league)return '<div class="card" style="grid-template-columns:1fr">'+countryMenu+divisionMenu+'<p class="sub">Liga ainda não disponível.</p></div>';
+  const teams=league.cl.slice().sort(cmp);
+  const table='<table class="lt"><tr><th>#</th><th>Clube</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Pts</th></tr>'+teams.map((c,i)=>{const x=S.lg[c]||{p:0,j:0,v:0,e:0,d:0},m=S.roster.filter(p=>p.club===c).length;return '<tr class="'+(m?"me":"")+'"><td>'+(i+1)+'</td><td>'+clubCell(c)+(m?" 👤"+m:"")+'</td><td>'+x.j+'</td><td>'+x.v+'</td><td>'+x.e+'</td><td>'+x.d+'</td><td>'+x.p+'</td></tr>';}).join("")+'</table>';
+  const continental=LGS.find(l=>l.n==="Liga Continental");
+  return '<div class="card" style="grid-template-columns:1fr"><h2>🌍 Ligas nacionais</h2>'+countryMenu+divisionMenu+'<h2 style="margin-top:12px">'+league.f+' '+league.n+'</h2><div class="sub">'+(division===1?"1ª divisão · campeonato principal":"2ª divisão · disputa por acesso")+' · '+(S.lgG||0)+' de 26 rodadas</div>'+table+'</div><div class="sub" style="color:#a9bad6">👤 = clientes da sua agência neste clube. A Liga Continental continua disponível na estrutura de campeonatos.</div>';
+ };
+ const css=document.createElement("style");
+ css.textContent='.transfer-country-lines{margin:8px 0 12px}.transfer-country-lines small{color:#66758b;font-size:11px}.profile-section .game-action{width:100%;margin:8px 0}.profile-chart .meta{background:#dce4ef}.profile-chart .meta i{background:linear-gradient(90deg,#2fb36d,#ffd23f)}';
+ document.head.appendChild(css);
+ if(S){ensureLg();save();}
+})();
