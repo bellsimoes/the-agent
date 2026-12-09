@@ -2196,19 +2196,19 @@ home();
   ensureLg();
   const domesticHtml=domestic().map(l=>{
    const t=l.cl.slice().sort(cmp);
-   return '<div class="card" style="grid-template-columns:1fr"><h2>'+l.n+'</h2><div class="sub">'+(S.lgG||0)+' de 26 rodadas</div><table class="lt"><tr><th>#</th><th>Clube</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Pts</th></tr>'+t.map((c,i)=>{const x=S.lg[c],m=S.roster.filter(p=>p.club===c).length;return '<tr class="'+(m?"me":"")+'"><td>'+(i+1)+'</td><td>'+c+(m?" 👤"+m:"")+'</td><td>'+x.j+'</td><td>'+x.v+'</td><td>'+x.e+'</td><td>'+x.d+'</td><td>'+x.p+'</td></tr>';}).join("")+'</table></div>';
+   return '<div class="card" style="grid-template-columns:1fr"><h2>'+l.n+'</h2><div class="sub">'+(S.lgG||0)+' de 26 rodadas</div><table class="lt"><tr><th>#</th><th>Clube</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Pts</th></tr>'+t.map((c,i)=>{const x=S.lg[c],m=S.roster.filter(p=>p.club===c).length;return '<tr class="'+(m?"me":"")+'"><td>'+(i+1)+'</td><td>'+clubCell(c)+(m?" 👤"+m:"")+'</td><td>'+x.j+'</td><td>'+x.v+'</td><td>'+x.e+'</td><td>'+x.d+'</td><td>'+x.p+'</td></tr>';}).join("")+'</table></div>';
   }).join("");
   const t=S.continental,last=(S.continentalHistory||[]).slice(-1)[0];
   let competition='<div class="card" style="grid-template-columns:1fr"><h2>🏆 Liga Continental</h2><p class="sub">Torneio com os campeões das 10 ligas nacionais. O Campeonato Regional não classifica. Dois grupos de cinco, com os dois melhores avançando às semifinais e depois à final.</p>';
   if(t){
    competition+='<div class="tag"><b>Temporada '+t.season+'</b> · '+(t.phase==="groups"?"Fase de grupos · rodada "+(t.round+1)+"/5":t.phase==="semifinals"?"Semifinais": "Final")+'</div>';
    if(t.groups)t.groups.forEach(g=>{
-    competition+='<h3>'+g.name+'</h3><table class="lt"><tr><th>#</th><th>Clube</th><th>J</th><th>Pts</th></tr>'+standings(g).map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x.club+'</td><td>'+x.j+'</td><td>'+x.pts+'</td></tr>').join("")+'</table>';
+    competition+='<h3>'+g.name+'</h3><table class="lt"><tr><th>#</th><th>Clube</th><th>J</th><th>Pts</th></tr>'+standings(g).map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+clubCell(x.club)+'</td><td>'+x.j+'</td><td>'+x.pts+'</td></tr>').join("")+'</table>';
    });
    if(t.semis&&t.semis.length)competition+='<h3>Semifinais</h3>'+t.semis.map(m=>'<div class="tag">'+clubCell(m.a)+' × '+clubCell(m.b)+(m.score?" · "+m.score:"")+'</div>').join("");
    if(t.final)competition+='<h3>Final</h3><div class="tag">'+clubCell(t.final.a)+' × '+clubCell(t.final.b)+'</div>';
   }else competition+='<div class="tag">Aguardando o encerramento das ligas nacionais para classificar os 10 campeões nacionais.</div>';
-  if(last)competition+='<div class="offer">Último campeão: <b>'+last.champion+'</b> · '+last.season+'</div>';
+  if(last)competition+='<div class="offer">Último campeão: '+clubCell(last.champion)+' · '+last.season+'</div>';
   competition+='</div>';
   return domesticHtml+competition+'<div class="sub" style="color:#a9bad6">👤 = quantos clientes seus jogam no clube</div>';
  };
