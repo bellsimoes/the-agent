@@ -1,10 +1,11 @@
-const CACHE_NAME = "the-agent-shell-v13";
+const CACHE_NAME = "the-agent-shell-v14";
 const APP_FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./logo-the-agent.svg", "./icon-app-180.png", "./icon-180.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     await cache.addAll(APP_FILES);
+    await self.skipWaiting();
   })());
 });
 
