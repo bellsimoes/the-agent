@@ -1755,6 +1755,54 @@ openFicha=function(id){
  document.head.appendChild(style);
 })();
 
+
+/* Mercado de talentos: OVR inicial mais baixo e espaço real para evolução */
+(function(){
+ const previousMk=mk;
+ function balanceProspect(p){
+  if(!p||p.marketBalanceVersion===1)return p;
+  const age=Number(p.age)||18;
+  let overall=Number(p.ovr)||40;
+  // Corrige apenas talentos que já chegam com overall excessivamente alto.
+  if(overall>74)overall=72;
+  p.ovr=Math.max(38,Math.min(74,overall));
+  const oldPotential=Number(p.pot)||p.ovr+12;
+  p.pot=Math.max(p.ovr+8,Math.min(94,Math.max(oldPotential,p.ovr+10)));
+  p.marketBalanceVersion=1;
+  return p;
+ }
+ mk=function(){
+  const p=previousMk();
+  const age=Number(p.age)||18;
+  const reputation=Math.max(0,Math.min(100,Number(S&&S.rep)||0));
+  const repBoost=Math.floor(reputation/20); // até +5 pontos com a reputação
+  let min,max;
+  if(age<18){min=38+repBoost;max=53+repBoost;}
+  else if(age<24){min=41+repBoost;max=61+repBoost;}
+  else{min=45+repBoost;max=66+repBoost;}
+  let overall=R(min,max);
+  // Uma promessa acima da média aparece ocasionalmente, nunca pronta no auge.
+  if(Math.random()<.07)overall+=R(3,6);
+  p.ovr=Math.min(74,overall);
+  p.pot=Math.min(94,p.ovr+R(age<20?12:9,age<20?25:21));
+  p.marketBalanceVersion=1;
+  return p;
+ };
+ const previousRender=render;
+ render=function(){
+  let changed=false;
+  if(S&&Array.isArray(S.pros)){
+   S.pros.forEach(p=>{
+    const before=p&&p.marketBalanceVersion;
+    balanceProspect(p);
+    if(p&&before!==1)changed=true;
+   });
+   if(changed&&typeof save==="function")save();
+  }
+  return previousRender();
+ };
+})();
+
 home();
 </script>
 </body>
