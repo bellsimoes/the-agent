@@ -261,7 +261,7 @@ function save(){if(!S||S.over)return false;try{localStorage.setItem("agentefc1",
 function clearSave(){try{localStorage.removeItem("agentefc1")}catch(e){}}
 function saveNow(){const ok=save();S.log=ok?"Jogo salvo neste aparelho.":"Não foi possível salvar neste navegador.";render()}
 function home(){const sv=load(),h=$("home");
- h.innerHTML=`<div><h1>The Agent</h1><p>Descubra talentos, negocie com os clubes e faça sua agência crescer ano após ano.</p>${sv?`<button class="big" onclick="cont()">Continuar · semana ${sv.week}, ${fmt(sv.money)}</button><button class="big" id="nj" style="margin-top:10px;background:#dfe6f2;color:#14213a" onclick="newG()">Novo jogo</button>`:`<button class="big" onclick="startNewCareerSetup()">Novo jogo</button>`}</div>`;h.hidden=false}
+ h.innerHTML=`<div><h1>The Agent</h1><p>Descubra talentos, negocie com os clubes e faça sua agência crescer ano após ano.</p>${sv?`<button class="big" onclick="cont()">Continuar · semana ${sv.week}, ${fmt(sv.money)}</button><button class="big" id="nj" style="margin-top:10px;background:#dfe6f2;color:#14213a" onclick="window.startNewCareerSetup()">Novo jogo</button>`:`<button class="big" onclick="window.startNewCareerSetup()">Novo jogo</button>`}</div>`;h.hidden=false}
 function cont(){S=load();ensureLg();$("home").hidden=true;$("end").hidden=true;T=0;render()}
 function newG(c){if(c){$("nj").textContent="Apagar o jogo salvo e começar de novo?";$("nj").setAttribute("onclick","newG()");return}
  S=load();clearSave();start();$("home").hidden=true}
@@ -453,7 +453,7 @@ function home(){
  <h2 style="margin:18px 0 8px">Quem será o agente?</h2>
  <div class="row"><button class="big" style="background:${GAME_AGENT_GENDER==="male"?"var(--gold)":"#dfe6f2"};color:#14213a" onclick="GAME_AGENT_GENDER='male';home()">👨🏽 agente homem</button>
  <button class="big" style="background:${GAME_AGENT_GENDER==="female"?"var(--gold)":"#dfe6f2"};color:#14213a" onclick="GAME_AGENT_GENDER='female';home()">👩🏽 agente mulher</button></div>
- <button id="start-new-career" type="button" class="big" style="margin-top:12px;position:relative;z-index:2147483001;pointer-events:auto" onclick="newG()">novo jogo</button>
+ <button id="start-new-career" type="button" class="big" style="margin-top:12px;position:relative;z-index:2147483001;pointer-events:auto" onclick="window.startNewCareerSetup()">novo jogo</button>
  ${sv&&!sv.over?`<button class="big" style="margin-top:10px;background:#dfe6f2;color:#14213a" onclick="cont()">continuar · semana ${sv.week}</button>`: ""}
  <button class="big" style="margin-top:10px;background:#ffffff18;color:#fff;border:1px solid #ffffff44" onclick="tutorial()">tutorial · como jogar</button>
  <p class="sub" style="margin-top:18px">Sua carreira é salva automaticamente neste navegador. Use Continuar para retomar de onde parou.</p></div>`;
@@ -2764,44 +2764,28 @@ home();
   }
  };
  window.startNewCareerSetup=function(){
-  // A primeira ação visível é abrir a camada de configuração, antes de inicializar/renderizar a carreira.
-  let firstCover=document.getElementById("agency-setup-pop");
-  if(!firstCover){firstCover=document.createElement("div");firstCover.id="agency-setup-pop";}
-  if(firstCover.parentElement!==document.body)document.body.appendChild(firstCover);
-  firstCover.className="event-pop";
-  firstCover.removeAttribute("hidden");
-  firstCover.setAttribute("role","dialog");
-  firstCover.setAttribute("aria-modal","true");
-  firstCover.style.cssText="display:flex!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:2147483647!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;background:radial-gradient(circle at 50% 10%,#16435b,#071a2b 75%)!important;align-items:center!important;justify-content:center!important;padding:16px!important";
-  firstCover.innerHTML='<div style="width:min(100%,420px);padding:28px 22px;border-radius:18px;background:#fff9df;color:#102b3b;text-align:center;box-shadow:0 18px 50px #0008"><div style="font-size:12px;font-weight:800;letter-spacing:1px">THE AGENT</div><h2 style="margin:12px 0 6px">Vamos montar sua agência</h2><p style="margin:0;color:#526174">Preparando sua nova carreira…</p></div>';
-  try{clearSave();}catch(err){console.error(err);}
-  S=null;
-  try{__oldStart();}catch(err){console.error("Erro no render inicial:",err);}
-  if(!S){
+  // Abre a configuração primeiro; a interface da carreira só é renderizada após a confirmação.
+  let pop=document.getElementById("agency-setup-pop");
+  if(!pop){pop=document.createElement("div");pop.id="agency-setup-pop";document.body.appendChild(pop);}
+  pop.className="event-pop";pop.hidden=false;pop.setAttribute("role","dialog");pop.setAttribute("aria-modal","true");
+  pop.style.cssText="display:flex!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:2147483647!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;background:radial-gradient(circle at 50% 10%,#16435b,#071a2b 75%)!important;align-items:center!important;justify-content:center!important;padding:16px!important";
+  pop.innerHTML='<div style="width:min(100%,420px);padding:28px 22px;border-radius:18px;background:#fff9df;color:#102b3b;text-align:center;box-shadow:0 18px 50px #0008"><div style="font-size:12px;font-weight:800;letter-spacing:1px">THE AGENT</div><h2 style="margin:12px 0 6px">Vamos montar sua agência</h2><p style="margin:0;color:#526174">Preparando sua nova carreira…</p></div>';
+  try{
+   clearSave();S=null;
    S={week:1,money:.5,rep:10,roster:[],pros:[],offers:[],spo:[],q:[],sold:[],ex:[],ren:[],dil:[],lg:lgInit(),lgG:0,conf:null,agent:{n:"Você",look:{s:1,h:0,c:1,k:6,b:0}},ag:{name:"Minha agência",c:0,e:0},log:"Você abriu a sua agência."};
+   for(let i=0;i<3;i++)S.pros.push(mk());
+   S.gender=GAME_GENDER;S.agent.gender=GAME_AGENT_GENDER;
+   S.agent.look.h=GAME_AGENT_GENDER==="female"?3:0;S.agent.look.b=0;
+   S.phase=1;S.staff=1;S.facilities={office:0,home:0,car:0,family:0};S.logo=0;S.shares=[];S.history=[];S.ag.setupDone=false;T=0;
+   save();
+   const h=document.getElementById("home");if(h)h.hidden=true;
+   const e=document.getElementById("end");if(e)e.hidden=true;
+   drawAgencySetup();
+  }catch(err){
+   console.error("Erro ao preparar nova carreira:",err);
+   pop.innerHTML='<div style="background:#fff;color:#14213a;border-radius:16px;padding:22px;width:min(100%,420px)"><h2>Não foi possível preparar a carreira</h2><p>Recarregue o jogo e tente novamente.</p><button class="big" onclick="location.reload()">Recarregar</button></div>';
   }
-  S.gender=GAME_GENDER;
-  S.agent=S.agent||{n:"Você",look:{s:1,h:0,c:1,k:6,b:0}};
-  S.agent.gender=GAME_AGENT_GENDER;
-  S.agent.look=S.agent.look||{s:1,h:0,c:1,k:6,b:0};
-  S.agent.look.h=GAME_AGENT_GENDER==="female"?3:0;S.agent.look.b=0;
-  S.phase=S.phase||1;S.staff=S.staff||1;
-  S.facilities=S.facilities||{office:0,home:0,car:0,family:0};
-  S.logo=S.logo||0;S.shares=S.shares||[];S.history=S.history||[];
-  S.ag=S.ag||{name:"Minha agência",c:0,e:0};S.ag.setupDone=false;
-  T=0;
-  try{save();}catch(err){console.error(err);}
-  const h=document.getElementById("home");if(h)h.hidden=true;
-  const e=document.getElementById("end");if(e)e.hidden=true;
-  try{render();}catch(err){console.error("Erro ao renderizar carreira:",err);}
-  try{showAgencySetup();}catch(err){
-   console.error("Erro ao abrir configuração:",err);
-   let pop=document.getElementById("agency-setup-pop");
-   if(!pop){pop=document.createElement("div");pop.id="agency-setup-pop";document.body.appendChild(pop);}
-   pop.hidden=false;pop.style.cssText="display:flex;position:fixed;inset:0;z-index:2147483647;background:#101827dd;align-items:center;justify-content:center;padding:16px";
-   pop.innerHTML='<div style="background:#fff;color:#14213a;border-radius:16px;padding:22px;width:min(100%,420px);max-height:90vh;overflow:auto"><h2>Configure sua agência</h2><label>Nome da agência</label><input id="agency-setup-name" value="Minha agência" maxlength="22" style="display:block;width:100%;padding:12px;margin:8px 0"><p>Escolha o emblema</p><div>'+EMB.map((e,i)=>'<button type="button" onclick="chooseAgencySetupEmblem('+i+')" style="font-size:24px;padding:8px">'+e+'</button>').join("")+'</div><p>Avatar do agente</p><button type="button" onclick="editSetupAvatar()">Personalizar avatar</button><button type="button" onclick="finishAgencySetup()" style="display:block;width:100%;margin-top:14px;padding:13px">Confirmar e começar</button></div>';
-  }
- };
+ }
  newG=function(){return window.startNewCareerSetup();};
  window.newG=newG;
  window.openAgencySetup=showAgencySetup;
@@ -2828,6 +2812,39 @@ home();
  `;
  document.head.appendChild(css);
 })();
+
+/* Navegação de ligas por país: as competições só aparecem após selecionar um país. */
+(function(){
+ const countries=[["🇧🇷","Brasil"],["🇬🇧","Inglaterra"],["🇪🇸","Espanha"],["🇮🇹","Itália"],["🇩🇪","Alemanha"],["🇫🇷","França"],["🇦🇷","Argentina"],["🇵🇹","Portugal"],["🇯🇵","Japão"],["🇺🇾","Uruguai"],["🌍","Liga Continental"]];
+ window.__leagueCountry=window.__leagueCountry||"";
+ window.__leagueDivision=Number(window.__leagueDivision)||1;
+ window.setLeagueCountry=function(flag){window.__leagueCountry=flag;window.__leagueDivision=1;render();};
+ window.setLeagueDivision=function(div){window.__leagueDivision=Number(div)||1;render();};
+ ligasTab=function(){
+  ensureLg();
+  const selected=window.__leagueCountry||"";
+  const buttons='<div class="country-grid">'+countries.map(([flag,name])=>'<button type="button" class="country-button '+(selected===flag?'active':'')+'" onclick="setLeagueCountry(\''+flag+'\')"><span>'+flag+'</span><b>'+name+'</b></button>').join("")+'</div>';
+  if(!selected)return '<div class="card leagues-country-card" style="grid-template-columns:1fr"><h2>🌍 Campeonatos</h2><p class="sub">Selecione um país para visualizar suas ligas.</p>'+buttons+'</div>';
+  if(selected==="🌍"){
+   const l=LGS.find(x=>x.n==="Liga Continental");
+   const rows=l?l.cl.slice().sort(cmp):[];
+   const table='<table class="lt"><tr><th>#</th><th>Clube</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Pts</th></tr>'+rows.map((c,i)=>{const x=S.lg[c]||{j:0,v:0,e:0,d:0,p:0};return '<tr><td>'+(i+1)+'</td><td>'+clubCell(c)+'</td><td>'+x.j+'</td><td>'+x.v+'</td><td>'+x.e+'</td><td>'+x.d+'</td><td>'+x.p+'</td></tr>';}).join("")+'</table>';
+   return '<div class="card leagues-country-card" style="grid-template-columns:1fr"><button class="country-back" onclick="setLeagueCountry(\'\')">← Todos os países</button>'+buttons+'<h2>🏆 Liga Continental</h2><p class="sub">Campeonato continental com os campeões nacionais.</p>'+table+'</div>';
+  }
+  const flag=selected,division=window.__leagueDivision||1;
+  const league=LGS.find(l=>l.f===flag&&Number(l.division||1)===division);
+  const countryName=(countries.find(x=>x[0]===flag)||[])[1]||"País";
+  const divisions='<div class="division-switch"><button class="'+(division===1?'active':'')+'" onclick="setLeagueDivision(1)">1ª divisão</button><button class="'+(division===2?'active':'')+'" onclick="setLeagueDivision(2)">2ª divisão</button></div>';
+  if(!league)return '<div class="card leagues-country-card" style="grid-template-columns:1fr"><button class="country-back" onclick="setLeagueCountry(\'\')">← Todos os países</button>'+buttons+'<h2>'+countryName+'</h2>'+divisions+'<p class="sub">Esta divisão ainda não está disponível.</p></div>';
+  const rows=league.cl.slice().sort(cmp);
+  const table='<table class="lt"><tr><th>#</th><th>Clube</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Pts</th></tr>'+rows.map((c,i)=>{const x=S.lg[c]||{j:0,v:0,e:0,d:0,p:0},n=(S.roster||[]).filter(p=>p.club===c).length;return '<tr class="'+(n?'me':'')+'"><td>'+(i+1)+'</td><td>'+clubCell(c)+(n?' 👤'+n:'')+'</td><td>'+x.j+'</td><td>'+x.v+'</td><td>'+x.e+'</td><td>'+x.d+'</td><td>'+x.p+'</td></tr>';}).join("")+'</table>';
+  return '<div class="card leagues-country-card" style="grid-template-columns:1fr"><button class="country-back" onclick="setLeagueCountry(\'\')">← Todos os países</button>'+buttons+'<h2>'+flag+' '+countryName+' · '+league.n+'</h2>'+divisions+'<div class="sub">'+(division===1?'1ª divisão · campeonato principal':'2ª divisão · disputa por acesso')+' · '+(S.lgG||0)+' de 26 rodadas</div>'+table+'<p class="sub">👤 = clientes da sua agência neste clube.</p></div>';
+ };
+ const style=document.createElement("style");
+ style.textContent='.country-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.country-button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:54px;padding:8px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;color:#14213a;font:600 13px var(--bd);cursor:pointer}.country-button span{font-size:20px}.country-button.active,.division-switch button.active{border-color:#d49b16;background:#fff2c2;box-shadow:0 0 0 1px #d49b16}.country-back{justify-self:start;border:0;background:transparent;color:#245a86;font-weight:700;padding:4px 0;cursor:pointer}.division-switch{display:flex;gap:8px;margin:12px 0}.division-switch button{flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#14213a;font-weight:700;cursor:pointer}@media(max-width:480px){.country-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}';
+ document.head.appendChild(style);
+})();
+
 </script>
 </body>
 </html>
