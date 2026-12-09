@@ -2943,7 +2943,7 @@ home();
       editor.style.setProperty("display","flex","important");
       editor.style.setProperty("z-index","2147483647","important");
       if(!editor.querySelector(".avatar-editor-card"))throw new Error("O editor não foi renderizado.");
-      setupAvatarReturn=true;
+      window.__agencyAvatarReturn=true;
       if(setup)setup.hidden=true;
     }catch(err){
       console.error("Falha ao abrir o editor do agente:",err);
@@ -2953,11 +2953,11 @@ home();
 
   const closeEditBase=closeEdit;
   closeEdit=function(){
-    if(setupAvatarReturn){
+    if(window.__agencyAvatarReturn){
       const editor=document.getElementById("edit");
       if(editor){editor.hidden=true;editor.className="end ed";}
       E=null;
-      setupAvatarReturn=false;
+      window.__agencyAvatarReturn=false;
       const setup=document.getElementById("agency-setup-pop");
       if(setup){setup.hidden=false;setup.removeAttribute("aria-hidden");}
       if(window.redrawAgencySetup)window.redrawAgencySetup();
