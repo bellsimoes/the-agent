@@ -2366,6 +2366,55 @@ home();
  try{if(typeof render==="function")render();}catch(e){console.warn("Atualização visual das divisões:",e);}
 })();
 
+
+/* Preservar países de origem e destino na popup de transferência concluída */
+(function(){
+ const previousSellWithTransferPopup=sell;
+ const countries={
+  "Série Nacional":["🇧🇷","Brasil"],"Campeonato Regional":["🇧🇷","Brasil"],
+  "Premier Inglesa":["🏴","Inglaterra"],"Liga Espanhola":["🇪🇸","Espanha"],
+  "Serie Italiana":["🇮🇹","Itália"],"Bundesliga Alemã":["🇩🇪","Alemanha"],
+  "Ligue Française":["🇫🇷","França"],"Liga Argentina":["🇦🇷","Argentina"],
+  "Liga Portuguesa":["🇵🇹","Portugal"],"Liga Japonesa":["🇯🇵","Japão"],
+  "Liga Uruguaia":["🇺🇾","Uruguai"],"Série B":["🇧🇷","Brasil"],
+  "Championship":["🏴","Inglaterra"],"Segunda División":["🇪🇸","Espanha"],
+  "Serie B":["🇮🇹","Itália"],"2. Bundesliga":["🇩🇪","Alemanha"],
+  "Ligue 2":["🇫🇷","França"],"Primera Nacional":["🇦🇷","Argentina"],
+  "Liga Portugal 2":["🇵🇹","Portugal"],"J2 League":["🇯🇵","Japão"],
+  "Segunda División Uruguaia":["🇺🇾","Uruguai"]
+ };
+ function countryFor(club){
+  const league=(LGS||[]).find(l=>(l.cl||[]).includes(club));
+  if(!league)return {flag:"🌍",name:"País não definido"};
+  const known=countries[league.n];
+  if(known)return {flag:known[0],name:known[1]};
+  if(league.country)return {flag:league.countryFlag||league.f||"🌍",name:league.country};
+  return {flag:"🌍",name:"País não definido"};
+ }
+ sell=function(id){
+  const player=(S.roster||[]).find(p=>p.id===id);
+  const offer=(S.offers||[]).find(o=>o.pid===id);
+  const origin=player&&player.club?countryFor(player.club):{flag:"🌍",name:"Sem clube"};
+  const destination=offer?countryFor(offer.club):{flag:"🌍",name:"País não definido"};
+  previousSellWithTransferPopup(id);
+  const pop=document.getElementById("event-pop");
+  const card=pop&&pop.querySelector(".event-card");
+  const kicker=card&&card.querySelector(".event-kicker");
+  if(!card||!kicker||!kicker.textContent.includes("ACORDO FECHADO"))return;
+  const details=card.querySelector(".event-details");
+  if(!details)return;
+  const old=details.querySelector(".transfer-country-completion");
+  if(old)old.remove();
+  const route=document.createElement("div");
+  route.className="transfer-country-completion";
+  route.innerHTML='<div><small>PAÍS ATUAL</small><b>'+origin.flag+' '+origin.name+'</b></div><span aria-hidden="true">›</span><div><small>PAÍS DA TRANSFERÊNCIA</small><b>'+destination.flag+' '+destination.name+'</b></div>';
+  details.insertAdjacentElement("afterend",route);
+ };
+ const style=document.createElement("style");
+ style.textContent='#event-pop .transfer-country-completion{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);align-items:center;gap:7px;margin:10px 0;padding:11px;border:1px solid #d9cda7;border-radius:11px;background:#fff8e5;text-align:center;color:#142b3b}#event-pop .transfer-country-completion>div{display:flex;flex-direction:column;gap:4px;min-width:0}#event-pop .transfer-country-completion small{font-size:8px;font-weight:900;letter-spacing:.07em;color:#718096}#event-pop .transfer-country-completion b{font-size:13px;overflow-wrap:anywhere}#event-pop .transfer-country-completion>span{font-size:23px;font-weight:900;color:#c08b14}';
+ document.head.appendChild(style);
+})();
+
 </script>
 </body>
 </html>
