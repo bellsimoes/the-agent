@@ -1965,6 +1965,106 @@ home();
  document.head.appendChild(style);
 })();
 
+
+/* Seleção nacional: relatório de desempenho e decisões de carreira */
+(function(){
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ function nationalFlag(p){const n=(NATS||[]).find(x=>x[1]===p.nat);return n?n[0]:(p.fl||"🌍");}
+ function simulateNationalCallup(p){
+  const matches=R(2,5), isKeeper=p.pos==="GOL";
+  const rating=Number((clamp((Number(p.ovr)||60)/10+(Math.random()-.45)*1.25,5.2,9.9)).toFixed(1));
+  let goals=0,assists=0,saves=0,cleanSheets=0;
+  if(isKeeper){saves=R(matches*2,matches*5);cleanSheets=R(0,matches);}
+  else{
+   const forward=p.pos==="ATA"||p.pos==="AV"||p.pos==="CA";
+   const goalChance=forward?.72:p.pos==="MAT"?.4:p.pos==="MEI"?.28:.08;
+   goals=Math.random()<goalChance?R(1,forward?3:2):0;
+   assists=Math.random()<(p.pos==="MAT"||p.pos==="MEI"||p.pos==="VOL"?.58:.3)?R(1,2):0;
+  }
+  const yellow=Math.random()<.35?1:0,red=Math.random()<.025?1:0;
+  const record={nation:p.nat||"Seleção nacional",flag:nationalFlag(p),season:typeof yr==="function"?yr():1,matches,goals,assists,rating,cleanSheets,saves,yellow,red};
+  p.nationalHistory=Array.isArray(p.nationalHistory)?p.nationalHistory:[];
+  p.nationalHistory.push(record);
+  p.nationalMatches=(p.nationalMatches||0)+matches;
+  p.nationalGoals=(p.nationalGoals||0)+goals;
+  p.nationalAssists=(p.nationalAssists||0)+assists;
+  p.nationalRatingTotal=(p.nationalRatingTotal||0)+rating*matches;
+  save();
+  return record;
+ }
+ function showNationalPerformance(p,rec){
+  const pop=document.createElement("div");pop.id="event-pop";pop.className="event-pop";
+  const details=["🏟️ Partidas disputadas: <b>"+rec.matches+"</b>","⭐ Nota média: <b>"+rec.rating.toFixed(1)+"</b>","⚽ Gols: <b>"+rec.goals+"</b>","🎯 Assistências: <b>"+rec.assists+"</b>"];
+  if(p.pos==="GOL")details.push("🧤 Defesas: <b>"+rec.saves+"</b>","🧱 Jogos sem sofrer gols: <b>"+rec.cleanSheets+"</b>");
+  details.push("🟨 Amarelos: <b>"+rec.yellow+"</b>","🟥 Vermelhos: <b>"+rec.red+"</b>");
+  pop.innerHTML='<div class="event-card national-performance"><div class="callup-flag">'+rec.flag+'</div><div class="event-kicker">FIM DA CONVOCAÇÃO</div><h2>DESEMPENHO NA SELEÇÃO</h2><div class="event-player"><div class="event-avatar">'+avatar(p.look,p.sp,p.inj)+'</div><div><b style="font-size:20px">'+p.n+'</b><div>'+rec.nation+' · Temporada '+rec.season+'</div></div></div><div class="event-details">'+details.map(x=>'<span>'+x+'</span>').join("")+'</div><p class="event-note">'+(rec.rating>=8.2?"Grande atuação! O jogador voltou valorizado da seleção.":rec.rating>=7?"Boa participação defendendo seu país.":"Uma convocação de aprendizado para o jogador.")+'</p><button class="big" onclick="document.getElementById(\'event-pop\').remove();window.__showCareerDecision&&window.__showCareerDecision()">Continuar</button></div>';
+  const old=document.getElementById("event-pop");if(old)old.remove();
+  $("phone").appendChild(pop);
+ }
+ const previousResolve=window.resolveCallup;
+ if(typeof previousResolve==="function"){
+  window.resolveCallup=function(id,accepted){
+   const p=(S.roster||[]).find(x=>x.id===id);
+   previousResolve(id,accepted);
+   if(p&&accepted){const rec=simulateNationalCallup(p);showNationalPerformance(p,rec);}
+   else if(!accepted){window.__showCareerDecision&&window.__showCareerDecision();}
+  };
+ }
+ function careerQueue(){S.careerDecisionQueue=Array.isArray(S.careerDecisionQueue)?S.careerDecisionQueue:[];return S.careerDecisionQueue;}
+ function showCareerDecision(){
+  if(!S||!careerQueue().length||document.getElementById("event-pop"))return;
+  const item=careerQueue()[0],p=(S.roster||[]).find(x=>x.id===item.pid);
+  if(!p){careerQueue().shift();return showCareerDecision();}
+  const isShirt=item.kind==="shirt";
+  const title=isShirt?"CAMISA EMBLEMÁTICA OFERECIDA!":"FAIXA DE CAPITÃO!";
+  const kicker=isShirt?"RECONHECIMENTO NO VESTIÁRIO":"LIDERANÇA RECONHECIDA";
+  const detail=isShirt?["👕 Numeração atual: <b>"+item.previous+"</b>","⭐ Nova numeração: <b>"+item.next+"</b>","🏟️ Clube: <b>"+p.club+"</b>"]:["🎽 Situação atual: <b>Sem faixa de capitão</b>","©️ Nova função: <b>Capitão do time</b>","🏟️ Clube: <b>"+p.club+"</b>"];
+  const pop=document.createElement("div");pop.id="event-pop";pop.className="event-pop";
+  pop.innerHTML='<div class="event-card career-choice"><div class="event-kicker">'+kicker+'</div><h2>'+title+'</h2><div class="event-player"><div class="event-avatar">'+avatar(p.look,p.sp,p.inj)+'</div><div><b style="font-size:20px">'+p.n+'</b><div>'+p.age+' anos · '+p.pos+' · '+p.ovr+' OVR</div></div></div><div class="event-details">'+detail.map(x=>'<span>'+x+'</span>').join("")+'</div><p class="event-note">'+(isShirt?"O treinador quer oferecer ao jogador uma numeração histórica do clube.":"O treinador acredita que o jogador está pronto para assumir a liderança do elenco.")+' Você aceita?</p><div class="callup-actions"><button class="big callup-yes" onclick="window.__resolveCareerDecision(true)">Aceitar</button><button class="big callup-no" onclick="window.__resolveCareerDecision(false)">Recusar</button></div></div>';
+  $("phone").appendChild(pop);
+ }
+ window.__showCareerDecision=showCareerDecision;
+ window.__resolveCareerDecision=function(accepted){
+  const item=careerQueue().shift(),p=item&&(S.roster||[]).find(x=>x.id===item.pid);
+  if(p&&item.kind==="shirt"){
+   if(accepted)p.shirtNumber=item.next;
+   p.emblematicShirtAwarded=true;p.emblematicShirtDeclined=!accepted;
+   S.log=accepted?p.n+" aceitou vestir a camisa "+item.next+" do "+p.club+".":p.n+" recusou a camisa emblemática oferecida pelo "+p.club+".";
+  }else if(p&&item.kind==="captain"){
+   p.captaincyAwarded=true;p.captaincyDeclined=!accepted;
+   S.log=accepted?p.n+" aceitou ser capitão do "+p.club+".":p.n+" recusou a faixa de capitão do "+p.club+".";
+  }
+  save();const pop=document.getElementById("event-pop");if(pop)pop.remove();render();showCareerDecision();
+ };
+ const previousWeek=processWeek;
+ processWeek=function(){
+  const before=new Map((S.roster||[]).map(p=>[p.id,{shirt:p.shirtNumber,shirtAwarded:!!p.emblematicShirtAwarded,captain:!!p.captaincyAwarded}]));
+  previousWeek();
+  if(!S||S.over)return;
+  const q=careerQueue();
+  (S.roster||[]).forEach(p=>{
+   const old=before.get(p.id);if(!old)return;
+   if(p.emblematicShirtAwarded&&!old.shirtAwarded){
+    const next=p.shirtNumber,previous=old.shirt==null?"Sem número registrado":old.shirt;
+    if(old.shirt==null)delete p.shirtNumber;else p.shirtNumber=old.shirt;
+    p.emblematicShirtAwarded=false;
+    if(!q.some(x=>x.pid===p.id&&x.kind==="shirt"))q.push({pid:p.id,kind:"shirt",previous,next});
+   }
+   if(p.captaincyAwarded&&!old.captain){
+    p.captaincyAwarded=false;
+    if(!q.some(x=>x.pid===p.id&&x.kind==="captain"))q.push({pid:p.id,kind:"captain"});
+   }
+  });
+  if(q.length){
+   const current=document.getElementById("event-pop");
+   if(!current||!current.querySelector(".callup-card")){if(current)current.remove();showCareerDecision();}
+   save();
+  }
+ };
+ const style=document.createElement("style");
+ style.textContent='.national-performance .event-details,.career-choice .event-details{display:grid;grid-template-columns:1fr 1fr;gap:8px}.national-performance .event-details span,.career-choice .event-details span{padding:8px;border-radius:9px;background:#f1f5fa;color:#18324f;font-size:12px}.national-performance .event-player,.career-choice .event-player{text-align:left}';
+ document.head.appendChild(style);
+})();
 </script>
 </body>
 </html>
