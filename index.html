@@ -2274,7 +2274,7 @@ home();
  };
  const previousOffer=mkOffer;
  mkOffer=function(p){
-  const eligible=LGS.filter(l=>l.n!=="Liga Continental"&&Number(p.ovr)>=40+(l.b||0)*2.5);
+  const eligible=LGS.filter(l=>l.n!=="Liga Continental"&&l.n!=="Campeonato Regional"&&Number(p.ovr)>=40+(l.b||0)*2.5);
   const pool=eligible.flatMap(l=>l.cl).filter(c=>c!==p.club);
   const club=pool.length?P(pool):P(CLUBS.filter(c=>c!==p.club));
   const fee=val(p)*(.8+Math.random()*.5)*(info(club).multiplier||1);
