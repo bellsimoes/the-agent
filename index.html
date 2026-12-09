@@ -1563,6 +1563,30 @@ openFicha=function(id){
 })();
 
 
+
+/* Correção definitiva: botão Assinar com ação direta e validação por popup */
+(function(){
+ const cardBeforeDirectSign=card;
+ card=function(p,mode){
+  let html=cardBeforeDirectSign(p,mode);
+  if(mode!=="p"||!p||p.id==null)return html;
+  const id=String(p.id).replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+  let changed=false;
+  html=html.replace(/<button\b([^>]*)>([^<]*Assinar[^<]*)<\/button>/gi,function(full,attrs,label){
+   changed=true;
+   attrs=attrs.replace(/\sdisabled(?:=(".*?"|'.*?'|[^\s>]+))?/gi,"")
+              .replace(/\sdata-talent-sign=(".*?"|'.*?')/gi,"")
+              .replace(/\sonclick=(".*?"|'.*?')/gi,"");
+   return '<button type="button" class="b1 talent-sign-btn" data-talent-sign="'+id+'" onclick="window.signTalent(\''+id+'\')">'+label+'</button>';
+  });
+  if(!changed)console.warn("Botão Assinar não localizado no card do talento:",p.id);
+  return html;
+ };
+ window.signTalent=window.signTalent||window.sign;
+ window.sign=window.signTalent;
+ sign=window.signTalent;
+})();
+
 /* Correção final: contratação de talentos por clique delegado + ranking só em semanas com jogos */
 (function(){
  const previousTalentCard=card;
