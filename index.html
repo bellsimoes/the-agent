@@ -1700,61 +1700,115 @@ openFicha=function(id){
  document.head.appendChild(css);
 })();
 
-/* Aba Saúde na ficha do atleta */
+/* Aba Saúde: navegação visível e histórico completo de lesões */
 (function(){
- const previousHealthOrder=openFicha;
+ const previousHealthFicha=openFicha;
+ const previousInjureHealth=injure;
+ const previousProcessHealth=processWeek;
+ function currentRecord(p){
+  const list=Array.isArray(p.injuryHistory)?p.injuryHistory:[];
+  for(let i=list.length-1;i>=0;i--)if(list[i]&&!list[i].endWeek)return list[i];
+  return null;
+ }
+ injure=function(p,msg,w,when){
+  const before=(p.injuryHistory||[]).length;
+  previousInjureHealth(p,msg,w,when);
+  p.injuryHistory=Array.isArray(p.injuryHistory)?p.injuryHistory:[];
+  let item=p.injuryHistory[before]||currentRecord(p);
+  if(!item){
+   item={name:p.injType||"Lesão",duration:Number(w)||0,week:S&&S.week||0,year:typeof yr==="function"?yr():1,context:when||"durante a temporada"};
+   p.injuryHistory.push(item);
+  }
+  item.name=item.name||p.injType||"Lesão";
+  item.duration=Number(item.duration)||Number(w)||0;
+  item.week=Number(item.week)||Number(S&&S.week)||0;
+  item.year=Number(item.year)|| (typeof yr==="function"?yr():1);
+  item.startWeek=item.startWeek||item.week;
+  item.startYear=item.startYear||item.year;
+  item.startLabel=item.startLabel||("Temporada "+item.startYear+" · semana "+item.startWeek);
+  item.context=item.context||when||"durante a temporada";
+  item.weeksMissed=Number(item.weeksMissed)||0;
+  item.endWeek=null;
+  item.endYear=null;
+  item.status="em recuperação";
+ };
+ processWeek=function(){
+  const beforeWeek=Number(S&&S.week)||0;
+  const injuredBefore=(S&&S.roster||[]).filter(p=>Number(p.inj)>0).map(p=>p.id);
+  previousProcessHealth();
+  if(!S||!Array.isArray(S.roster))return;
+  S.roster.forEach(p=>{
+   const item=currentRecord(p);
+   if(!item)return;
+   if(injuredBefore.includes(p.id)){
+    item.weeksMissed=Number(item.weeksMissed||0)+1;
+    item.lastCountedWeek=beforeWeek;
+   }
+   if(Number(p.inj)<=0){
+    item.endWeek=Number(S.week)||beforeWeek+1;
+    item.endYear=typeof yr==="function"?yr():item.startYear;
+    item.status="recuperado";
+    item.actualDuration=Number(item.weeksMissed)||Number(item.duration)||0;
+   }
+  });
+  save();
+ };
  openFicha=function(id){
-  previousHealthOrder(id);
+  previousHealthFicha(id);
   const root=$("fic"),box=root&&root.querySelector(".panel");
-  if(!box)return;
+  const p=(S&&S.roster||[]).find(x=>String(x.id)===String(id));
+  if(!p||!box)return;
   const tabs=box.querySelector(".profile-tabs");
   if(!tabs)return;
-  const p=(S.roster||[]).find(x=>x.id===id);
-  if(!p)return;
+  const old=box.querySelector('[data-section="health"]');
+  if(old)old.remove();
   const history=Array.isArray(p.injuryHistory)?p.injuryHistory:[];
-  const current=Number(p.inj)>0;
-  const totalWeeks=history.reduce((sum,item)=>sum+Math.max(0,Number(item.duration)||0),0);
-  const currentName=p.injType||"Lesão";
-  const hasCurrent=history.some(item=>(item.name||"")===currentName);
-  const status=current
+  const active=Number(p.inj)>0;
+  const healthPercent=active?0:100;
+  const totalWeeks=history.reduce((sum,x)=>sum+Math.max(0,Number(x.actualDuration)||Number(x.weeksMissed)||Number(x.duration)||0),0);
+  const status=active
    ?'<span class="health-status injured">🩹 Em recuperação</span>'
    :'<span class="health-status fit">✓ Apto para jogar</span>';
-  const historyRows=history.slice().reverse().map(item=>
-   '<div class="health-injury"><div class="health-injury-title"><b>🩹 '+(item.name||"Lesão")+'</b><span>'+(item.duration||0)+' sem.</span></div><small>Temporada '+(item.year||1)+' · semana '+(item.week||0)+(item.context?' · '+item.context:'')+'</small></div>'
-  ).join("");
-  const fallbackCurrent=current&&!hasCurrent
-   ?'<div class="health-injury active-injury"><div class="health-injury-title"><b>🩹 '+currentName+'</b><span>'+Math.max(0,Number(p.inj)||0)+' sem. restantes</span></div><small>Lesão em andamento · registro histórico indisponível</small></div>'
+  const rows=history.slice().reverse().map(item=>{
+   const start=item.startLabel||("Temporada "+(item.startYear||item.year||1)+" · semana "+(item.startWeek||item.week||0));
+   const duration=Number(item.actualDuration)||Number(item.weeksMissed)||Number(item.duration)||0;
+   const finish=item.endWeek
+    ?' · retorno na temporada '+(item.endYear||item.startYear||item.year||1)+', semana '+item.endWeek
+    :' · '+(active&&item===currentRecord(p)?Math.max(0,Number(p.inj)||0)+' semana(s) restantes':(item.status==="recuperado"?"recuperado":"duração prevista"));
+   return '<article class="health-injury '+(item.status!=="recuperado"?'active-injury':'')+'"><div class="health-injury-title"><b>🩹 '+(item.name||"Lesão")+'</b><span>'+duration+' semana(s)</span></div><small>Início: '+start+finish+'</small><small>Local: '+(item.context||"durante a temporada")+'</small></article>';
+  }).join("");
+  const fallback=active&&!history.length
+   ?'<article class="health-injury active-injury"><div class="health-injury-title"><b>🩹 '+(p.injType||"Lesão")+'</b><span>'+Math.max(0,Number(p.inj)||0)+' semana(s) restantes</span></div><small>Lesão já em andamento antes do registro detalhado.</small></article>'
    :"";
-  const healthHtml='<section class="profile-section" data-section="health" hidden><h3>Saúde do atleta</h3><div class="health-status-card"><small>STATUS ATUAL</small>'+status+(current?'<p>Previsão de retorno: '+Math.max(0,Number(p.inj)||0)+' semana(s)</p>':'<p>O atleta está liberado para treinar e jogar.</p>')+'</div><div class="stg"><div class="stc"><b>'+history.length+'</b><small>Lesões registradas</small></div><div class="stc"><b>'+totalWeeks+'</b><small>Semanas de afastamento</small></div><div class="stc"><b>'+(current?Math.max(0,Number(p.inj)||0):0)+'</b><small>Semanas restantes</small></div></div><h3>Histórico de lesões</h3>'+(historyRows||fallbackCurrent||'<p class="sub">Nenhuma lesão registrada na carreira deste atleta.</p>')+'</section>';
-  const old=box.querySelector('[data-section="health"]');if(old)old.remove();
+  const section=document.createElement("section");
+  section.className="profile-section";
+  section.dataset.section="health";
+  section.hidden=true;
+  section.innerHTML='<h3>Saúde do atleta</h3><div class="health-status-card"><small>CONDIÇÃO DE SAÚDE</small><div class="health-percent"><b>'+healthPercent+'%</b><span>saudável</span></div><div class="health-meter"><i style="width:'+healthPercent+'%"></i></div>'+status+(active?'<p>Previsão de retorno: '+Math.max(0,Number(p.inj)||0)+' semana(s).</p>':'<p>Sem lesão ativa. Atleta liberado para treinar e jogar.</p>')+'</div><div class="stg"><div class="stc"><b>'+history.length+'</b><small>Lesões na carreira</small></div><div class="stc"><b>'+totalWeeks+'</b><small>Semanas afastado</small></div><div class="stc"><b>'+(active?Math.max(0,Number(p.inj)||0):0)+'</b><small>Semanas restantes</small></div></div><h3>Histórico de lesões</h3><p class="sub">Cada registro mostra quando a lesão começou, quanto tempo o atleta ficou ou ficará afastado e quando retornou.</p>'+(rows||fallback||'<p class="sub">Nenhuma lesão registrada na carreira deste atleta.</p>');
   const personal=box.querySelector('[data-section="personal"]');
-  if(personal)personal.insertAdjacentHTML("beforebegin",healthHtml);
-  else box.insertAdjacentHTML("beforeend",healthHtml);
-  const order=["production","market","contract","career","awards","individual","health","personal"];
-  const labels={production:"⚽ Estatísticas",market:"📈 Mercado",contract:"📄 Contrato",career:"🏟️ Carreira",awards:"🏆 Conquistas",individual:"🏅 Prêmios individuais",health:"🩺 Saúde",personal:"❤️ Vida pessoal"};
-  order.forEach(key=>{
-   const section=box.querySelector('[data-section="'+key+'"]');
-   let button=tabs.querySelector('[data-key="'+key+'"]');
-   if(!button){
-    button=[...tabs.querySelectorAll("button")].find(b=>{
-     const txt=b.textContent.toLowerCase();
-     return (key==="production"&&txt.includes("estatísticas"))||(key==="market"&&txt.includes("mercado"))||(key==="contract"&&txt.includes("contrato"))||(key==="career"&&txt.includes("carreira"))||(key==="awards"&&txt.includes("conquistas"))||(key==="individual"&&txt.includes("prêmios individuais"))||(key==="health"&&txt.includes("saúde"))||(key==="personal"&&txt.includes("vida pessoal"));
-    });
-   }
-   if(button){button.dataset.key=key;button.textContent=labels[key];button.onclick=()=>profileSection(button,key);tabs.appendChild(button);}
-   if(section)section.hidden=true;
-  });
-  tabs.querySelectorAll("button").forEach(button=>{
-   if(!order.includes(button.dataset.key))button.remove();
-   button.classList.remove("active");
-  });
-  order.forEach(key=>{const section=box.querySelector('[data-section="'+key+'"]');if(section)section.hidden=true;});
+  if(personal)personal.insertAdjacentElement("beforebegin",section);
+  else box.appendChild(section);
+  let button=tabs.querySelector('[data-key="health"]');
+  if(!button){
+   button=document.createElement("button");
+   button.type="button";
+   button.className="profile-tab";
+   button.dataset.key="health";
+   tabs.appendChild(button);
+  }
+  button.textContent="🩺 Saúde";
+  button.onclick=()=>profileSection(button,"health");
+  if(personal){
+   const personalButton=tabs.querySelector('[data-key="personal"]')||[...tabs.querySelectorAll("button")].find(b=>b.textContent.toLowerCase().includes("vida pessoal"));
+   if(personalButton)tabs.insertBefore(button,personalButton);
+  }
+  tabs.querySelectorAll(".profile-tab").forEach(b=>b.classList.toggle("active",b===button&&false));
+  box.querySelectorAll(".profile-section").forEach(section=>section.hidden=true);
  };
  const style=document.createElement("style");
- style.textContent='#fic .health-status-card{padding:12px;margin:8px 0 12px;border-radius:12px;background:#edf3fa;border:1px solid #d7e2f0;color:#173454}#fic .health-status-card>small{display:block;font-size:9px;font-weight:900;letter-spacing:.1em;color:#718198;margin-bottom:7px}#fic .health-status-card p{font-size:11px;margin:7px 0 0;color:#61718a}#fic .health-status{display:inline-block;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:900}#fic .health-status.fit{background:#dff2e8;color:#17633c}#fic .health-status.injured{background:#fff0d8;color:#94520b}#fic .health-injury{padding:10px 11px;margin:7px 0;border-radius:10px;background:#f0f4fa;border:1px solid #dbe4f0;color:#172d49}#fic .health-injury.active-injury{background:#fff7e9;border-color:#f0d7aa}#fic .health-injury-title{display:flex;align-items:center;justify-content:space-between;gap:8px}#fic .health-injury-title b{font-size:12px}#fic .health-injury-title span{font-size:10px;font-weight:800;white-space:nowrap;color:#536780}#fic .health-injury small{display:block;margin-top:5px;color:#687991;font-size:10px}';
+ style.textContent='#fic .health-status-card{padding:12px;margin:8px 0 12px;border-radius:12px;background:#edf3fa;border:1px solid #d7e2f0;color:#173454}#fic .health-status-card>small{display:block;font-size:9px;font-weight:900;letter-spacing:.1em;color:#718198;margin-bottom:7px}#fic .health-status-card p{font-size:11px;margin:7px 0 0;color:#61718a}#fic .health-percent{display:flex;align-items:baseline;gap:7px;margin:4px 0 8px}#fic .health-percent b{font-size:28px;color:#173454}#fic .health-percent span{font-size:11px;color:#61718a}#fic .health-meter{height:8px;border-radius:9px;background:#d9e2ed;overflow:hidden;margin:8px 0}#fic .health-meter i{display:block;height:100%;background:#2c9a68;border-radius:9px}#fic .health-status{display:inline-block;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:900}#fic .health-status.fit{background:#dff2e8;color:#17633c}#fic .health-status.injured{background:#fff0d8;color:#94520b}#fic .health-injury{padding:10px 11px;margin:7px 0;border-radius:10px;background:#f0f4fa;border:1px solid #dbe4f0;color:#172d49}#fic .health-injury.active-injury{background:#fff7e9;border-color:#f0d7aa}#fic .health-injury-title{display:flex;align-items:center;justify-content:space-between;gap:8px}#fic .health-injury-title b{font-size:12px}#fic .health-injury-title span{font-size:10px;font-weight:800;white-space:nowrap;color:#536780}#fic .health-injury small{display:block;margin-top:5px;color:#687991;font-size:10px}';
  document.head.appendChild(style);
 })();
-
 
 /* Mercado de talentos: evolução do OVR condicionada à reputação da agência */
 (function(){
