@@ -2816,8 +2816,8 @@ home();
 /* Navegação de ligas por país: as competições só aparecem após selecionar um país. */
 (function(){
  const countries=[["🇧🇷","Brasil"],["🇬🇧","Inglaterra"],["🇪🇸","Espanha"],["🇮🇹","Itália"],["🇩🇪","Alemanha"],["🇫🇷","França"],["🇦🇷","Argentina"],["🇵🇹","Portugal"],["🇯🇵","Japão"],["🇺🇾","Uruguai"],["🌍","Liga Continental"]];
- window.__leagueCountry=window.__leagueCountry||"";
- window.__leagueDivision=Number(window.__leagueDivision)||1;
+ window.__leagueCountry="";
+ window.__leagueDivision=1;
  window.setLeagueCountry=function(flag){window.__leagueCountry=flag;window.__leagueDivision=1;render();};
  window.setLeagueDivision=function(div){window.__leagueDivision=Number(div)||1;render();};
  ligasTab=function(){
