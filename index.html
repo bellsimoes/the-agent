@@ -2764,7 +2764,16 @@ home();
   }
  };
  newG=function(){
-  // Inicializa a carreira diretamente, sem passar pelos wrappers antigos de newG.
+  // A primeira ação visível é abrir a camada de configuração, antes de inicializar/renderizar a carreira.
+  let firstCover=document.getElementById("agency-setup-pop");
+  if(!firstCover){firstCover=document.createElement("div");firstCover.id="agency-setup-pop";}
+  if(firstCover.parentElement!==document.body)document.body.appendChild(firstCover);
+  firstCover.className="event-pop";
+  firstCover.removeAttribute("hidden");
+  firstCover.setAttribute("role","dialog");
+  firstCover.setAttribute("aria-modal","true");
+  firstCover.style.cssText="display:flex!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:2147483647!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;background:radial-gradient(circle at 50% 10%,#16435b,#071a2b 75%)!important;align-items:center!important;justify-content:center!important;padding:16px!important";
+  firstCover.innerHTML='<div style="width:min(100%,420px);padding:28px 22px;border-radius:18px;background:#fff9df;color:#102b3b;text-align:center;box-shadow:0 18px 50px #0008"><div style="font-size:12px;font-weight:800;letter-spacing:1px">THE AGENT</div><h2 style="margin:12px 0 6px">Vamos montar sua agência</h2><p style="margin:0;color:#526174">Preparando sua nova carreira…</p></div>';
   try{clearSave();}catch(err){console.error(err);}
   S=null;
   try{__oldStart();}catch(err){console.error("Erro no render inicial:",err);}
