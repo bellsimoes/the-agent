@@ -384,7 +384,7 @@ const lvl=()=>S?Math.min(5,Math.floor(S.rep/20)):0,yr=()=>Math.floor((S.week-1)/
 Object.defineProperty(globalThis,"MAXP",{get:()=>6+2*lvl()});
 const mkL=(n,f,m,b,s,cs)=>({n,f,m,b,cl:cs.split(",").map(c=>c+" "+s)});
 LGS[0].f="🇧🇷";LGS[1].f="🇧🇷";LGS[2].f="🌍";
-LGS.push(mkL("Premier Inglesa","🇬🇧",1.6,8,"FC","Manchester City,Liverpool,Arsenal,Manchester United,Chelsea,Tottenham Hotspur,Newcastle United,Aston Villa"),mkL("Liga Espanhola","🇪🇸",1.5,7,"CF","Real Madrid,Barcelona,Atlético de Madrid,Athletic Club,Sevilla,Valencia,Real Sociedad,Villarreal"),mkL("Serie Italiana","🇮🇹",1.3,4,"Calcio","Inter de Milão,AC Milan,Juventus,Napoli,Roma,Lazio,Atalanta,Fiorentina"),mkL("Bundesliga Alemã","🇩🇪",1.3,5,"SV","Bayern de Munique,Borussia Dortmund,Bayer Leverkusen,RB Leipzig,Stuttgart,Eintracht Frankfurt,Wolfsburg,Freiburg"),mkL("Ligue Française","🇫🇷",1.1,2,"FC","Paris Saint-Germain,Olympique de Marseille,Olympique Lyonnais,Monaco,Lille,Rennes,Nice,Lens"),mkL("Liga Argentina","🇦🇷",.9,0,"AC","Boca Juniors,River Plate,Racing Club,Independiente,San Lorenzo,Estudiantes,Vélez Sarsfield,Rosario Central"),mkL("Liga Portuguesa","🇵🇹",.9,0,"SC","Benfica,Porto,Sporting CP,Braga,Vitória SC,Boavista,Famalicão,Rio Ave"),mkL("Liga Japonesa","🇯🇵",.8,-2,"FC","Kashima Antlers,Urawa Red Diamonds,Yokohama F. Marinos,Kawasaki Frontale,Gamba Osaka,Cerezo Osaka,Sanfrecce Hiroshima,FC Tokyo"),mkL("Liga Uruguaia","🇺🇾",.85,-1,"FC","Nacional,Peñarol,Defensor Sporting,Liverpool Montevideo,Danubio,Cerro Largo,Boston River,Racing de Montevideo"));
+LGS.push(mkL("Premier Inglesa","🇬🇧",1.6,8,"FC","Manchester City,Liverpool,Arsenal,Manchester United,Chelsea,Tottenham Hotspur,Newcastle United,Aston Villa"),mkL("Liga Espanhola","🇪🇸",1.5,7,"CF","Real Madrid,Barcelona,Atlético de Madrid,Athletic Club,Sevilla,Valencia,Real Sociedad,Villarreal"),mkL("Serie Italiana","🇮🇹",1.3,4,"Calcio","Inter de Milão,AC Milan,Juventus,Napoli,Roma,Lazio,Atalanta,Fiorentina"),mkL("Bundesliga Alemã","🇩🇪",1.3,5,"SV","Bayern de Munique,Borussia Dortmund,Bayer Leverkusen,RB Leipzig,Stuttgart,Eintracht Frankfurt,Wolfsburg,Freiburg"),mkL("Ligue Française","🇫🇷",1.1,2,"FC","Paris Saint-Germain,Olympique de Marseille,Olympique Lyonnais,Monaco,Lille,Rennes,Nice,Lens"),mkL("Liga Argentina","🇦🇷",.9,0,"AC","Boca Juniors,River Plate,Racing Club,Independiente,San Lorenzo,Estudiantes,Vélez Sarsfield,Rosario Central"),mkL("Liga Portuguesa","🇵🇹",.9,0,"SC","Benfica,Porto,Sporting CP,Braga,Vitória,Boavista,Famalicão,Rio Ave"),mkL("Liga Japonesa","🇯🇵",.8,-2,"FC","Kashima Antlers,Urawa Red Diamonds,Yokohama F. Marinos,Kawasaki Frontale,Gamba Osaka,Cerezo Osaka,Sanfrecce Hiroshima,FC Tokyo"),mkL("Liga Uruguaia","🇺🇾",.85,-1,"FC","Nacional,Peñarol,Defensor Sporting,Liverpool Montevideo,Danubio,Cerro Largo,Boston River,Racing de Montevideo"));
 CLUBS.splice(0,CLUBS.length,...LGS.flatMap(l=>l.cl));
 const CLUB_BADGES={
 "Corinthians":["brazil","Corinthians.svg"],"Fluminense":["brazil","Fluminense.svg"],"Flamengo":["brazil","Flamengo.svg"],"São Paulo":["brazil","São_Paulo.svg"],"Santos":["brazil","Santos_FC.svg"],"Grêmio":["brazil","Grêmio.svg"],"Internacional":["brazil","Internacional.svg"],"Atlético Mineiro":["brazil","Atlético_Mineiro.svg"],
@@ -398,6 +398,7 @@ const CLUB_BADGES={
 "Kashima Antlers":["japan","Kashima_Antlers.svg"],"Urawa Red Diamonds":["japan","Urawa_Reds.svg"],"Yokohama F. Marinos":["japan","Yokohama_F._Marinos.svg"],"Kawasaki Frontale":["japan","Kawasaki_Frontale.svg"],"Gamba Osaka":["japan","Gamba_Osaka.svg"],"Cerezo Osaka":["japan","Cerezo_Osaka.svg"],"Sanfrecce Hiroshima":["japan","Sanfrecce_Hiroshima.svg"],"FC Tokyo":["japan","FC_Tokyo.svg"],
 "Nacional":["uruguay","Nacional.svg"],"Peñarol":["uruguay","Peñarol.svg"],"Defensor Sporting":["uruguay","Defensor_Sporting.svg"],"Liverpool Montevideo":["uruguay","Liverpool.svg"],"Danubio":["uruguay","Danubio.svg"],"Cerro Largo":["uruguay","Cerro_Largo.svg"],"Boston River":["uruguay","Boston_River.svg"],"Racing de Montevideo":["uruguay","Racing.svg"]
 };
+Object.assign(CLUB_BADGES,{"Paysandu":["brazil","Paysandu.svg"],"Remo":["brazil","Clube_do_Remo.svg"],"Chapecoense":["brazil","Chapecoense.svg"],"Criciúma":["brazil","Criciúma.svg"],"Operário-PR":["brazil","Operário_Ferroviário.svg"],"Botafogo-SP":["brazil","Botafogo_SP.svg"],"Amazonas FC":["brazil","Amazonas.svg"],"Manchester City FC":["england","Manchester_City.svg"],"Liverpool FC":["england","Liverpool_FC.svg"],"Arsenal FC":["england","Arsenal.svg"],"Manchester United FC":["england","Manchester_United.svg"],"Chelsea FC":["england","Chelsea.svg"],"Tottenham Hotspur FC":["england","Tottenham.svg"],"Newcastle United FC":["england","Newcastle_United.svg"],"Aston Villa FC":["england","Aston_Villa.svg"],"Real Madrid CF":["spain","Real_Madrid.svg"],"Barcelona CF":["spain","Barcelona.svg"],"Atlético de Madrid CF":["spain","Atletico_Madrid.svg"],"Athletic Club CF":["spain","Athletic_Club_Bilbao.svg"],"Sevilla CF":["spain","Sevilla.svg"],"Valencia CF":["spain","Valencia.svg"],"Real Sociedad CF":["spain","Real_Sociedad.svg"],"Villarreal CF":["spain","Villarreal.svg"],"Inter de Milão Calcio":["italy","Inter.svg"],"AC Milan Calcio":["italy","Milan.svg"],"Juventus Calcio":["italy","Juventus.svg"],"Napoli Calcio":["italy","Napoli.svg"],"Roma Calcio":["italy","Roma.svg"],"Lazio Calcio":["italy","Lazio.svg"],"Atalanta Calcio":["italy","Atalanta.svg"],"Fiorentina Calcio":["italy","Fiorentina.svg"],"Bayern de Munique SV":["germany","Bayern_Munich.svg"],"Borussia Dortmund SV":["germany","Borussia_Dortmund.svg"],"Bayer Leverkusen SV":["germany","Bayer_Leverkusen.svg"],"RB Leipzig SV":["germany","RB_Leipzig.svg"],"Stuttgart SV":["germany","VfB_Stuttgart.svg"],"Eintracht Frankfurt SV":["germany","Eintracht_Frankfurt.svg"],"Wolfsburg SV":["germany","Wolfsburg.svg"],"Freiburg SV":["germany","Freiburg.svg"],"Paris Saint-Germain FC":["france","Paris_Saint-Germain_(PSG).svg"],"Olympique de Marseille FC":["france","Marseille.svg"],"Olympique Lyonnais FC":["france","Olympique_Lyonnais.svg"],"Monaco FC":["france","AS_Monaco.svg"],"Lille FC":["france","Lille.svg"],"Rennes FC":["france","Rennes.svg"],"Nice FC":["france","Nice.svg"],"Lens FC":["france","RC_Lens.svg"],"Boca Juniors AC":["argentina","Boca_Juniors.svg"],"River Plate AC":["argentina","River_Plate.svg"],"Racing Club AC":["argentina","Racing.svg"],"Independiente AC":["argentina","Independiente.svg"],"San Lorenzo AC":["argentina","San_Lorenzo_de_Almagro.svg"],"Estudiantes AC":["argentina","Estudiantes_de_La_Plata.svg"],"Vélez Sarsfield AC":["argentina","Vélez_Sarsfield.svg"],"Rosario Central AC":["argentina","Rosario_Central.svg"],"Benfica SC":["portugal","Benfica.svg"],"Porto SC":["portugal","FC_Porto.svg"],"Sporting CP SC":["portugal","Sporting_CP.svg"],"Braga SC":["portugal","SC_Braga.svg"],"Boavista SC":["portugal","Boavista.svg"],"Famalicão SC":["portugal","Famalicao.svg"],"Rio Ave SC":["portugal","Rio_Ave.svg"],"Kashima Antlers FC":["japan","Kashima_Antlers.svg"],"Urawa Red Diamonds FC":["japan","Urawa_Reds.svg"],"Yokohama F. Marinos FC":["japan","Yokohama_F._Marinos.svg"],"Kawasaki Frontale FC":["japan","Kawasaki_Frontale.svg"],"Gamba Osaka FC":["japan","Gamba_Osaka.svg"],"Cerezo Osaka FC":["japan","Cerezo_Osaka.svg"],"Sanfrecce Hiroshima FC":["japan","Sanfrecce_Hiroshima.svg"],"FC Tokyo FC":["japan","FC_Tokyo.svg"],"Nacional FC":["uruguay","Nacional.svg"],"Peñarol FC":["uruguay","Peñarol.svg"],"Defensor Sporting FC":["uruguay","Defensor_Sporting.svg"],"Liverpool Montevideo FC":["uruguay","Liverpool.svg"],"Danubio FC":["uruguay","Danubio.svg"],"Cerro Largo FC":["uruguay","Cerro_Largo.svg"],"Boston River FC":["uruguay","Boston_River.svg"],"Racing de Montevideo FC":["uruguay","Racing.svg"],"América Mineiro":["brazil","América_Mineiro.svg"],"Ceará":["brazil","Ceará.svg"],"Sport Recife":["brazil","Sport_Recife.svg"],"Goiás":["brazil","Goiás.svg"],"Coritiba":["brazil","Coritiba.svg"],"Avaí":["brazil","Avai.svg"],"Vila Nova":["brazil","Vila_Nova.svg"],"Novorizontino":["brazil","Grêmio_Novorizontino.svg"],"Leicester City":["england","Leicester.svg"],"Leeds United":["england","Leeds_United.svg"],"Southampton":["england","Southampton.svg"],"Burnley":["england","Burnley.svg"],"Norwich City":["england","Norwich_City.svg"],"West Bromwich Albion":["england","West_Bromwich_Albion.svg"],"Middlesbrough":["england","Middlesbrough.svg"],"Coventry City":["england","Coventry_City.svg"],"Deportivo La Coruña":["spain","Deportivo_La_Coruña.svg"],"Real Zaragoza":["spain","Real_Zaragoza.svg"],"Sporting de Gijón":["spain","Sporting_Gijón.svg"],"Málaga CF":["spain","Málaga.svg"],"Granada CF":["spain","Granada.svg"],"Cádiz CF":["spain","Cádiz_CF.svg"],"Eibar":["spain","Eibar.svg"],"Racing de Santander":["spain","Racing_Santander.svg"],"Hamburger SV":["germany","Hamburger_SV.svg"],"Schalke 04":["germany","Schalke_04.svg"],"Hertha BSC":["germany","Hertha_BSC.svg"],"Fortuna Düsseldorf":["germany","Fortuna_Düsseldorf.svg"],"Hannover 96":["germany","Hannover_96.svg"],"1. FC Nürnberg":["germany","FC_Nürnberg.svg"],"Kaiserslautern":["germany","FC_Kaiserslautern.svg"],"Karlsruher SC":["germany","Karlsruher_SC.svg"],"Montpellier":["france","Montpellier.svg"],"Saint-Étienne":["france","AS_Saint-Étienne.svg"],"Girondins de Bordeaux":["france","Bordeaux.svg"],"SM Caen":["france","Stade_Malherbe_Caen.svg"],"Guingamp":["france","EA_Guingamp.svg"],"Troyes":["france","Troyes.svg"],"Amiens":["france","AC_Amiens.svg"],"Grenoble":["france","Grenoble_Foot_38.svg"],"Quilmes":["argentina","Quilmes.svg"],"Ferro Carril Oeste":["argentina","Ferro_Carril_Oeste.svg"],"Chacarita Juniors":["argentina","Chacarita_Juniors.svg"],"Nueva Chicago":["argentina","Nueva_Chicago.svg"],"San Martín de Tucumán":["argentina","San_Martín.svg"],"Gimnasia de Jujuy":["argentina","Gimnasia_y_Esgrima_de_Jujuy.svg"],"Atlanta":["argentina","Atlético_Atlanta.svg"],"Temperley":["argentina","Club_Atlético_Temperley.svg"],"Marítimo":["portugal","Marítimo.svg"],"Paços de Ferreira":["portugal","Paços_Ferreira.svg"],"Académica":["portugal","Académica_de_Coimbra.svg"],"Leixões":["portugal","Leixões.svg"],"Penafiel":["portugal","Penafiel.svg"],"Torreense":["portugal","S.C.U._Torreense.svg"],"Feirense":["portugal","Feirense.svg"],"Mafra":["portugal","Mafra.svg"],"Júbilo Iwata":["japan","Jubilo_Iwata.svg"],"V-Varen Nagasaki":["japan","V-Varen_Nagasaki.svg"],"Oita Trinita":["japan","Oita_Trinita.svg"],"JEF United Chiba":["japan","JEF_United_Chiba.svg"],"Ventforet Kofu":["japan","Ventforet_Kofu.svg"],"Montedio Yamagata":["japan","Montedio_Yamagata.svg"],"Mito HollyHock":["japan","Mito_HollyHock.svg"],"Roasso Kumamoto":["japan","Roasso_Kumamoto.svg"],"Plaza Colonia":["uruguay","Plaza_Colonia.svg"],"Montevideo City Torque":["uruguay","Montevideo_City_Torque.svg"],"Fénix":["uruguay","Fénix.svg"],"Wanderers":["uruguay","Montevideo_Wanderers.svg"],"Cerro":["uruguay","Cerro.svg"],"Rampla Juniors":["uruguay","Rampla_Juniors.svg"],"Miramar Misiones":["uruguay","Miramar_Misiones.svg"],"Juventud de Las Piedras":["uruguay","Juventud.svg"],"Sheffield United":["england","Sheffield_United.svg"],"Sunderland":["england","Sunderland.svg"],"Granada":["spain","Granada.svg"],"Málaga":["spain","Málaga.svg"],"Cádiz":["spain","Cádiz_CF.svg"],"Almería":["spain","Almería.svg"],"Racing Santander":["spain","Racing_Santander.svg"],"Sporting Gijón":["spain","Sporting_Gijón.svg"],"Palermo":["italy","Palermo.svg"],"Sampdoria":["italy","Sampdoria.svg"],"Spezia":["italy","Spezia.svg"],"Bari":["italy","Bari.svg"],"Modena":["italy","Modena.svg"],"Cesena":["italy","Cesena_FC.svg"],"Empoli":["italy","Empoli.svg"],"Sassuolo":["italy","Sassuolo.svg"],"Paris FC":["france","Paris_FC.svg"],"Metz":["france","FC_Metz.svg"],"Lorient":["france","Lorient_FC.svg"],"Caen":["france","Stade_Malherbe_Caen.svg"],"Bastia":["france","SC_Bastia.svg"],"Colón":["argentina","Club_Atlético_Colón.svg"],"Gimnasia de Mendoza":["argentina","Gimnasia_y_Esgrima.svg"],"San Martín Tucumán":["argentina","San_Martín.svg"],"Central Español":["uruguay","Central_Español.svg"],"Rentistas":["uruguay","Rentistas.svg"],"Albion":["uruguay","Albion_FC.svg"],"Cerrito":["uruguay","Cerrito.svg"],"Atenas":["uruguay","Atenas_de_San_Carlos.svg"],"Uruguay Montevideo":["uruguay","Uruguay_Montevideo.svg"]});
 function clubCell(name){const item=CLUB_BADGES[name];const badge=item?'<img class="club-crest" src="https://raw.githubusercontent.com/JoseArroyave/football-logos/main/logos/'+item[0]+'/'+item[1]+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'';return '<span class="club-cell">'+badge+'<span>'+name+'</span></span>';}
 
 const HS2=["Curto","Raspado","Afro","Longo","Moicano","Careca","Dreads","Rabo de cavalo","Cacheado"],BS=["Sem barba","Barba cheia","Cavanhaque","Bigode"],MS=["Sorriso","Sério","Sorriso aberto"],AC=["Nenhum","Óculos","Faixa","Brinco"],PS=["Liso","Listras","Faixa","Metade"],EY=["#1b1b1b","#5b3a1e","#2a6fb0","#2e7d4f"];
@@ -1996,7 +1997,7 @@ home();
    flag.title="Nacionalidade: "+(p.nat||"Não informada");
    playerName.appendChild(flag);
   }
-  const current=countryInfo(p.club,p,false);
+  const current=p.club?countryInfo(p.club,p,false):{flag:nationalityFlag,name:p.nat||"País de origem"};
   const destination=countryInfo(offer.club,p,true);
   const route=document.createElement("div");
   route.className="transfer-country-route";
@@ -2115,7 +2116,8 @@ home();
 /* Liga Continental: torneio anual de campeoes, com grupos e mata-mata */
 (function(){
  const domestic=()=>LGS.filter(l=>l.n!=="Liga Continental");
- const national=()=>domestic().filter(l=>l.n!=="Série B Brasileira"&&l.division!==2);
+ const TOP_LEAGUES=["Brasileirão","Premier Inglesa","Liga Espanhola","Serie Italiana","Bundesliga Alemã","Ligue Française","Liga Argentina","Liga Portuguesa","Liga Japonesa","Liga Uruguaia"];window.CONTINENTAL_TOP_LEAGUES=TOP_LEAGUES;
+ const national=()=>TOP_LEAGUES.map(n=>LGS.find(l=>l.n===n)).filter(l=>l&&l.cl&&l.cl.length);
  function standings(group){
   return group.teams.slice().sort((a,b)=>b.pts-a.pts||((b.gf-b.ga)-(a.gf-a.ga))||b.gf-a.gf||str(b.club)-str(a.club));
  }
@@ -2216,7 +2218,7 @@ home();
    });
    if(t.semis&&t.semis.length)competition+='<h3>Semifinais</h3>'+t.semis.map(m=>'<div class="tag">'+clubCell(m.a)+' × '+clubCell(m.b)+(m.score?" · "+m.score:"")+'</div>').join("");
    if(t.final)competition+='<h3>Final</h3><div class="tag">'+clubCell(t.final.a)+' × '+clubCell(t.final.b)+'</div>';
-  }else competition+='<div class="tag">Aguardando o encerramento das ligas nacionais para classificar os 10 campeões nacionais.</div>';
+  }else competition+=(window.continentalPreview?window.continentalPreview():'<div class="tag">Aguardando o encerramento das ligas nacionais para classificar os 10 campeões nacionais.</div>');
   if(last)competition+='<div class="offer">Último campeão: '+clubCell(last.champion)+' · '+last.season+'</div>';
   competition+='</div>';
   return domesticHtml+competition+'<div class="sub" style="color:#a9bad6">👤 = quantos clientes seus jogam no clube</div>';
@@ -2403,13 +2405,19 @@ home();
  sell=function(id){
   const player=(S.roster||[]).find(p=>p.id===id);
   const offer=(S.offers||[]).find(o=>o.pid===id);
-  const origin=player&&player.club?countryFor(player.club):{flag:"🌍",name:"Sem clube"};
+  const natOf=player&&(NATS||[]).find(n=>n[1]===player.nat);const origin=player&&player.club?countryFor(player.club):{flag:natOf?natOf[0]:((player&&player.fl)||"🌍"),name:(player&&player.nat)||"Sem clube"};
   const destination=offer?countryFor(offer.club):{flag:"🌍",name:"País não definido"};
   previousSellWithTransferPopup(id);
   const pop=document.getElementById("event-pop");
   const card=pop&&pop.querySelector(".event-card");
   const kicker=card&&card.querySelector(".event-kicker");
   if(!card||!kicker||!kicker.textContent.includes("ACORDO FECHADO"))return;
+  const nameEl=card.querySelector(".event-player b");
+  if(nameEl&&player&&!nameEl.querySelector(".player-nationality-flag")){
+   const fl=document.createElement("span");fl.className="player-nationality-flag";
+   fl.textContent=" "+(natOf?natOf[0]:(player.fl||"🌍"));fl.title="Nacionalidade: "+(player.nat||"Não informada");
+   nameEl.appendChild(fl);
+  }
   const details=card.querySelector(".event-details");
   if(!details)return;
   const old=details.querySelector(".transfer-country-completion");
@@ -3216,7 +3224,7 @@ home();
     if(selected==="🌍"){
       const last=(S.continentalHistory||[]).slice(-1)[0],t=S.continental;let body='<p class="sub">Torneio com os campeões das 10 ligas nacionais. A Série B Brasileira não classifica. Dois grupos de cinco, com os dois melhores avançando às semifinais e depois à final.</p>';
       if(t){body+='<div class="tag"><b>Temporada '+t.season+'</b> · '+(t.phase==="groups"?"Fase de grupos · rodada "+(t.round+1)+"/5":t.phase==="semifinals"?"Semifinais":"Final")+'</div>';(t.groups||[]).forEach(g=>{body+='<h3>'+g.name+'</h3><table class="lt"><tr><th>#</th><th>Clube</th><th>J</th><th>Pts</th></tr>'+standings(g).map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+clubCell(x.club)+'</td><td>'+x.j+'</td><td>'+x.pts+'</td></tr>').join("")+'</table>';});if(t.semis&&t.semis.length)body+='<h3>Semifinais</h3>'+t.semis.map(m=>'<div class="tag">'+clubCell(m.a)+' × '+clubCell(m.b)+(m.score?" · "+m.score:"")+'</div>').join("");if(t.final)body+='<h3>Final</h3><div class="tag">'+clubCell(t.final.a)+' × '+clubCell(t.final.b)+'</div>';}
-      else body+='<div class="tag">Aguardando o encerramento das ligas nacionais para classificar os 10 campeões nacionais.</div>';
+      else body+=(window.continentalPreview?window.continentalPreview():'<div class="tag">Aguardando o encerramento das ligas nacionais para classificar os 10 campeões nacionais.</div>');
       if(last)body+='<div class="offer">Último campeão: '+clubCell(last.champion)+' · '+last.season+'</div>';
       return '<div class="card leagues-country-card" style="grid-template-columns:1fr"><button class="country-back" onclick="setLeagueCountry(\'\')">← Todos os países</button><h2>🌍 Liga Continental</h2>'+body+'</div>';
     }
@@ -3642,24 +3650,207 @@ home();
  $(styleId)?.remove();
  const css=document.createElement("style");css.id=styleId;
  css.textContent=
-  "#agency-setup-pop .agency-setup-card,#agency-identity-pop .agency-identity-card{zoom:.84!important;max-height:82dvh!important;padding:11px!important}"+
   "#edit.avatar-editor-overlay{position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;overflow:auto!important;align-items:center!important;justify-content:center!important;padding:12px!important}"+
   "#edit.avatar-editor-overlay .avatar-editor-card{box-sizing:border-box;width:min(92vw,370px)!important;max-height:84dvh!important;overflow-y:auto!important;margin:auto!important;padding:13px!important;border-radius:16px!important}"+
   "#edit.avatar-editor-overlay .avatar-done{width:100%!important;min-height:34px!important;margin-top:10px!important}";
  document.head.appendChild(css);
- /* v7 · compactação mobile (só o que é grande; sem zoom no #app, sem width em %) */
- const v7Id="the-agent-mobile-compact-v7";
- $(v7Id)?.remove();
- const v7=document.createElement("style");v7.id=v7Id;
- v7.textContent=
-  "#home>div{zoom:.9}"+
-  ".event-pop>.event-card,.event-pop>.panel{zoom:.88}"+
-  "#agency-setup-pop .agency-setup-card,#agency-identity-pop .agency-identity-card{zoom:.9!important}"+
-  "#agency-setup-pop .agency-setup-agent b{color:#14213a!important}"+
-  "#edit.avatar-editor-overlay .avatar-editor-card{zoom:.88!important}"+
-  "#app .num{font-size:26px!important}"+
-  "#app .stats b{font-size:15px!important}";
- document.head.appendChild(v7);
+
+})();
+
+/* v8 · ajustes finais: escudos, histórico, avatar do agente, tamanhos e cabeçalho mobile. */
+(function(){
+ const $=id=>document.getElementById(id);
+ const genderOfGame=()=>(typeof GAME_GENDER==="undefined"?"male":GAME_GENDER);
+
+ /* Camadas antigas de compactação saem; entra uma única, com tamanhos explícitos. */
+ ["the-agent-compact-ui-v1","the-agent-compact-ui-v4","the-agent-global-compact-v5","the-agent-global-compact-v6","the-agent-mobile-compact-v7"].forEach(id=>{const e=$(id);if(e)e.remove();});
+ const css=[
+  /* cabeçalho: sem emenda no topo, a faixa da safe-area passa a fazer parte do mesmo fundo */
+  "@media(max-width:499px){:root{padding-top:0!important}body::before{display:none!important}#phone{height:100dvh!important}#app{padding-top:calc(10px + env(safe-area-inset-top,0px))!important}}",
+  "#app{font-size:12px!important;padding-left:12px!important;padding-right:12px!important;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}",
+  "#app .brand{gap:8px!important;margin-bottom:8px!important}",
+  "#app .brand .brand-agent-pic,#app .brand .brand-avatar-hit{width:40px!important;height:40px!important;flex:0 0 40px!important;border-radius:50%!important}",
+  "#app .brand-name-hit .bn{font-size:16px!important}#app .brand-identity>small{font-size:10.5px!important}",
+  "#app .brand-identity .brand-level{font-size:10px!important;padding:2px 7px!important}",
+  "#app .hud{gap:6px!important}#app .hud div{padding:6px 4px!important;border-radius:10px!important}#app .hud b{font-size:17px!important}#app .hud small{font-size:10px!important}",
+  "#app .meta{height:5px!important;margin:7px 0 3px!important}#app .goal{font-size:10.5px!important;margin:3px 0 6px!important}",
+  "#app .news{font-size:11px!important;padding:7px 9px!important;margin:6px 0!important}",
+  "#app .tabs{gap:4px!important;margin:6px 0 9px!important}#app .tabs button{font-size:11px!important;min-height:26px!important;padding:4px 2px!important;border-radius:8px!important}",
+  "#app .card{padding:9px!important;gap:9px!important;margin:0 0 8px!important;border-radius:13px!important}",
+  "#app .card:not([style*=\"grid-template-columns\"]){grid-template-columns:62px minmax(0,1fr)!important}",
+  "#app .card .pic{width:62px!important;height:62px!important;border-radius:11px!important}",
+  "#app .card h2{font-size:16px!important;line-height:1.2!important;margin:2px 0!important}",
+  "#app .card h3,#app h3{font-size:12.5px!important;line-height:1.2!important;margin:6px 0 3px!important}",
+  "#app .card p,#app .card small,#app .sub{font-size:10.5px!important;line-height:1.3!important}",
+  "#app .ovrb{font-size:13px!important}#app .num{font-size:24px!important}",
+  "#app .stats{font-size:11px!important;gap:12px!important;margin-bottom:6px!important}#app .stats b{font-size:14.5px!important}",
+  "#app button.big,#app .row button,#app button.ch{font-size:11px!important;min-height:24px!important;padding:3px 8px!important;border-radius:8px!important;line-height:1.15!important}",
+  "#app input,#app select{font-size:12px!important;min-height:26px!important;padding:4px 8px!important;border-radius:8px!important;line-height:1.2!important}",
+  "#app .offer{font-size:11.5px!important;padding:8px!important;margin:6px 0!important}#app .tag{font-size:10px!important;padding:2px 6px!important}",
+  "#phone>.dock{padding:6px 12px calc(8px + env(safe-area-inset-bottom,0px))!important}",
+  "#phone>.dock .big{font-size:14px!important;min-height:34px!important;padding:6px 10px!important;border-radius:10px!important}",
+  ".mode-label{display:none!important}",
+  "#agency-setup-pop .agency-setup-agent b{color:#14213a!important}",
+  /* popups, setup, editor de avatar, fichas: uma só escala (sem somar zoom de várias camadas) */
+  ".event-pop>.event-card,#agency-setup-pop .agency-setup-card,#agency-identity-pop .agency-identity-card,#edit .panel,#fic .panel,#end .panel,#task-pop .panel,#talent-history .panel{zoom:.94!important}",
+  "#fic .panel,#end .panel,#task-pop .panel{max-height:88dvh!important;padding:13px!important}",
+  ".event-pop .big,#fic .big,#end .big,#talent-history .big{font-size:15px!important;line-height:1.15!important;min-height:0!important;padding:9px 12px!important;border-radius:11px!important}",
+  ".event-pop input,#fic input,#end input,#talent-history input{font-size:14px!important;line-height:1.2!important;min-height:0!important;padding:7px 10px!important;border-radius:10px!important}",
+  ".event-pop .ch{font-size:12.5px!important;min-height:0!important;padding:5px 10px!important}.event-pop .sw{width:30px!important;height:30px!important}",
+  ".event-pop>.event-card{max-height:92dvh!important;overflow-y:auto!important}#event-pop>.event-card>button.big{position:sticky!important;bottom:0!important}",
+  /* tela inicial */
+  "#home>div{zoom:.95!important}#home .row button,#home .big{font-size:14.5px!important;min-height:0!important;padding:8px!important}#home h2{font-size:19px!important}"
+ ].join("");
+ const prev=$("the-agent-final-sizes-v8");if(prev)prev.remove();
+ const st=document.createElement("style");st.id="the-agent-final-sizes-v8";st.textContent=css;document.head.appendChild(st);
+
+ /* Avatar: agente sem número de camisa; masculinos sem "rabo de cavalo" (índice 7). */
+ const isAgentLook=l=>!!(S&&S.agent&&l===S.agent.look);
+ const maleFor=l=>isAgentLook(l)?(S.agent.gender!=="female"):(genderOfGame()!=="female");
+ const baseAvatar=window.avatar;
+ if(typeof baseAvatar==="function"){
+  window.avatar=function(l){
+   let q=l;
+   try{
+    if(l&&typeof l==="object"){
+     const ag=isAgentLook(l),pony=l.h===7&&maleFor(l);
+     if((ag&&l.n)||pony){q=Object.assign({},l);if(ag)q.n=0;if(pony)q.h=0;}
+    }
+   }catch(e){q=l;}
+   return baseAvatar.apply(this,[q].concat([].slice.call(arguments,1)));
+  };
+ }
+ let clean=()=>{
+  try{
+   if(!S)return;
+   const a=S.agent;
+   if(a&&a.look){if(a.gender!=="female"&&a.look.h===7)a.look.h=0;if(a.look.n)a.look.n=0;}
+   if(genderOfGame()!=="female")[...(S.roster||[]),...(S.pros||[])].forEach(p=>{if(p&&p.look&&p.look.h===7)p.look.h=0;});
+  }catch(e){}
+ };
+ const baseRender=window.render;
+ if(typeof baseRender==="function")window.render=function(){clean();return baseRender.apply(this,arguments);};
+ const baseNewLook=window.newLook;
+ if(typeof baseNewLook==="function")window.newLook=function(){const l=baseNewLook.apply(this,arguments);if(l&&l.h===7&&genderOfGame()!=="female")l.h=0;return l;};
+ const baseDraw=window.drawEdit;
+ if(typeof baseDraw==="function")window.drawEdit=function(){
+  clean();
+  const r=baseDraw.apply(this,arguments);
+  try{
+   const ed=$("edit");if(!ed)return r;
+   const ag=(typeof E!=="undefined"&&E==="ag");
+   const male=ag?(S.agent.gender!=="female"):(genderOfGame()!=="female");
+   if(ag){
+    ed.querySelectorAll(".avatar-option").forEach(n=>{if(n.querySelector(".avatar-number-input")||/^n[úu]mero/i.test((n.querySelector("h3")&&n.querySelector("h3").textContent||"").trim()))n.remove();});
+    ed.querySelectorAll("h3").forEach(h=>{if(/^n[úu]mero/i.test(h.textContent.trim())){const nx=h.nextElementSibling;if(nx&&nx.tagName==="INPUT")nx.remove();h.remove();}});
+   }
+   if(male)ed.querySelectorAll("button").forEach(b=>{if(/setLook\(\s*['"]h['"]\s*,\s*7\s*\)/.test(b.getAttribute("onclick")||""))b.remove();});
+  }catch(e){}
+  return r;
+ };
+
+ /* Histórico de talentos: períodos fictícios em meses, perto de 2026, sem lacuna maior que 2 meses sem clube. */
+ const MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+ const fmtM=m=>MES[((m%12)+12)%12]+"/"+Math.floor(m/12);
+ const seeded=str=>{let h=1779033703^String(str).length;for(let i=0;i<String(str).length;i++){h=Math.imul(h^String(str).charCodeAt(i),3432918353);h=h<<13|h>>>19;}let a=h>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};};
+ const rint=(r,lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
+ const baseHist=window.showTalentHistory;
+ if(typeof baseHist==="function")window.showTalentHistory=function(id){
+  const r=baseHist.apply(this,arguments);
+  try{
+   const m=$("talent-history");if(!m)return r;
+   const rows=[...m.querySelectorAll(".talent-club-row")];
+   const rnd=seeded("hist-"+id);
+   const wkNow=(typeof wk==="function"&&S)?wk():1,yrNow=(typeof yr==="function"&&S)?yr():1;
+   const today=2026*12+(yrNow-1)*12+Math.floor((wkNow-1)/4.34);
+   const gapNow=rint(rnd,0,2);                 /* meses sem clube até hoje (máx. 2) */
+   let end=today-gapNow;
+   rows.forEach(x=>{
+    const dur=rint(rnd,8,20),start=end-dur+1;
+    const sp=x.querySelector(".talent-club-head span");
+    if(sp)sp.textContent=fmtM(start)+" – "+fmtM(end);
+    end=start-1-rint(rnd,0,2);                /* lacuna entre clubes: 0 a 2 meses */
+   });
+   const top=m.querySelector(".talent-history-top");
+   if(top&&!m.querySelector(".talent-free-since")){
+    const t=document.createElement("p");t.className="sub talent-free-since";t.style.cssText="font-size:13px;margin:8px 2px 4px";
+    t.textContent=gapNow===0?"Livre no mercado desde este mês":"Sem clube há "+gapNow+(gapNow===1?" mês":" meses");
+    top.insertAdjacentElement("afterend",t);
+   }
+  }catch(e){}
+  return r;
+ };
+
+ /* Escudos: aceita o nome com ou sem sufixo ("Real Madrid CF" / "Real Madrid"); clube fictício ganha escudo neutro. */
+ const SUF=/\s(FC|CF|SV|AC|SC|Calcio)$/;
+ const neutral=name=>{
+  let h=0;for(const ch of String(name))h=(h*31+ch.charCodeAt(0))%360;
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1.5 21 4.5v7c0 5.2-3.6 9.1-9 11-5.4-1.9-9-5.8-9-11v-7z" fill="hsl('+h+',38%,36%)" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.2"/><text x="12" y="15.5" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">'+String(name).trim().charAt(0).toUpperCase()+'</text></svg>';
+  return "data:image/svg+xml,"+encodeURIComponent(svg);
+ };
+ window.clubCell=function(name){
+  let item=CLUB_BADGES[name];
+  if(!item&&typeof name==="string")item=CLUB_BADGES[name.replace(SUF,"")];
+  const src=item?"https://raw.githubusercontent.com/JoseArroyave/football-logos/main/logos/"+encodeURI(item[0]+"/"+item[1]):neutral(name);
+  return '<span class="club-cell"><img class="club-crest" src="'+src+'" alt="" loading="lazy" onerror="this.style.display=\'none\'"><span>'+name+'</span></span>';
+ };
+ /* Liga Continental: sem clubes fictícios; participam os campeões das ligas nacionais. */
+ const contLeague=LGS.find(l=>l.n==="Liga Continental");
+ const fictional=new Set(contLeague?contLeague.cl:[]);
+ if(contLeague){
+  contLeague.cl=[];
+  for(let i=CLUBS.length-1;i>=0;i--)if(fictional.has(CLUBS[i]))CLUBS.splice(i,1);
+ }
+ const realClubFor=p=>{
+  const ok=LGS.filter(l=>l.cl.length&&Number(p.ovr)>=40+(l.b||0)*2.5);
+  const pool=(ok.length?ok:LGS.filter(l=>l.cl.length)).flatMap(l=>l.cl);
+  return pool[Math.floor(Math.random()*pool.length)];
+ };
+ const fixFictional=()=>{
+  if(!fictional.size||!S)return;
+  [...(S.roster||[]),...(S.pros||[])].forEach(p=>{if(p&&p.club&&fictional.has(p.club))p.club=realClubFor(p);});
+  if(Array.isArray(S.offers))S.offers=S.offers.filter(o=>!fictional.has(o.club));
+ };
+ const prevClean=clean;
+ clean=function(){prevClean();fixFictional();};
+ window.continentalPreview=function(){
+  const nat=(window.CONTINENTAL_TOP_LEAGUES||[]).map(n=>LGS.find(l=>l.n===n)).filter(l=>l&&l.cl&&l.cl.length);
+  const rows=nat.map(l=>{const c=l.cl.slice().sort(cmp)[0],x=(S.lg&&S.lg[c])||{p:0};return '<tr><td style="text-align:left">'+clubCell(c)+'</td><td style="text-align:left">'+(l.f||"")+' '+l.n+'</td><td>'+x.p+'</td></tr>';}).join("");
+  return '<div class="tag"><b>Temporada '+yr()+'</b> · classificados até agora</div><p class="sub">Líder atual de cada liga nacional. Os campeões confirmados no fim da temporada formam os grupos.</p><table class="lt"><tr><th style="text-align:left">Clube</th><th style="text-align:left">Liga</th><th>Pts</th></tr>'+rows+'</table>';
+ };
+ /* Nome do clube: "Vitória SC SC" (sufixo duplicado) vira "Vitória SC", inclusive em saves antigos. */
+ const OLD_VIT="Vitória SC SC",NEW_VIT="Vitória SC";
+ const renameDeep=(o,seen)=>{
+  if(!o||typeof o!=="object"||seen.has(o))return;seen.add(o);
+  if(Array.isArray(o)){o.forEach((v,i)=>{if(typeof v==="string"){if(v.indexOf(OLD_VIT)>=0)o[i]=v.split(OLD_VIT).join(NEW_VIT);}else renameDeep(v,seen);});return;}
+  Object.keys(o).forEach(k=>{
+   const v=o[k];
+   if(typeof v==="string"){if(v.indexOf(OLD_VIT)>=0)o[k]=v.split(OLD_VIT).join(NEW_VIT);}
+   else renameDeep(v,seen);
+   if(k===OLD_VIT){if(!(NEW_VIT in o))o[NEW_VIT]=o[k];delete o[k];}
+  });
+ };
+ const prevClean2=clean;
+ clean=function(){prevClean2();try{if(S&&!S.vitFix){renameDeep(S,new Set());S.vitFix=1;}}catch(e){}};
+
+ /* Cliente sem clube: nunca passa de 6 semanas (≈ 1,5 mês) sem uma proposta de clube. */
+ const OFFER_MAX_WEEKS=6;
+ const baseLeagueWeek=window.leagueWeek;
+ if(typeof baseLeagueWeek==="function")window.leagueWeek=function(){
+  const r=baseLeagueWeek.apply(this,arguments);
+  try{
+   (S.roster||[]).forEach(p=>{
+    if(p.club||(S.offers||[]).some(o=>o.pid===p.id)){p.noOffer=0;return;}
+    p.noOffer=(p.noOffer||0)+1;
+    if(p.noOffer>=OFFER_MAX_WEEKS){
+     const o=mkOffer(p);
+     if(o&&o.club){o.source="Mercado";S.offers.push(o);p.noOffer=0;}
+    }
+   });
+  }catch(e){}
+  return r;
+ };
+ try{if(S&&typeof render==="function")render();}catch(e){}
 })();
 </script>
 </body>
