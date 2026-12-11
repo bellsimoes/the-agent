@@ -255,7 +255,7 @@ function sponsor(pid){const o=S.spo.find(x=>x.pid===pid),p=S.roster.find(x=>x.id
 function noSp(pid){S.spo=S.spo.filter(x=>x.pid!==pid);S.log="Você recusou o patrocínio.";render()}
 function st(p){return p.st=p.st||{j:0,g:0,a:0,cs:0,les:0,n:[],t:0}}
 function form(p){const n=(p.st&&p.st.n)||[];return n.length?n.reduce((a,b)=>a+b,0)/n.length:null}
-const dots=s=>s.n.map(r=>`<i class="dot" style="background:${r>=7?"#2fb36d":r>=6?"#f5b301":"#e5383b"}" title="${r}"></i>`).join("");
+const dots=s=>(Array.isArray(s)?s:((s&&s.n)||[])).map(r=>`<i class="dot" style="background:${r>=7?"#2fb36d":r>=6?"#f5b301":"#e5383b"}" title="${r}"></i>`).join("");
 function baseInjure(p,msg,w,when){const s=st(p);p.inj=w;s.les++;if(w>=5)p.ovr=Math.max(35,p.ovr-1);award(p,"les");msg.push(p.n+" sofreu uma lesão "+when+" e fica "+w+" semana"+(w>1?"s":"")+" fora.")}
 function basePlay(p,msg){const s=st(p);
  if(p.inj>0){if(--p.inj==0)msg.push(p.n+" se recuperou e voltou a jogar.");return}
@@ -1002,6 +1002,7 @@ processWeek=function(){
   d.innerHTML=(fireworks?'<div class="fireworks"><i></i><i></i><i></i><i></i></div>':"")+'<div class="event-card"><div class="event-kicker">'+kicker+'</div><h2>'+title+'</h2>'+(p?'<div class="event-player"><div class="event-avatar">'+avatar(p.look,p.sp,p.inj)+'</div><div><b style="font-size:20px">'+p.n+'</b><div>'+p.age+' anos · '+p.pos+' · '+p.ovr+' OVR</div></div></div>':'')+(details.length?'<div class="event-details">'+details.map(x=>'<span>'+x+'</span>').join('')+'</div>':'')+(note?'<p class="event-note">'+note+'</p>':'')+'<button class="big" onclick="document.getElementById(\'event-pop\').remove()">Continuar</button></div>';
   const old=$("event-pop");if(old)old.remove();$("phone").appendChild(d);
  }
+ window.popup=popup;
  const oldSign=sign;
  sign=function(id){const p=S.pros.find(x=>x.id===id);oldSign(id);if(p&&S.roster.some(x=>x.id===id)){save();popup("CONTRATAÇÃO","JOGADOR CONTRATADO!",p,["📄 Contrato: <b>Agência</b>","⭐ Overall: <b>"+p.ovr+"</b>","📈 Potencial: <b>"+p.pot+"</b>","🏟️ Situação: <b>"+(p.club?"Já tem clube: "+p.club:"Sem clube no momento")+"</b>"],"Mais um talento agora faz parte da sua agência.");}};
  const oldSell=sell;
